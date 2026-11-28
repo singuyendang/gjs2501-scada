@@ -1,0 +1,197 @@
+FUNCTION "FC_Sensors" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+BEGIN
+   "B1F_FIT10601"(
+      RawPV := "B1F_FIT10601_PV",
+      SimEnable := "GJS_ControlDB".SimSensorsEnable
+   );
+   "B1F_TT10601"(
+      RawPV := "B1F_TT10601_PV",
+      SimEnable := "GJS_ControlDB".SimSensorsEnable
+   );
+   "B1F_PIT10601"(
+      RawPV := "B1F_PIT10601_PV",
+      SimEnable := "GJS_ControlDB".SimSensorsEnable
+   );
+   "B1F_TT10602"(
+      RawPV := "B1F_TT10602_PV",
+      SimEnable := "GJS_ControlDB".SimSensorsEnable
+   );
+   "B1F_DPT10601"(
+      RawPV := "B1F_DPT10601_PV",
+      SimEnable := "GJS_ControlDB".SimSensorsEnable
+   );
+   "B1F_PIT11003"(
+      RawPV := "B1F_PIT11003_PV",
+      SimEnable := "GJS_ControlDB".SimSensorsEnable
+   );
+END_FUNCTION
+
+FUNCTION "FC_PID_Loop" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+BEGIN
+   // 100ms deterministic PID scan pulse
+   "GJS_ControlDB".PidTickTimer(
+      IN := NOT "GJS_ControlDB".PidTick100ms,
+      PT := T#100ms
+   );
+   "GJS_ControlDB".PidTick100ms := "GJS_ControlDB".PidTickTimer.Q;
+
+   IF "GJS_ControlDB".PidTick100ms THEN
+      // PCW Pump P-601 Speed PID (controls Differential Pressure DPT-10601 -> 15..50 Hz)
+      "B1F_P601_PID"(
+         Enable := "GJS_ControlDB".PCW_SystemEnable AND "B1F_P601".Mode AND "B1F_P601".StartStopCMD,
+         Setpoint := "GJS_SetPointDB".PCW_DPT_SP,
+         Input := "B1F_DPT10601".PV
+      );
+
+      // PCW Heat Exchanger E-601 Temp Control Valve TCV-10602 PID (controls Supply Temp TT-10601 -> 0..100%)
+      "B1F_TCV10602_PID"(
+         Enable := "GJS_ControlDB".PCW_SystemEnable AND "B1F_TCV10602".Mode,
+         Setpoint := "GJS_SetPointDB".PCW_Temp_SP,
+         Input := "B1F_TT10601".PV
+      );
+
+      // GEX Exhaust Fan FA-11002A Speed PID (controls Duct Negative Pressure PIT-11003 -> 15..50 Hz)
+      "B1F_FA11002A_PID"(
+         Enable := "GJS_ControlDB".GEX_SystemEnable AND "B1F_FA11002A".Mode AND "B1F_FA11002A".StartStopCMD,
+         Setpoint := "GJS_SetPointDB".GEX_Press_SP,
+         Input := "B1F_PIT11003".PV
+      );
+   END_IF;
+END_FUNCTION
+
+FUNCTION "FC_PCW_Control" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_TEMP
+      tHighPressOpen : Bool;
+      tHighPressClose : Bool;
+   END_VAR
+BEGIN
+   // High header pressure bypass valve protection (XV-10601)
+   #tHighPressOpen := "B1F_PIT10601".PV >= "GJS_SetPointDB".PCW_BypassOpen_Bar;
+   #tHighPressClose := "B1F_PIT10601".PV <= "GJS_SetPointDB".PCW_BypassClose_Bar;
+
+   // XV-10601: PCW Bypass / Relief Isolation Valve
+   "B1F_XV10601"(
+      Enable := "GJS_ControlDB".PCW_SystemEnable,
+      A_Open := #tHighPressOpen,
+      A_Close := #tHighPressClose,
+      OpenFB := "B1F_XV10601_OPN",
+      CloseFB := "B1F_XV10601_CLS",
+      ClearFault := "GJS_ControlDB".GlobalClearFault,
+      OpenCMD => "B1F_XV10601_OCMD",
+      CloseCMD => "B1F_XV10601_CCMD"
+   );
+
+   // XV-10602: PCW Main Header Supply Valve (open whenever PCW system enabled)
+   "B1F_XV10602"(
+      Enable := "GJS_ControlDB".PCW_SystemEnable,
+      A_Open := "GJS_ControlDB".PCW_AutoStart,
+      A_Close := NOT "GJS_ControlDB".PCW_AutoStart,
+      OpenFB := "B1F_XV10602_OPN",
+      CloseFB := "B1F_XV10602_CLS",
+      ClearFault := "GJS_ControlDB".GlobalClearFault,
+      OpenCMD => "B1F_XV10602_OCMD",
+      CloseCMD => "B1F_XV10602_CCMD"
+   );
+
+   // XV-10603: RO Make-up Water Valve to Expansion Tank TK-601 (Manual/Operator controlled)
+   "B1F_XV10603"(
+      Enable := "GJS_ControlDB".PCW_SystemEnable,
+      OpenFB := "B1F_XV10603_OPN",
+      CloseFB := "B1F_XV10603_CLS",
+      ClearFault := "GJS_ControlDB".GlobalClearFault,
+      OpenCMD => "B1F_XV10603_OCMD",
+      CloseCMD => "B1F_XV10603_CCMD"
+   );
+
+   // XV-10604: Drain / Reject Valve to Existing Manhole (Manual/Operator controlled)
+   "B1F_XV10604"(
+      Enable := "GJS_ControlDB".PCW_SystemEnable,
+      OpenFB := "B1F_XV10604_OPN",
+      CloseFB := "B1F_XV10604_CLS",
+      ClearFault := "GJS_ControlDB".GlobalClearFault,
+      OpenCMD => "B1F_XV10604_OCMD",
+      CloseCMD => "B1F_XV10604_CCMD"
+   );
+
+   // P-601: PCW Centrifugal VSD Pump (24 m3/h @ 40mH2O)
+   "B1F_P601"(
+      Enable := "GJS_ControlDB".PCW_SystemEnable,
+      Local := "B1F_P601_REM",
+      A_Start := "GJS_ControlDB".PCW_AutoStart,
+      A_Stop := NOT "GJS_ControlDB".PCW_AutoStart,
+      A_SP := "B1F_P601_PID".Output,
+      Interlock := "B1F_PIT10601".HHA,
+      RunFB := "B1F_P601_RUN",
+      HW_Fault := "B1F_P601_FLT",
+      FreqFB_Raw := "B1F_P601_Freq_FB",
+      ClearFault := "GJS_ControlDB".GlobalClearFault,
+      Clock1s := "Clock_1Hz",
+      StartStopCMD => "B1F_P601_STT_STP",
+      FreqSP_Raw => "B1F_P601_Freq_SP"
+   );
+
+   // TCV-10602: CHW Return Temperature Control Valve on Plate Heat Exchanger E-601
+   "B1F_TCV10602"(
+      Enable := "GJS_ControlDB".PCW_SystemEnable,
+      A_SP := "B1F_TCV10602_PID".Output,
+      PVFB_Raw := "B1F_TCV10602_PV",
+      ClearFault := "GJS_ControlDB".GlobalClearFault,
+      CV_Raw => "B1F_TCV10602_CV"
+   );
+
+   // PCW Alarm Summary
+   "GJS_ControlDB".AlarmSummary_PCW :=
+      "B1F_P601".Faulted OR "B1F_TCV10602".Faulted OR
+      "B1F_XV10601".Faulted OR "B1F_XV10602".Faulted OR
+      "B1F_XV10603".Faulted OR "B1F_XV10604".Faulted OR
+      "B1F_TT10601".HHA OR "B1F_PIT10601".HHA OR "B1F_DPT10601".LLA;
+END_FUNCTION
+
+FUNCTION "FC_GEX_Control" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+BEGIN
+   // FA-11002A: General Exhaust VFD Fan (73,116 m3/h @ 1700 Pa) on Ceiling Exhaust Duct
+   "B1F_FA11002A"(
+      Enable := "GJS_ControlDB".GEX_SystemEnable,
+      Local := "B1F_FA11002A_REM",
+      A_Start := "GJS_ControlDB".GEX_AutoStart,
+      A_Stop := NOT "GJS_ControlDB".GEX_AutoStart,
+      A_SP := "B1F_FA11002A_PID".Output,
+      Interlock := "B1F_PIT11003".LLA,
+      RunFB := "B1F_FA11002A_RUN",
+      HW_Fault := "B1F_FA11002A_FLT",
+      FreqFB_Raw := "B1F_FA11002A_Freq_FB",
+      ClearFault := "GJS_ControlDB".GlobalClearFault,
+      Clock1s := "Clock_1Hz",
+      StartStopCMD => "B1F_FA11002A_STT_STP",
+      FreqSP_Raw => "B1F_FA11002A_Freq_SP"
+   );
+
+   // GEX Alarm Summary
+   "GJS_ControlDB".AlarmSummary_GEX :=
+      "B1F_FA11002A".Faulted OR "B1F_PIT11003".HHA OR "B1F_PIT11003".LLA;
+END_FUNCTION
+
+ORGANIZATION_BLOCK "Main"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+BEGIN
+   // 1. Read & scale all 6 field analog transmitters
+   "FC_Sensors"();
+
+   // 2. Execute 100ms PID control loops (PCW DPT, PCW Temp, GEX Duct Pressure)
+   "FC_PID_Loop"();
+
+   // 3. Execute PCW (Floor 1 Indoor) equipment control & interlocks
+   "FC_PCW_Control"();
+
+   // 4. Execute GEX (Floor 1 Ceiling Exhaust) fan control & interlocks
+   "FC_GEX_Control"();
+END_ORGANIZATION_BLOCK

@@ -1,0 +1,213 @@
+DATA_BLOCK "GJS_SetPointDB"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR RETAIN
+      PCW_DPT_SP : Real := 2.5;        // bar differential pressure setpoint
+      PCW_Temp_SP : Real := 18.0;      // degC supply temperature setpoint (E-601 outlet)
+      GEX_Press_SP : Real := -950.0;   // Pa negative duct static pressure setpoint
+      PCW_BypassOpen_Bar : Real := 4.5;// bar high pressure protection opens XV-10601
+      PCW_BypassClose_Bar : Real := 3.8;// bar hysteresis close XV-10601
+   END_VAR
+BEGIN
+END_DATA_BLOCK
+
+DATA_BLOCK "GJS_ControlDB"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR
+      PCW_SystemEnable : Bool := TRUE;
+      GEX_SystemEnable : Bool := TRUE;
+      PCW_AutoStart : Bool := TRUE;
+      GEX_AutoStart : Bool := TRUE;
+      GlobalClearFault : Bool := FALSE;
+      SimSensorsEnable : Bool := FALSE;
+      AlarmSummary_PCW : Bool := FALSE;
+      AlarmSummary_GEX : Bool := FALSE;
+      PidTick100ms : Bool := FALSE;
+      PidTickTimer {InstructionName := 'TON_TIME'; LibVersion := '1.0'} : TON_TIME;
+   END_VAR
+BEGIN
+END_DATA_BLOCK
+
+DATA_BLOCK "B1F_P601"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+"FB_VFD_1Coil"
+BEGIN
+   Mode := TRUE;
+   M_SP := 35.0;
+   MinHz := 15.0;
+   MaxHz := 50.0;
+END_DATA_BLOCK
+
+DATA_BLOCK "B1F_FA11002A"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+"FB_VFD_1Coil"
+BEGIN
+   Mode := TRUE;
+   M_SP := 40.0;
+   MinHz := 15.0;
+   MaxHz := 50.0;
+END_DATA_BLOCK
+
+DATA_BLOCK "B1F_TCV10602"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+"FB_CVAL"
+BEGIN
+   Mode := TRUE;
+   M_SP := 50.0;
+END_DATA_BLOCK
+
+DATA_BLOCK "B1F_XV10601"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+"FB_XVAL"
+BEGIN
+   Mode := TRUE;
+END_DATA_BLOCK
+
+DATA_BLOCK "B1F_XV10602"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+"FB_XVAL"
+BEGIN
+   Mode := TRUE;
+END_DATA_BLOCK
+
+DATA_BLOCK "B1F_XV10603"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+"FB_XVAL"
+BEGIN
+   Mode := FALSE;
+END_DATA_BLOCK
+
+DATA_BLOCK "B1F_XV10604"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+"FB_XVAL"
+BEGIN
+   Mode := FALSE;
+END_DATA_BLOCK
+
+DATA_BLOCK "B1F_FIT10601"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+"FB_ANALOG"
+BEGIN
+   MinReal := 0.0;
+   MaxReal := 40.0;
+   HH_SP := 36.0;
+   H_SP := 30.0;
+   L_SP := 8.0;
+   LL_SP := 4.0;
+END_DATA_BLOCK
+
+DATA_BLOCK "B1F_TT10601"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+"FB_ANALOG"
+BEGIN
+   MinReal := 0.0;
+   MaxReal := 60.0;
+   HH_SP := 28.0;
+   H_SP := 24.0;
+   L_SP := 10.0;
+   LL_SP := 7.0;
+END_DATA_BLOCK
+
+DATA_BLOCK "B1F_PIT10601"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+"FB_ANALOG"
+BEGIN
+   MinReal := 0.0;
+   MaxReal := 10.0;
+   HH_SP := 5.5;
+   H_SP := 4.8;
+   L_SP := 1.5;
+   LL_SP := 1.0;
+END_DATA_BLOCK
+
+DATA_BLOCK "B1F_TT10602"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+"FB_ANALOG"
+BEGIN
+   MinReal := 0.0;
+   MaxReal := 60.0;
+   HH_SP := 40.0;
+   H_SP := 35.0;
+   L_SP := 12.0;
+   LL_SP := 8.0;
+END_DATA_BLOCK
+
+DATA_BLOCK "B1F_DPT10601"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+"FB_ANALOG"
+BEGIN
+   MinReal := 0.0;
+   MaxReal := 6.0;
+   HH_SP := 4.8;
+   H_SP := 4.2;
+   L_SP := 1.2;
+   LL_SP := 0.8;
+END_DATA_BLOCK
+
+DATA_BLOCK "B1F_PIT11003"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+"FB_ANALOG"
+BEGIN
+   MinReal := -2500.0;
+   MaxReal := 0.0;
+   HH_SP := -150.0;
+   H_SP := -350.0;
+   L_SP := -1650.0;
+   LL_SP := -1950.0;
+END_DATA_BLOCK
+
+DATA_BLOCK "B1F_P601_PID"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+"FB_PID_CTRL"
+BEGIN
+   Setpoint := 2.5;
+   Kp := 12.0;
+   Ti := 12.0;
+   Dt := 0.1;
+   ReverseActing := FALSE;
+   OutMin := 15.0;
+   OutMax := 50.0;
+END_DATA_BLOCK
+
+DATA_BLOCK "B1F_TCV10602_PID"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+"FB_PID_CTRL"
+BEGIN
+   Setpoint := 18.0;
+   Kp := 6.0;
+   Ti := 20.0;
+   Dt := 0.1;
+   ReverseActing := TRUE;
+   OutMin := 0.0;
+   OutMax := 100.0;
+END_DATA_BLOCK
+
+DATA_BLOCK "B1F_FA11002A_PID"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+"FB_PID_CTRL"
+BEGIN
+   Setpoint := -950.0;
+   Kp := 0.03;
+   Ti := 15.0;
+   Dt := 0.1;
+   ReverseActing := TRUE;
+   OutMin := 15.0;
+   OutMax := 50.0;
+END_DATA_BLOCK

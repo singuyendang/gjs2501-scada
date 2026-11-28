@@ -1,0 +1,449 @@
+FUNCTION_BLOCK "FB_ANALOG"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT
+      RawPV : Int;
+      MinRaw : Int := 0;
+      MaxRaw : Int := 27648;
+      MinReal : Real := 0.0;
+      MaxReal : Real := 100.0;
+      HH_SP : Real := 95.0;
+      H_SP : Real := 85.0;
+      L_SP : Real := 10.0;
+      LL_SP : Real := 5.0;
+      SimEnable : Bool := FALSE;
+      SimValue : Real := 0.0;
+   END_VAR
+
+   VAR_OUTPUT
+      PV : Real;
+      HHA : Bool;
+      HA : Bool;
+      LA : Bool;
+      LLA : Bool;
+      WireBreak : Bool;
+      Status : Int;
+   END_VAR
+
+   VAR_TEMP
+      tSpanRaw : Real;
+      tNorm : Real;
+   END_VAR
+
+BEGIN
+   IF #SimEnable THEN
+      #PV := #SimValue;
+      #WireBreak := FALSE;
+   ELSE
+      #WireBreak := (#RawPV < -1000) OR (#RawPV > 32512);
+      #tSpanRaw := INT_TO_REAL(#MaxRaw - #MinRaw);
+      IF #tSpanRaw > 0.0 THEN
+         #tNorm := INT_TO_REAL(#RawPV - #MinRaw) / #tSpanRaw;
+         IF #tNorm < 0.0 THEN
+            #tNorm := 0.0;
+         ELSIF #tNorm > 1.05 THEN
+            #tNorm := 1.05;
+         END_IF;
+         #PV := #MinReal + #tNorm * (#MaxReal - #MinReal);
+      ELSE
+         #PV := #MinReal;
+      END_IF;
+   END_IF;
+
+   #HHA := (#PV >= #HH_SP);
+   #HA  := (#PV >= #H_SP);
+   #LA  := (#PV <= #L_SP);
+   #LLA := (#PV <= #LL_SP);
+
+   IF #WireBreak THEN
+      #Status := 3;
+   ELSIF #HHA OR #LLA THEN
+      #Status := 2;
+   ELSIF #HA OR #LA THEN
+      #Status := 1;
+   ELSE
+      #Status := 0;
+   END_IF;
+END_FUNCTION_BLOCK
+
+FUNCTION_BLOCK "FB_VFD_1Coil"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT
+      Enable : Bool := TRUE;
+      Local : Bool := TRUE;        // TRUE = REMOTE, FALSE = LOCAL (blocks SCADA cmd)
+      Mode : Bool := TRUE;         // TRUE = AUTO, FALSE = MANUAL
+      A_Start : Bool := FALSE;
+      A_Stop : Bool := FALSE;
+      M_Start : Bool := FALSE;
+      M_Stop : Bool := FALSE;
+      A_SP : Real := 35.0;         // Auto Hz setpoint from PID
+      M_SP : Real := 35.0;         // Manual Hz setpoint from SCADA
+      Interlock : Bool := FALSE;   // TRUE = Interlock tripped (forces stop)
+      STT_Perm : Bool := TRUE;
+      STP_Perm : Bool := TRUE;
+      RunFB : Bool := FALSE;
+      HW_Fault : Bool := FALSE;
+      FreqFB_Raw : Int := 0;
+      ClearFault : Bool := FALSE;
+      FaultTimer : DInt := 15;     // seconds
+      Clock1s : Bool := FALSE;
+      MinHz : Real := 15.0;
+      MaxHz : Real := 50.0;
+   END_VAR
+
+   VAR_OUTPUT
+      StartStopCMD : Bool;         // Single-coil DO (GJS2501 IO list *_STT_STP)
+      FreqSP_Raw : Int;            // 0..27648 AO (*_Freq_SP)
+      FreqFB_Hz : Real;            // Scaled Hz from AI (*_Freq_FB)
+      SP : Real;                   // Active Hz setpoint
+      Status : Int;                // 0=STOPPED, 1=RUNNING, 2=FAULTED, 3=LOCAL
+      Faulted : Bool;
+      RunHours : DInt;
+   END_VAR
+
+   VAR
+      CmdLatched : Bool := FALSE;
+      FaultLatched : Bool := FALSE;
+      SecCounter : Int := 0;
+      MinCounter : Int := 0;
+      StartFbTimer {InstructionName := 'TON_TIME'; LibVersion := '1.0'} : TON_TIME;
+      ClkEdge {InstructionName := 'R_TRIG'; LibVersion := '1.0'} : R_TRIG;
+   END_VAR
+
+   VAR_TEMP
+      tReqStart : Bool;
+      tReqStop : Bool;
+      tTargetHz : Real;
+      tNorm : Real;
+   END_VAR
+
+BEGIN
+   // Scale Frequency Feedback AI (0..27648 -> 0..MaxHz)
+   IF #FreqFB_Raw <= 0 THEN
+      #FreqFB_Hz := 0.0;
+   ELSE
+      #tNorm := INT_TO_REAL(#FreqFB_Raw) / 27648.0;
+      IF #tNorm > 1.05 THEN
+         #tNorm := 1.05;
+      END_IF;
+      #FreqFB_Hz := #tNorm * #MaxHz;
+   END_IF;
+
+   // Fault clear
+   IF #ClearFault AND (NOT #HW_Fault) THEN
+      #FaultLatched := FALSE;
+   END_IF;
+
+   // Hardware fault latch
+   IF #HW_Fault THEN
+      #FaultLatched := TRUE;
+   END_IF;
+
+   // Start / Stop command arbitration (only when REMOTE & Enabled)
+   IF #Enable AND #Local AND (NOT #FaultLatched) AND (NOT #Interlock) THEN
+      IF #Mode THEN
+         #tReqStart := #A_Start;
+         #tReqStop := #A_Stop;
+      ELSE
+         #tReqStart := #M_Start;
+         #tReqStop := #M_Stop;
+      END_IF;
+
+      IF #tReqStop AND #STP_Perm THEN
+         #CmdLatched := FALSE;
+      ELSIF #tReqStart AND #STT_Perm THEN
+         #CmdLatched := TRUE;
+      END_IF;
+   ELSE
+      #CmdLatched := FALSE;
+   END_IF;
+
+   #StartStopCMD := #CmdLatched;
+
+   // Feedback timeout fault supervision
+   #StartFbTimer(IN := (#StartStopCMD AND (NOT #RunFB)),
+                 PT := DINT_TO_TIME(#FaultTimer * 1000));
+   IF #StartFbTimer.Q THEN
+      #FaultLatched := TRUE;
+      #CmdLatched := FALSE;
+      #StartStopCMD := FALSE;
+   END_IF;
+
+   #Faulted := #FaultLatched;
+
+   // Speed Setpoint selection & 15..50 Hz VFD floor/ceiling clamp
+   IF #StartStopCMD THEN
+      IF #Mode THEN
+         #tTargetHz := #A_SP;
+      ELSE
+         #tTargetHz := #M_SP;
+      END_IF;
+      IF #tTargetHz < #MinHz THEN
+         #tTargetHz := #MinHz;
+      ELSIF #tTargetHz > #MaxHz THEN
+         #tTargetHz := #MaxHz;
+      END_IF;
+      #SP := #tTargetHz;
+      #FreqSP_Raw := REAL_TO_INT((#SP / #MaxHz) * 27648.0);
+   ELSE
+      #SP := 0.0;
+      #FreqSP_Raw := 0;
+   END_IF;
+
+   // Run Hours accumulation
+   #ClkEdge(CLK := #Clock1s);
+   IF #ClkEdge.Q AND #RunFB THEN
+      #SecCounter := #SecCounter + 1;
+      IF #SecCounter >= 60 THEN
+         #SecCounter := 0;
+         #MinCounter := #MinCounter + 1;
+         IF #MinCounter >= 60 THEN
+            #MinCounter := 0;
+            #RunHours := #RunHours + 1;
+         END_IF;
+      END_IF;
+   END_IF;
+
+   // Status code
+   IF #Faulted THEN
+      #Status := 2;
+   ELSIF NOT #Local THEN
+      #Status := 3;
+   ELSIF #RunFB THEN
+      #Status := 1;
+   ELSE
+      #Status := 0;
+   END_IF;
+END_FUNCTION_BLOCK
+
+FUNCTION_BLOCK "FB_CVAL"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT
+      Enable : Bool := TRUE;
+      Mode : Bool := TRUE;         // TRUE = AUTO, FALSE = MANUAL
+      A_SP : Real := 50.0;         // 0..100%
+      M_SP : Real := 50.0;         // 0..100%
+      PVFB_Raw : Int := 0;
+      HW_Fault : Bool := FALSE;
+      Interlock : Bool := FALSE;
+      ClearFault : Bool := FALSE;
+   END_VAR
+
+   VAR_OUTPUT
+      CV_Raw : Int;
+      PV : Real;
+      SP : Real;
+      Status : Int;
+      Faulted : Bool;
+   END_VAR
+
+   VAR
+      FaultLatched : Bool := FALSE;
+   END_VAR
+
+   VAR_TEMP
+      tCmd : Real;
+      tNorm : Real;
+   END_VAR
+
+BEGIN
+   IF #PVFB_Raw <= 0 THEN
+      #PV := 0.0;
+   ELSE
+      #tNorm := INT_TO_REAL(#PVFB_Raw) / 27648.0;
+      IF #tNorm > 1.0 THEN
+         #tNorm := 1.0;
+      END_IF;
+      #PV := #tNorm * 100.0;
+   END_IF;
+
+   IF #ClearFault AND (NOT #HW_Fault) THEN
+      #FaultLatched := FALSE;
+   END_IF;
+   IF #HW_Fault THEN
+      #FaultLatched := TRUE;
+   END_IF;
+   #Faulted := #FaultLatched;
+
+   IF #Enable AND (NOT #Interlock) AND (NOT #Faulted) THEN
+      IF #Mode THEN
+         #tCmd := #A_SP;
+      ELSE
+         #tCmd := #M_SP;
+      END_IF;
+   ELSE
+      #tCmd := 0.0;
+   END_IF;
+
+   IF #tCmd < 0.0 THEN
+      #tCmd := 0.0;
+   ELSIF #tCmd > 100.0 THEN
+      #tCmd := 100.0;
+   END_IF;
+
+   #SP := #tCmd;
+   #CV_Raw := REAL_TO_INT((#SP / 100.0) * 27648.0);
+
+   IF #Faulted THEN
+      #Status := 2;
+   ELSIF #PV > 2.0 THEN
+      #Status := 1;
+   ELSE
+      #Status := 0;
+   END_IF;
+END_FUNCTION_BLOCK
+
+FUNCTION_BLOCK "FB_XVAL"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT
+      Enable : Bool := TRUE;
+      Mode : Bool := FALSE;        // TRUE = AUTO, FALSE = MANUAL
+      A_Open : Bool := FALSE;
+      A_Close : Bool := FALSE;
+      M_Open : Bool := FALSE;
+      M_Close : Bool := FALSE;
+      OpenFB : Bool := FALSE;
+      CloseFB : Bool := FALSE;
+      Interlock : Bool := FALSE;
+      ClearFault : Bool := FALSE;
+      TravelTimeout : DInt := 20;  // seconds
+   END_VAR
+
+   VAR_OUTPUT
+      OpenCMD : Bool;
+      CloseCMD : Bool;
+      Status : Int;                // 0=CLOSED, 1=OPENED, 2=FAULTED, 3=TRANSIT
+      Faulted : Bool;
+   END_VAR
+
+   VAR
+      CmdOpenLatched : Bool := FALSE;
+      FaultLatched : Bool := FALSE;
+      TravelTimer {InstructionName := 'TON_TIME'; LibVersion := '1.0'} : TON_TIME;
+   END_VAR
+
+   VAR_TEMP
+      tReqOpen : Bool;
+      tReqClose : Bool;
+      tMismatch : Bool;
+   END_VAR
+
+BEGIN
+   IF #ClearFault THEN
+      #FaultLatched := FALSE;
+   END_IF;
+
+   IF #Enable AND (NOT #Interlock) THEN
+      IF #Mode THEN
+         #tReqOpen := #A_Open;
+         #tReqClose := #A_Close;
+      ELSE
+         #tReqOpen := #M_Open;
+         #tReqClose := #M_Close;
+      END_IF;
+
+      IF #tReqClose THEN
+         #CmdOpenLatched := FALSE;
+      ELSIF #tReqOpen THEN
+         #CmdOpenLatched := TRUE;
+      END_IF;
+   ELSE
+      #CmdOpenLatched := FALSE;
+   END_IF;
+
+   #OpenCMD := #CmdOpenLatched;
+   #CloseCMD := NOT #CmdOpenLatched;
+
+   #tMismatch := (#OpenCMD AND (NOT #OpenFB)) OR (#CloseCMD AND (NOT #CloseFB)) OR (#OpenFB AND #CloseFB);
+   #TravelTimer(IN := #tMismatch, PT := DINT_TO_TIME(#TravelTimeout * 1000));
+   IF #TravelTimer.Q THEN
+      #FaultLatched := TRUE;
+   END_IF;
+   #Faulted := #FaultLatched;
+
+   IF #Faulted THEN
+      #Status := 2;
+   ELSIF #OpenFB AND (NOT #CloseFB) THEN
+      #Status := 1;
+   ELSIF #CloseFB AND (NOT #OpenFB) THEN
+      #Status := 0;
+   ELSE
+      #Status := 3;
+   END_IF;
+END_FUNCTION_BLOCK
+
+FUNCTION_BLOCK "FB_PID_CTRL"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT
+      Enable : Bool := TRUE;
+      Setpoint : Real := 2.5;
+      Input : Real := 2.5;
+      Kp : Real := 8.0;
+      Ti : Real := 15.0;           // Integral time (s)
+      Dt : Real := 0.1;            // Sample time (s)
+      ReverseActing : Bool := FALSE; // FALSE: error=SP-PV (pump/fan); TRUE: error=PV-SP (cooling valve)
+      OutMin : Real := 0.0;
+      OutMax : Real := 100.0;
+      ManualEnable : Bool := FALSE;
+      ManualValue : Real := 50.0;
+   END_VAR
+
+   VAR_OUTPUT
+      Output : Real;
+      Error : Real;
+   END_VAR
+
+   VAR
+      IntegralTerm : Real := 30.0;
+   END_VAR
+
+   VAR_TEMP
+      tErr : Real;
+      tOut : Real;
+   END_VAR
+
+BEGIN
+   IF NOT #Enable THEN
+      #Output := #OutMin;
+      #IntegralTerm := #OutMin;
+      #Error := 0.0;
+      RETURN;
+   END_IF;
+
+   IF #ManualEnable THEN
+      #Output := #ManualValue;
+      #IntegralTerm := #ManualValue;
+      #Error := #Setpoint - #Input;
+      RETURN;
+   END_IF;
+
+   IF #ReverseActing THEN
+      #tErr := #Input - #Setpoint;
+   ELSE
+      #tErr := #Setpoint - #Input;
+   END_IF;
+   #Error := #tErr;
+
+   IF #Ti > 0.05 THEN
+      #IntegralTerm := #IntegralTerm + (#Kp * (#Dt / #Ti) * #tErr);
+   END_IF;
+
+   IF #IntegralTerm < #OutMin THEN
+      #IntegralTerm := #OutMin;
+   ELSIF #IntegralTerm > #OutMax THEN
+      #IntegralTerm := #OutMax;
+   END_IF;
+
+   #tOut := (#Kp * #tErr) + #IntegralTerm;
+   IF #tOut < #OutMin THEN
+      #tOut := #OutMin;
+   ELSIF #tOut > #OutMax THEN
+      #tOut := #OutMax;
+   END_IF;
+
+   #Output := #tOut;
+END_FUNCTION_BLOCK

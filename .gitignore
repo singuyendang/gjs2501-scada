@@ -1,0 +1,10 @@
+node_modules/
+dist/
+server/node_modules/
+server/.env
+plc/openness/*.exe
+plc/GJS2501/TMP/
+plc/GJS2501/Logs/
+plc/GJS2501/IM/
+*.log
+.DS_Store
