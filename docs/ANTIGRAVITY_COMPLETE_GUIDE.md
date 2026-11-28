@@ -166,6 +166,8 @@ Khi làm việc với AI, **đừng chỉ kiểm tra xem code có chạy hay kh�
 | Khai báo OPC UA Custom Interface làm crash TIA V18 | Lỗi bộ nhớ Access Violation đặc hữu của TIA V18 | Bật **Standard SIMATIC Server Interface** trên CPU Properties và đọc trực tiếp `ns=3;s="<DB>"."<Tag>"` |
 | Không thấy PLC trong PLCSIM Advanced sau khi copy | Windows bật OneDrive Known Folder Move đổi `Documents` sang `OneDrive\Documents` | Luôn dùng `[Environment]::GetFolderPath('MyDocuments')` thay vì `$env:USERPROFILE\Documents` |
 | `node --test` báo thiếu `vitest` | Node.js v22+/v26 chạy trực tiếp TypeScript bằng module `node:test` có sẵn | Dùng `import { describe, it } from 'node:test'` và `node:assert/strict` |
+| SCL báo lỗi hàng loạt `Tag not defined` trong `FB_PID_CTRL` | Đặt tên biến `Dt` trùng từ khóa kiểu dữ liệu `DT` (`DATE_AND_TIME`) trong SCL | Đổi tên biến sang `SampleTimeSec` (tránh mọi từ khóa `DT`, `AT`, `TO`, `OF`...) |
+| Compile HW `CPU 1217C V4.6` báo `Password for confidential PLC configuration data` | TIA V18 bật sẵn bảo vệ cấu hình bảo mật trên firmware mới | Vào *CPU Properties → Protection of the PLC configuration data* để nhập mật khẩu hoặc bỏ tick trước khi Download |
 
 ---
 

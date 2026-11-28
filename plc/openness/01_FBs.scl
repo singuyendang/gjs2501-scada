@@ -384,7 +384,7 @@ VERSION : 0.1
       Input : Real := 2.5;
       Kp : Real := 8.0;
       Ti : Real := 15.0;           // Integral time (s)
-      Dt : Real := 0.1;            // Sample time (s)
+      SampleTimeSec : Real := 0.1; // Sample time (s) - avoid reserved SCL keyword DT
       ReverseActing : Bool := FALSE; // FALSE: error=SP-PV (pump/fan); TRUE: error=PV-SP (cooling valve)
       OutMin : Real := 0.0;
       OutMax : Real := 100.0;
@@ -429,7 +429,7 @@ BEGIN
    #Error := #tErr;
 
    IF #Ti > 0.05 THEN
-      #IntegralTerm := #IntegralTerm + (#Kp * (#Dt / #Ti) * #tErr);
+      #IntegralTerm := #IntegralTerm + (#Kp * (#SampleTimeSec / #Ti) * #tErr);
    END_IF;
 
    IF #IntegralTerm < #OutMin THEN

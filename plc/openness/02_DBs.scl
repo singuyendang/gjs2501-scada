@@ -178,7 +178,7 @@ BEGIN
    Setpoint := 2.5;
    Kp := 12.0;
    Ti := 12.0;
-   Dt := 0.1;
+   SampleTimeSec := 0.1;
    ReverseActing := FALSE;
    OutMin := 15.0;
    OutMax := 50.0;
@@ -192,7 +192,7 @@ BEGIN
    Setpoint := 18.0;
    Kp := 6.0;
    Ti := 20.0;
-   Dt := 0.1;
+   SampleTimeSec := 0.1;
    ReverseActing := TRUE;
    OutMin := 0.0;
    OutMax := 100.0;
@@ -206,7 +206,7 @@ BEGIN
    Setpoint := -950.0;
    Kp := 0.03;
    Ti := 15.0;
-   Dt := 0.1;
+   SampleTimeSec := 0.1;
    ReverseActing := TRUE;
    OutMin := 15.0;
    OutMax := 50.0;
