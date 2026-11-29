@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V18" />
+  <DocumentInfo>
+    <Created>2026-11-29T04:00:00Z</Created>
+    <ExportSetting>WithDefaults</ExportSetting>
+    <InstalledProducts>
+      <Product>
+        <DisplayName>Totally Integrated Automation Portal</DisplayName>
+        <DisplayVersion>V18</DisplayVersion>
+      </Product>
+      <OptionPackage>
+        <DisplayName>TIA Portal Openness</DisplayName>
+        <DisplayVersion>V18</DisplayVersion>
+      </OptionPackage>
+      <Product>
+        <DisplayName>STEP 7 Professional</DisplayName>
+        <DisplayVersion>V18</DisplayVersion>
+      </Product>
+    </InstalledProducts>
+  </DocumentInfo>
+  <SW.Blocks.OB ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <HeaderAuthor>GJS2501</HeaderAuthor>
+      <HeaderFamily>COHR_STD</HeaderFamily>
+      <HeaderName />
+      <HeaderVersion>1.0</HeaderVersion>
+      <Interface><Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+  <Section Name="Input">
+    <Member Name="Initial_Call" Datatype="Bool" Accessibility="Public" Informative="true"><Comment><MultiLanguageText Lang="en-US">Initial call of this OB</MultiLanguageText></Comment></Member>
+    <Member Name="Remanence" Datatype="Bool" Accessibility="Public" Informative="true"><Comment><MultiLanguageText Lang="en-US">=True, if remanent data are available</MultiLanguageText></Comment></Member>
+  </Section>
+  <Section Name="Temp"></Section>
+  <Section Name="Constant" />
+</Sections></Interface>
+      <IsIECCheckEnabled>false</IsIECCheckEnabled>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <Name>CVAL</Name>
+      <Namespace />
+      <Number>124</Number>
+      <ProgrammingLanguage>LAD</ProgrammingLanguage>
+      <SecondaryType>ProgramCycle</SecondaryType>
+      <SetENOAutomatically>false</SetENOAutomatically>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="2" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>CVAL (ProgramCycle)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+      <SW.Blocks.CompileUnit ID="3" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts>
+    <Access Scope="GlobalVariable" UId="21"><Symbol><Component Name="AlwaysTRUE" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="B1F_TCV10602_PV" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="AlwaysTRUE" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="24"><Constant><ConstantType>Int</ConstantType><ConstantValue>27648</ConstantValue></Constant></Access>
+    <Access Scope="LiteralConstant" UId="25"><Constant><ConstantType>Int</ConstantType><ConstantValue>0</ConstantValue></Constant></Access>
+    <Access Scope="GlobalVariable" UId="26"><Symbol><Component Name="B1F_TCV10602_CV" /></Symbol></Access>
+    <Call UId="27">
+      <CallInfo Name="FB_CVALv01" BlockType="FB">
+        <Instance Scope="GlobalVariable" UId="28"><Component Name="B1F_TCV10602" /></Instance>
+        <Parameter Name="Enable" Section="Input" Type="Bool" />
+        <Parameter Name="Mode" Section="Input" Type="Bool" />
+        <Parameter Name="A_SP" Section="Input" Type="Real" />
+        <Parameter Name="M_SP" Section="Input" Type="Real" />
+        <Parameter Name="PVFB" Section="Input" Type="Int" />
+        <Parameter Name="HW_Fault" Section="Input" Type="Bool" />
+        <Parameter Name="Interlock" Section="Input" Type="Bool" />
+        <Parameter Name="Permissive" Section="Input" Type="Bool" />
+        <Parameter Name="ClearFault" Section="Input" Type="Bool" />
+        <Parameter Name="MaxRaw" Section="Input" Type="Int" />
+        <Parameter Name="MinRaw" Section="Input" Type="Int" />
+        <Parameter Name="Status" Section="Output" Type="Int" />
+        <Parameter Name="Faulted" Section="Output" Type="Bool" />
+        <Parameter Name="CV" Section="Output" Type="Int" />
+        <Parameter Name="PV" Section="Output" Type="Real" />
+        <Parameter Name="SP" Section="InOut" Type="Real" />
+        <Parameter Name="ClearFaultCMD" Section="InOut" Type="Bool" />
+      </CallInfo>
+    </Call>
+  </Parts>
+  <Wires>
+    <Wire UId="40"><Powerrail /><NameCon UId="27" Name="en" /></Wire>
+    <Wire UId="41"><IdentCon UId="21" /><NameCon UId="27" Name="Enable" /></Wire>
+    <Wire UId="42"><OpenCon UId="29" /><NameCon UId="27" Name="Mode" /></Wire>
+    <Wire UId="43"><OpenCon UId="30" /><NameCon UId="27" Name="A_SP" /></Wire>
+    <Wire UId="44"><OpenCon UId="31" /><NameCon UId="27" Name="M_SP" /></Wire>
+    <Wire UId="45"><IdentCon UId="22" /><NameCon UId="27" Name="PVFB" /></Wire>
+    <Wire UId="46"><OpenCon UId="32" /><NameCon UId="27" Name="HW_Fault" /></Wire>
+    <Wire UId="47"><OpenCon UId="33" /><NameCon UId="27" Name="Interlock" /></Wire>
+    <Wire UId="48"><IdentCon UId="23" /><NameCon UId="27" Name="Permissive" /></Wire>
+    <Wire UId="49"><OpenCon UId="34" /><NameCon UId="27" Name="ClearFault" /></Wire>
+    <Wire UId="50"><IdentCon UId="24" /><NameCon UId="27" Name="MaxRaw" /></Wire>
+    <Wire UId="51"><IdentCon UId="25" /><NameCon UId="27" Name="MinRaw" /></Wire>
+    <Wire UId="52"><OpenCon UId="35" /><NameCon UId="27" Name="SP" /></Wire>
+    <Wire UId="53"><OpenCon UId="36" /><NameCon UId="27" Name="ClearFaultCMD" /></Wire>
+    <Wire UId="54"><NameCon UId="27" Name="Status" /><OpenCon UId="37" /></Wire>
+    <Wire UId="55"><NameCon UId="27" Name="Faulted" /><OpenCon UId="38" /></Wire>
+    <Wire UId="56"><NameCon UId="27" Name="CV" /><IdentCon UId="26" /></Wire>
+    <Wire UId="57"><NameCon UId="27" Name="PV" /><OpenCon UId="39" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="4" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="5" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW PHE Chilled Water Modulating Control Valve TCV-10602</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="6" CompositionName="Title"><ObjectList><MultilingualTextItem ID="7" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_TCV10602</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <MultilingualText ID="8" CompositionName="Title"><ObjectList><MultilingualTextItem ID="9" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>CVAL</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+    </ObjectList>
+  </SW.Blocks.OB>
+</Document>

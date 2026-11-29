@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V18" />
+  <DocumentInfo>
+    <Created>2026-11-29T04:00:00Z</Created>
+    <ExportSetting>WithDefaults</ExportSetting>
+    <InstalledProducts>
+      <Product>
+        <DisplayName>Totally Integrated Automation Portal</DisplayName>
+        <DisplayVersion>V18</DisplayVersion>
+      </Product>
+      <OptionPackage>
+        <DisplayName>TIA Portal Openness</DisplayName>
+        <DisplayVersion>V18</DisplayVersion>
+      </OptionPackage>
+      <Product>
+        <DisplayName>STEP 7 Professional</DisplayName>
+        <DisplayVersion>V18</DisplayVersion>
+      </Product>
+    </InstalledProducts>
+  </DocumentInfo>
+  <SW.Blocks.OB ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <HeaderAuthor>GJS2501</HeaderAuthor>
+      <HeaderFamily>COHR_STD</HeaderFamily>
+      <HeaderName />
+      <HeaderVersion>1.0</HeaderVersion>
+      <Interface><Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+  <Section Name="Input">
+    <Member Name="Initial_Call" Datatype="Bool" Accessibility="Public" Informative="true"><Comment><MultiLanguageText Lang="en-US">Initial call of this OB</MultiLanguageText></Comment></Member>
+    <Member Name="Event_Count" Datatype="Int" Accessibility="Public" Informative="true"><Comment><MultiLanguageText Lang="en-US">Events discarded</MultiLanguageText></Comment></Member>
+  </Section>
+  <Section Name="Temp">
+    <Member Name="B1F_P601_TEMP" Datatype="Real" />
+    <Member Name="B1F_FA11002A_TEMP" Datatype="Real" />
+  </Section>
+  <Section Name="Constant" />
+</Sections></Interface>
+      <IsIECCheckEnabled>false</IsIECCheckEnabled>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <Name>PID</Name>
+      <Namespace />
+      <Number>30</Number>
+      <ProgrammingLanguage>LAD</ProgrammingLanguage>
+      <SecondaryType>CyclicInterrupt</SecondaryType>
+      <SetENOAutomatically>false</SetENOAutomatically>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="2" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PID (CyclicInterrupt)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+      <SW.Blocks.CompileUnit ID="3" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts>
+    <Access Scope="GlobalVariable" UId="21"><Symbol><Component Name="B1F_P601" /><Component Name="Mode" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="B1F_P601_TUNING" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_DPT10601" /><Component Name="PV" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="B1F_P601" /><Component Name="A_SP" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="25"><Constant><ConstantType>Real</ConstantType><ConstantValue>0.0</ConstantValue></Constant></Access>
+    <Access Scope="GlobalVariable" UId="26"><Symbol><Component Name="B1F_P601_PID" /><Component Name="Output" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="27"><Constant><ConstantType>Real</ConstantType><ConstantValue>100.0</ConstantValue></Constant></Access>
+    <Access Scope="LocalVariable" UId="28"><Symbol><Component Name="B1F_P601_TEMP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="29"><Symbol><Component Name="B1F_P601_TUNING" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="30"><Constant><ConstantType>Real</ConstantType><ConstantValue>0.0</ConstantValue></Constant></Access>
+    <Access Scope="LocalVariable" UId="31"><Symbol><Component Name="B1F_P601_TEMP" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="32"><Constant><ConstantType>Real</ConstantType><ConstantValue>50.0</ConstantValue></Constant></Access>
+    <Access Scope="GlobalVariable" UId="33"><Symbol><Component Name="B1F_P601" /><Component Name="A_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="34"><Symbol><Component Name="B1F_P601_TUNING" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="35"><Constant><ConstantType>Real</ConstantType><ConstantValue>0.0</ConstantValue></Constant></Access>
+    <Access Scope="LocalVariable" UId="36"><Symbol><Component Name="B1F_P601_TEMP" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="37"><Constant><ConstantType>Real</ConstantType><ConstantValue>50.0</ConstantValue></Constant></Access>
+    <Access Scope="GlobalVariable" UId="38"><Symbol><Component Name="B1F_P601" /><Component Name="M_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="39"><Symbol><Component Name="B1F_P601_PID" /><Component Name="Setpoint" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="40">
+      <Symbol>
+        <Component Name="SetPoint" />
+        <Component Name="PID" AccessModifier="Array">
+          <Access Scope="LiteralConstant"><Constant><ConstantType>DInt</ConstantType><ConstantValue>1</ConstantValue></Constant></Access>
+        </Component>
+      </Symbol>
+    </Access>
+    <Part Name="Contact" UId="41" />
+    <Part Name="Contact" UId="42" />
+    <Part Name="O" UId="43"><TemplateValue Name="Card" Type="Cardinality">2</TemplateValue></Part>
+    <Part Name="PID_Compact" Version="2.3" UId="44">
+      <Instance Scope="GlobalVariable" UId="45"><Component Name="B1F_P601_PID" /></Instance>
+    </Part>
+    <Part Name="Normalize" UId="46" DisabledENO="true"><TemplateValue Name="SrcType" Type="Type">Real</TemplateValue><TemplateValue Name="DestType" Type="Type">Real</TemplateValue></Part>
+    <Part Name="Contact" UId="47"><Negated Name="operand" /></Part>
+    <Part Name="Scale_X" UId="48" DisabledENO="true"><TemplateValue Name="SrcType" Type="Type">Real</TemplateValue><TemplateValue Name="DestType" Type="Type">Real</TemplateValue></Part>
+    <Part Name="Contact" UId="49" />
+    <Part Name="Scale_X" UId="50" DisabledENO="true"><TemplateValue Name="SrcType" Type="Type">Real</TemplateValue><TemplateValue Name="DestType" Type="Type">Real</TemplateValue></Part>
+    <Part Name="Move" UId="51" DisabledENO="true"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part>
+  </Parts>
+  <Wires>
+    <Wire UId="71"><Powerrail /><NameCon UId="41" Name="in" /><NameCon UId="42" Name="in" /></Wire>
+    <Wire UId="72"><IdentCon UId="21" /><NameCon UId="41" Name="operand" /></Wire>
+    <Wire UId="73"><NameCon UId="41" Name="out" /><NameCon UId="43" Name="in1" /></Wire>
+    <Wire UId="74"><IdentCon UId="22" /><NameCon UId="42" Name="operand" /></Wire>
+    <Wire UId="75"><NameCon UId="42" Name="out" /><NameCon UId="43" Name="in2" /></Wire>
+    <Wire UId="76"><NameCon UId="43" Name="out" /><NameCon UId="44" Name="en" /><NameCon UId="51" Name="en" /></Wire>
+    <Wire UId="77"><OpenCon UId="52" /><NameCon UId="44" Name="Setpoint" /></Wire>
+    <Wire UId="78"><IdentCon UId="23" /><NameCon UId="44" Name="Input" /></Wire>
+    <Wire UId="79"><OpenCon UId="53" /><NameCon UId="44" Name="Input_PER" /></Wire>
+    <Wire UId="80"><OpenCon UId="54" /><NameCon UId="44" Name="Disturbance" /></Wire>
+    <Wire UId="81"><OpenCon UId="55" /><NameCon UId="44" Name="ManualEnable" /></Wire>
+    <Wire UId="82"><OpenCon UId="56" /><NameCon UId="44" Name="ManualValue" /></Wire>
+    <Wire UId="83"><OpenCon UId="57" /><NameCon UId="44" Name="ErrorAck" /></Wire>
+    <Wire UId="84"><OpenCon UId="58" /><NameCon UId="44" Name="Reset" /></Wire>
+    <Wire UId="85"><OpenCon UId="59" /><NameCon UId="44" Name="ModeActivate" /></Wire>
+    <Wire UId="86"><OpenCon UId="60" /><NameCon UId="44" Name="Mode" /></Wire>
+    <Wire UId="87"><NameCon UId="44" Name="eno" /><NameCon UId="46" Name="en" /></Wire>
+    <Wire UId="88"><NameCon UId="44" Name="ScaledInput" /><OpenCon UId="61" /></Wire>
+    <Wire UId="89"><NameCon UId="44" Name="Output" /><IdentCon UId="24" /></Wire>
+    <Wire UId="90"><NameCon UId="44" Name="Output_PER" /><OpenCon UId="62" /></Wire>
+    <Wire UId="91"><NameCon UId="44" Name="Output_PWM" /><OpenCon UId="63" /></Wire>
+    <Wire UId="92"><NameCon UId="44" Name="SetpointLimit_H" /><OpenCon UId="64" /></Wire>
+    <Wire UId="93"><NameCon UId="44" Name="SetpointLimit_L" /><OpenCon UId="65" /></Wire>
+    <Wire UId="94"><NameCon UId="44" Name="InputWarning_H" /><OpenCon UId="66" /></Wire>
+    <Wire UId="95"><NameCon UId="44" Name="InputWarning_L" /><OpenCon UId="67" /></Wire>
+    <Wire UId="96"><NameCon UId="44" Name="State" /><OpenCon UId="68" /></Wire>
+    <Wire UId="97"><NameCon UId="44" Name="Error" /><OpenCon UId="69" /></Wire>
+    <Wire UId="98"><NameCon UId="44" Name="ErrorBits" /><OpenCon UId="70" /></Wire>
+    <Wire UId="99"><IdentCon UId="25" /><NameCon UId="46" Name="min" /></Wire>
+    <Wire UId="100"><IdentCon UId="26" /><NameCon UId="46" Name="value" /></Wire>
+    <Wire UId="101"><IdentCon UId="27" /><NameCon UId="46" Name="max" /></Wire>
+    <Wire UId="102"><NameCon UId="46" Name="eno" /><NameCon UId="47" Name="in" /><NameCon UId="49" Name="in" /></Wire>
+    <Wire UId="103"><NameCon UId="46" Name="out" /><IdentCon UId="28" /></Wire>
+    <Wire UId="104"><IdentCon UId="29" /><NameCon UId="47" Name="operand" /></Wire>
+    <Wire UId="105"><NameCon UId="47" Name="out" /><NameCon UId="48" Name="en" /></Wire>
+    <Wire UId="106"><IdentCon UId="30" /><NameCon UId="48" Name="min" /></Wire>
+    <Wire UId="107"><IdentCon UId="31" /><NameCon UId="48" Name="value" /></Wire>
+    <Wire UId="108"><IdentCon UId="32" /><NameCon UId="48" Name="max" /></Wire>
+    <Wire UId="109"><NameCon UId="48" Name="out" /><IdentCon UId="33" /></Wire>
+    <Wire UId="110"><IdentCon UId="34" /><NameCon UId="49" Name="operand" /></Wire>
+    <Wire UId="111"><NameCon UId="49" Name="out" /><NameCon UId="50" Name="en" /></Wire>
+    <Wire UId="112"><IdentCon UId="35" /><NameCon UId="50" Name="min" /></Wire>
+    <Wire UId="113"><IdentCon UId="36" /><NameCon UId="50" Name="value" /></Wire>
+    <Wire UId="114"><IdentCon UId="37" /><NameCon UId="50" Name="max" /></Wire>
+    <Wire UId="115"><NameCon UId="50" Name="out" /><IdentCon UId="38" /></Wire>
+    <Wire UId="116"><IdentCon UId="39" /><NameCon UId="51" Name="in" /></Wire>
+    <Wire UId="117"><NameCon UId="51" Name="out1" /><IdentCon UId="40" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="4" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="5" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Diff Pressure PID (DPT-10601 -&gt; P-601 VFD)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="6" CompositionName="Title"><ObjectList><MultilingualTextItem ID="7" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_P601_PID</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <SW.Blocks.CompileUnit ID="8" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts>
+    <Access Scope="GlobalVariable" UId="21"><Symbol><Component Name="B1F_TCV10602" /><Component Name="Mode" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="PV" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="B1F_TCV10602_PID" /><Component Name="Output" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="B1F_TCV10602" /><Component Name="A_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="25"><Symbol><Component Name="B1F_TCV10602_PID" /><Component Name="Setpoint" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="26">
+      <Symbol>
+        <Component Name="SetPoint" />
+        <Component Name="PID" AccessModifier="Array">
+          <Access Scope="LiteralConstant"><Constant><ConstantType>DInt</ConstantType><ConstantValue>2</ConstantValue></Constant></Access>
+        </Component>
+      </Symbol>
+    </Access>
+    <Part Name="Contact" UId="27" />
+    <Part Name="PID_Compact" Version="2.3" UId="28">
+      <Instance Scope="GlobalVariable" UId="29"><Component Name="B1F_TCV10602_PID" /></Instance>
+    </Part>
+    <Part Name="Move" UId="30" DisabledENO="true"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part>
+    <Part Name="Move" UId="31" DisabledENO="true"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part>
+  </Parts>
+  <Wires>
+    <Wire UId="52"><Powerrail /><NameCon UId="27" Name="in" /></Wire>
+    <Wire UId="53"><IdentCon UId="21" /><NameCon UId="27" Name="operand" /></Wire>
+    <Wire UId="54"><NameCon UId="27" Name="out" /><NameCon UId="28" Name="en" /><NameCon UId="30" Name="en" /><NameCon UId="31" Name="en" /></Wire>
+    <Wire UId="55"><OpenCon UId="32" /><NameCon UId="28" Name="Setpoint" /></Wire>
+    <Wire UId="56"><IdentCon UId="22" /><NameCon UId="28" Name="Input" /></Wire>
+    <Wire UId="57"><OpenCon UId="33" /><NameCon UId="28" Name="Input_PER" /></Wire>
+    <Wire UId="58"><OpenCon UId="34" /><NameCon UId="28" Name="Disturbance" /></Wire>
+    <Wire UId="59"><OpenCon UId="35" /><NameCon UId="28" Name="ManualEnable" /></Wire>
+    <Wire UId="60"><OpenCon UId="36" /><NameCon UId="28" Name="ManualValue" /></Wire>
+    <Wire UId="61"><OpenCon UId="37" /><NameCon UId="28" Name="ErrorAck" /></Wire>
+    <Wire UId="62"><OpenCon UId="38" /><NameCon UId="28" Name="Reset" /></Wire>
+    <Wire UId="63"><OpenCon UId="39" /><NameCon UId="28" Name="ModeActivate" /></Wire>
+    <Wire UId="64"><OpenCon UId="40" /><NameCon UId="28" Name="Mode" /></Wire>
+    <Wire UId="65"><NameCon UId="28" Name="ScaledInput" /><OpenCon UId="41" /></Wire>
+    <Wire UId="66"><NameCon UId="28" Name="Output" /><OpenCon UId="42" /></Wire>
+    <Wire UId="67"><NameCon UId="28" Name="Output_PER" /><OpenCon UId="43" /></Wire>
+    <Wire UId="68"><NameCon UId="28" Name="Output_PWM" /><OpenCon UId="44" /></Wire>
+    <Wire UId="69"><NameCon UId="28" Name="SetpointLimit_H" /><OpenCon UId="45" /></Wire>
+    <Wire UId="70"><NameCon UId="28" Name="SetpointLimit_L" /><OpenCon UId="46" /></Wire>
+    <Wire UId="71"><NameCon UId="28" Name="InputWarning_H" /><OpenCon UId="47" /></Wire>
+    <Wire UId="72"><NameCon UId="28" Name="InputWarning_L" /><OpenCon UId="48" /></Wire>
+    <Wire UId="73"><NameCon UId="28" Name="State" /><OpenCon UId="49" /></Wire>
+    <Wire UId="74"><NameCon UId="28" Name="Error" /><OpenCon UId="50" /></Wire>
+    <Wire UId="75"><NameCon UId="28" Name="ErrorBits" /><OpenCon UId="51" /></Wire>
+    <Wire UId="76"><IdentCon UId="23" /><NameCon UId="30" Name="in" /></Wire>
+    <Wire UId="77"><NameCon UId="30" Name="out1" /><IdentCon UId="24" /></Wire>
+    <Wire UId="78"><IdentCon UId="25" /><NameCon UId="31" Name="in" /></Wire>
+    <Wire UId="79"><NameCon UId="31" Name="out1" /><IdentCon UId="26" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="9" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="A" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Supply Temp PID (TT-10601 -&gt; TCV-10602)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="B" CompositionName="Title"><ObjectList><MultilingualTextItem ID="C" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_TCV10602_PID</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <SW.Blocks.CompileUnit ID="D" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts>
+    <Access Scope="GlobalVariable" UId="21"><Symbol><Component Name="B1F_FA11002A" /><Component Name="Mode" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="B1F_FA11002A_TUNING" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT11003" /><Component Name="PV" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="B1F_FA11002A" /><Component Name="A_SP" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="25"><Constant><ConstantType>Real</ConstantType><ConstantValue>0.0</ConstantValue></Constant></Access>
+    <Access Scope="GlobalVariable" UId="26"><Symbol><Component Name="B1F_FA11002A_PID" /><Component Name="Output" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="27"><Constant><ConstantType>Real</ConstantType><ConstantValue>100.0</ConstantValue></Constant></Access>
+    <Access Scope="LocalVariable" UId="28"><Symbol><Component Name="B1F_FA11002A_TEMP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="29"><Symbol><Component Name="B1F_FA11002A_TUNING" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="30"><Constant><ConstantType>Real</ConstantType><ConstantValue>0.0</ConstantValue></Constant></Access>
+    <Access Scope="LocalVariable" UId="31"><Symbol><Component Name="B1F_FA11002A_TEMP" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="32"><Constant><ConstantType>Real</ConstantType><ConstantValue>50.0</ConstantValue></Constant></Access>
+    <Access Scope="GlobalVariable" UId="33"><Symbol><Component Name="B1F_FA11002A" /><Component Name="A_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="34"><Symbol><Component Name="B1F_FA11002A_TUNING" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="35"><Constant><ConstantType>Real</ConstantType><ConstantValue>0.0</ConstantValue></Constant></Access>
+    <Access Scope="LocalVariable" UId="36"><Symbol><Component Name="B1F_FA11002A_TEMP" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="37"><Constant><ConstantType>Real</ConstantType><ConstantValue>50.0</ConstantValue></Constant></Access>
+    <Access Scope="GlobalVariable" UId="38"><Symbol><Component Name="B1F_FA11002A" /><Component Name="M_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="39"><Symbol><Component Name="B1F_FA11002A_PID" /><Component Name="Setpoint" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="40">
+      <Symbol>
+        <Component Name="SetPoint" />
+        <Component Name="PID" AccessModifier="Array">
+          <Access Scope="LiteralConstant"><Constant><ConstantType>DInt</ConstantType><ConstantValue>3</ConstantValue></Constant></Access>
+        </Component>
+      </Symbol>
+    </Access>
+    <Part Name="Contact" UId="41" />
+    <Part Name="Contact" UId="42" />
+    <Part Name="O" UId="43"><TemplateValue Name="Card" Type="Cardinality">2</TemplateValue></Part>
+    <Part Name="PID_Compact" Version="2.3" UId="44">
+      <Instance Scope="GlobalVariable" UId="45"><Component Name="B1F_FA11002A_PID" /></Instance>
+    </Part>
+    <Part Name="Normalize" UId="46" DisabledENO="true"><TemplateValue Name="SrcType" Type="Type">Real</TemplateValue><TemplateValue Name="DestType" Type="Type">Real</TemplateValue></Part>
+    <Part Name="Contact" UId="47"><Negated Name="operand" /></Part>
+    <Part Name="Scale_X" UId="48" DisabledENO="true"><TemplateValue Name="SrcType" Type="Type">Real</TemplateValue><TemplateValue Name="DestType" Type="Type">Real</TemplateValue></Part>
+    <Part Name="Contact" UId="49" />
+    <Part Name="Scale_X" UId="50" DisabledENO="true"><TemplateValue Name="SrcType" Type="Type">Real</TemplateValue><TemplateValue Name="DestType" Type="Type">Real</TemplateValue></Part>
+    <Part Name="Move" UId="51" DisabledENO="true"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part>
+  </Parts>
+  <Wires>
+    <Wire UId="71"><Powerrail /><NameCon UId="41" Name="in" /><NameCon UId="42" Name="in" /></Wire>
+    <Wire UId="72"><IdentCon UId="21" /><NameCon UId="41" Name="operand" /></Wire>
+    <Wire UId="73"><NameCon UId="41" Name="out" /><NameCon UId="43" Name="in1" /></Wire>
+    <Wire UId="74"><IdentCon UId="22" /><NameCon UId="42" Name="operand" /></Wire>
+    <Wire UId="75"><NameCon UId="42" Name="out" /><NameCon UId="43" Name="in2" /></Wire>
+    <Wire UId="76"><NameCon UId="43" Name="out" /><NameCon UId="44" Name="en" /><NameCon UId="51" Name="en" /></Wire>
+    <Wire UId="77"><OpenCon UId="52" /><NameCon UId="44" Name="Setpoint" /></Wire>
+    <Wire UId="78"><IdentCon UId="23" /><NameCon UId="44" Name="Input" /></Wire>
+    <Wire UId="79"><OpenCon UId="53" /><NameCon UId="44" Name="Input_PER" /></Wire>
+    <Wire UId="80"><OpenCon UId="54" /><NameCon UId="44" Name="Disturbance" /></Wire>
+    <Wire UId="81"><OpenCon UId="55" /><NameCon UId="44" Name="ManualEnable" /></Wire>
+    <Wire UId="82"><OpenCon UId="56" /><NameCon UId="44" Name="ManualValue" /></Wire>
+    <Wire UId="83"><OpenCon UId="57" /><NameCon UId="44" Name="ErrorAck" /></Wire>
+    <Wire UId="84"><OpenCon UId="58" /><NameCon UId="44" Name="Reset" /></Wire>
+    <Wire UId="85"><OpenCon UId="59" /><NameCon UId="44" Name="ModeActivate" /></Wire>
+    <Wire UId="86"><OpenCon UId="60" /><NameCon UId="44" Name="Mode" /></Wire>
+    <Wire UId="87"><NameCon UId="44" Name="eno" /><NameCon UId="46" Name="en" /></Wire>
+    <Wire UId="88"><NameCon UId="44" Name="ScaledInput" /><OpenCon UId="61" /></Wire>
+    <Wire UId="89"><NameCon UId="44" Name="Output" /><IdentCon UId="24" /></Wire>
+    <Wire UId="90"><NameCon UId="44" Name="Output_PER" /><OpenCon UId="62" /></Wire>
+    <Wire UId="91"><NameCon UId="44" Name="Output_PWM" /><OpenCon UId="63" /></Wire>
+    <Wire UId="92"><NameCon UId="44" Name="SetpointLimit_H" /><OpenCon UId="64" /></Wire>
+    <Wire UId="93"><NameCon UId="44" Name="SetpointLimit_L" /><OpenCon UId="65" /></Wire>
+    <Wire UId="94"><NameCon UId="44" Name="InputWarning_H" /><OpenCon UId="66" /></Wire>
+    <Wire UId="95"><NameCon UId="44" Name="InputWarning_L" /><OpenCon UId="67" /></Wire>
+    <Wire UId="96"><NameCon UId="44" Name="State" /><OpenCon UId="68" /></Wire>
+    <Wire UId="97"><NameCon UId="44" Name="Error" /><OpenCon UId="69" /></Wire>
+    <Wire UId="98"><NameCon UId="44" Name="ErrorBits" /><OpenCon UId="70" /></Wire>
+    <Wire UId="99"><IdentCon UId="25" /><NameCon UId="46" Name="min" /></Wire>
+    <Wire UId="100"><IdentCon UId="26" /><NameCon UId="46" Name="value" /></Wire>
+    <Wire UId="101"><IdentCon UId="27" /><NameCon UId="46" Name="max" /></Wire>
+    <Wire UId="102"><NameCon UId="46" Name="eno" /><NameCon UId="47" Name="in" /><NameCon UId="49" Name="in" /></Wire>
+    <Wire UId="103"><NameCon UId="46" Name="out" /><IdentCon UId="28" /></Wire>
+    <Wire UId="104"><IdentCon UId="29" /><NameCon UId="47" Name="operand" /></Wire>
+    <Wire UId="105"><NameCon UId="47" Name="out" /><NameCon UId="48" Name="en" /></Wire>
+    <Wire UId="106"><IdentCon UId="30" /><NameCon UId="48" Name="min" /></Wire>
+    <Wire UId="107"><IdentCon UId="31" /><NameCon UId="48" Name="value" /></Wire>
+    <Wire UId="108"><IdentCon UId="32" /><NameCon UId="48" Name="max" /></Wire>
+    <Wire UId="109"><NameCon UId="48" Name="out" /><IdentCon UId="33" /></Wire>
+    <Wire UId="110"><IdentCon UId="34" /><NameCon UId="49" Name="operand" /></Wire>
+    <Wire UId="111"><NameCon UId="49" Name="out" /><NameCon UId="50" Name="en" /></Wire>
+    <Wire UId="112"><IdentCon UId="35" /><NameCon UId="50" Name="min" /></Wire>
+    <Wire UId="113"><IdentCon UId="36" /><NameCon UId="50" Name="value" /></Wire>
+    <Wire UId="114"><IdentCon UId="37" /><NameCon UId="50" Name="max" /></Wire>
+    <Wire UId="115"><NameCon UId="50" Name="out" /><IdentCon UId="38" /></Wire>
+    <Wire UId="116"><IdentCon UId="39" /><NameCon UId="51" Name="in" /></Wire>
+    <Wire UId="117"><NameCon UId="51" Name="out1" /><IdentCon UId="40" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="E" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="F" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>GEX Duct Static Pressure PID (PIT-11003 -&gt; FA-11002A VFD)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="10" CompositionName="Title"><ObjectList><MultilingualTextItem ID="11" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_FA11002A_PID</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <MultilingualText ID="12" CompositionName="Title"><ObjectList><MultilingualTextItem ID="13" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PID</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+    </ObjectList>
+  </SW.Blocks.OB>
+</Document>

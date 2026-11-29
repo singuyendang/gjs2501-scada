@@ -1,157 +1,205 @@
-export type OperatingMode = 'AUTO' | 'MANUAL';
-export type DataSourceMode = 'SIM' | 'PLC_LIVE';
-export type ScreenId = 'overview' | 'pcw' | 'gex' | 'plant3d' | 'trends' | 'alarms' | 'iodiag';
+export type GjsSubsystemId = 'pcw' | 'exh';
 
-export type AlarmState = 'CAME_IN' | 'WENT_OUT' | 'CAME_IN_ACK' | 'WENT_OUT_ACK';
-export type AlarmSeverity = 'FAULT' | 'HHA' | 'HA' | 'LA' | 'LLA';
+export type GjsScreenId =
+  | 'gjs_overview_1f'
+  | 'gjs_pcw'
+  | 'gjs_exh'
+  | 'gjs_3d_twin'
+  | 'gjs_trend_online'
+  | 'gjs_trend_history'
+  | 'gjs_alarms_online'
+  | 'gjs_alarms_history'
+  | 'gjs_io_diag';
 
-export interface VfdEquipment {
+export type EquipmentKind = 'vfd' | 'dol';
+export type ControlMode = 'AUTO' | 'MANUAL';
+export type EquipmentStatus = 'STOPPED' | 'STARTING' | 'RUNNING' | 'STOPPING' | 'FAULTED';
+export type SensorAlarmLevel = 'NORMAL' | 'HHA' | 'HA' | 'LA' | 'LLA' | 'FAULT';
+
+export interface EquipmentUnit {
   tag: string;
   label: string;
-  system: 'PCW' | 'GEX';
-  location: string;
-  ratedSpec: string;
-  remote: boolean;         // DI *_REM (TRUE = Remote, FALSE = Local lock)
-  mode: OperatingMode;
-  cmdStart: boolean;       // Single-coil DO *_STT_STP
-  runFb: boolean;          // DI *_RUN
-  hwFault: boolean;        // DI *_FLT
-  faulted: boolean;
-  interlock: boolean;
-  autoSpHz: number;
-  manualSpHz: number;
-  activeSpHz: number;      // AO *_Freq_SP
-  freqFbHz: number;        // AI *_Freq_FB
-  minHz: number;
-  maxHz: number;
+  subsystem: GjsSubsystemId;
+  kind: EquipmentKind;
+  mode: ControlMode;
+  remote: boolean; // PLC FB Inputs.Local (*_REM): true = REMOTE (SCADA allowed), false = LOCAL (Field panel only)
+  status: EquipmentStatus;
+  cmdStart: boolean;
+  startTimerSec: number;
+  frequencyHz: number; // 0 when stopped/faulted, strictly 15.0..50.0 when VFD running
+  manualSP: number; // 15..50 Hz for VFD
+  loadPct: number;
   runHours: number;
-  powerKw: number;
-  io: {
-    rem: string;
-    flt: string;
-    run: string;
-    sttStp: string;
-    freqSp: string;
-    freqFb: string;
-  };
-}
-
-export interface ModulatingValve {
-  tag: string;
-  label: string;
-  system: 'PCW';
-  mode: OperatingMode;
-  autoSpPct: number;
-  manualSpPct: number;
-  activeSpPct: number;     // AO *_CV
-  pvPct: number;           // AI *_PV
+  ratedKw: number;
+  interlockOk: boolean;
+  interlockReason: string;
+  sttPerm: boolean;
+  stpPerm: boolean;
   faulted: boolean;
-  io: {
-    cv: string;
-    pv: string;
-  };
 }
 
-export interface OnOffValve {
+export interface ValveUnit {
   tag: string;
   label: string;
-  role: string;
-  system: 'PCW';
-  mode: OperatingMode;
+  subsystem: GjsSubsystemId;
+  kind: 'CVAL' | 'XVAL';
   manualOnly: boolean;
-  cmdOpen: boolean;        // DO *_OCMD
-  cmdClose: boolean;       // DO *_CCMD
-  openFb: boolean;         // DI *_OPN
-  closeFb: boolean;        // DI *_CLS
+  mode: ControlMode;
+  cmdOpen: boolean;
+  targetPct: number; // 0..100
+  positionPct: number; // 0..100
+  openFB: boolean;
+  closeFB: boolean;
+  permissive: boolean;
   faulted: boolean;
-  io: {
-    ocmd: string;
-    ccmd: string;
-    opn: string;
-    cls: string;
-  };
+  pidTag?: string;
+}
+
+export interface SensorAlarmConfig {
+  hhaSP: number;
+  haSP: number;
+  laSP: number;
+  llaSP: number;
+  hhaEn: boolean;
+  haEn: boolean;
+  laEn: boolean;
+  llaEn: boolean;
+  activeLevel: SensorAlarmLevel;
 }
 
 export interface AnalogSensor {
   tag: string;
   label: string;
-  system: 'PCW' | 'GEX';
-  unit: string;
+  subsystem: GjsSubsystemId;
+  kind: 'TIT' | 'PIT_BAR' | 'PIT_PA' | 'DPT' | 'FIT';
   pv: number;
-  rawValue: number;
+  lastGoodPv: number;
+  unit: string;
   minRange: number;
   maxRange: number;
-  hhSp: number;
-  hSp: number;
-  lSp: number;
-  llSp: number;
-  io: string;
-  slot: string;
+  decimals: number;
+  manualOverride: boolean;
+  overrideValue: number;
+  faulted: boolean;
+  alarms: SensorAlarmConfig;
 }
 
-export interface PidLoop {
+export interface PIDLoop {
   tag: string;
   label: string;
-  system: 'PCW' | 'GEX';
-  pvTag: string;
-  outTag: string;
-  unit: string;
-  enabled: boolean;
-  reverseActing: boolean;
-  setpoint: number;
-  spMin: number;
-  spMax: number;
+  subsystem: GjsSubsystemId;
+  sensorTag: string;
+  sp: number;
   kp: number;
-  ti: number;
+  ki: number;
+  kd: number;
+  reverseActing: boolean; // true: PV < SP => increase CV; false: PV > SP => increase CV
   integral: number;
-  output: number;
-  outMin: number;
-  outMax: number;
-  outUnit: string;
+  lastError: number;
+  lastPv?: number;
+  dFiltered?: number;
+  cvPct: number; // 0..100%
+  isValvePid: boolean;
+  autoOutMinPct: number;
+  autoOutMaxPct: number;
+  unit: string;
+  minSP: number;
+  maxSP: number;
 }
 
-export interface AlarmEvent {
+export type WinccAlarmState = 'CAME_IN' | 'CAME_IN_ACK' | 'WENT_OUT' | 'WENT_OUT_ACK';
+
+export interface AlarmRecord {
   id: string;
   number: number;
-  system: 'PCW' | 'GEX';
+  timestamp: string;
+  cameInDate: string;
+  cameInTime: string;
+  wentOutTime: string | null;
+  ackTime: string | null;
+  simTimeSec: number;
   tag: string;
-  severity: AlarmSeverity;
-  state: AlarmState;
+  subsystem: GjsSubsystemId;
+  alarmClass: 'ALARM' | 'WARNING';
+  severity: 'HHA' | 'HA' | 'LA' | 'LLA' | 'FAULT';
   message: string;
-  cameInAt: number;
-  wentOutAt?: number;
-  ackAt?: number;
-  ackBy?: string;
-}
-
-export interface TrendPoint {
-  ts: number;
-  B1F_FIT10601: number;
-  B1F_TT10601: number;
-  B1F_TT10602: number;
-  B1F_PIT10601: number;
-  B1F_DPT10601: number;
-  B1F_P601_Hz: number;
-  B1F_TCV10602_PV: number;
-  B1F_PIT11003: number;
-  B1F_FA11002A_Hz: number;
+  state: WinccAlarmState;
+  active: boolean;
+  acknowledged: boolean;
 }
 
 export interface AuditEntry {
   id: string;
-  ts: number;
+  time: string;
   user: string;
-  role: string;
   tag: string;
   action: string;
-  value: string;
-  source: DataSourceMode;
 }
 
-export interface PlcHealth {
-  connected: boolean;
+export interface TrendPoint {
+  simTimeSec: number;
+  wallMs?: number;
+  timeLabel: string;
+  values: Record<string, number>;
+}
+
+export interface SandboxControls {
+  paused: boolean;
+  timeScale: 1 | 5 | 10;
+  noiseAmplitudePct: number; // 0..300
+  pcwToolLoadPct: number; // 20..100, default 55
+  chwSupplyTempC: number; // 6..15, default 9.5
+  carbonFilterClogPct: number; // 0..100, default 18
+}
+
+export type FaceplateType =
+  | 'Fpl_VFD'
+  | 'Fpl_DOL'
+  | 'Fpl_CVAL'
+  | 'Fpl_XVAL'
+  | 'Fpl_PID'
+  | 'Fpl_Sensor';
+
+export interface OpenFaceplate {
+  id: string;
+  type: FaceplateType;
+  targetTag: string;
+  title: string;
+  x: number;
+  y: number;
+  zIndex: number;
+}
+
+export type DataSourceMode = 'SIMULATION' | 'PLC_LIVE';
+
+export interface PlcHealthStatus {
+  gatewayOnline: boolean;
+  plcConnected: boolean;
   endpoint: string;
   latencyMs: number;
   cpuModel: string;
   lastError: string | null;
+}
+
+export interface IoChannelSpec {
+  slot: number;
+  module: string;
+  channel: string;
+  address: string;
+  type: 'DI' | 'DO' | 'AI' | 'AO';
+  tag: string;
+  description: string;
+}
+
+export interface PlantState {
+  simTimeSec: number;
+  nextAlarmNumber: number;
+  equipment: Record<string, EquipmentUnit>;
+  valves: Record<string, ValveUnit>;
+  sensors: Record<string, AnalogSensor>;
+  pids: Record<string, PIDLoop>;
+  alarms: AlarmRecord[];
+  auditLog: AuditEntry[];
+  trends: TrendPoint[];
+  sandbox: SandboxControls;
 }

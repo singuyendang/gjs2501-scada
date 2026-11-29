@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V18" />
+  <DocumentInfo>
+    <Created>2026-11-29T04:00:00Z</Created>
+    <ExportSetting>WithDefaults</ExportSetting>
+    <InstalledProducts>
+      <Product>
+        <DisplayName>Totally Integrated Automation Portal</DisplayName>
+        <DisplayVersion>V18</DisplayVersion>
+      </Product>
+      <OptionPackage>
+        <DisplayName>TIA Portal Openness</DisplayName>
+        <DisplayVersion>V18</DisplayVersion>
+      </OptionPackage>
+      <Product>
+        <DisplayName>STEP 7 Professional</DisplayName>
+        <DisplayVersion>V18</DisplayVersion>
+      </Product>
+    </InstalledProducts>
+  </DocumentInfo>
+  <SW.Blocks.GlobalDB ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <DBAccessibleFromOPCUA>true</DBAccessibleFromOPCUA>
+      <HeaderAuthor>GJS2501</HeaderAuthor>
+      <HeaderFamily>COHR_STD</HeaderFamily>
+      <HeaderName />
+      <HeaderVersion>1.0</HeaderVersion>
+      <Interface><Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+  <Section Name="Static">
+    <Member Name="B1F_FIT10601" Datatype="&quot;Sensor&quot;" Remanence="NonRetain" Accessibility="Public">
+      <AttributeList>
+        <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+      </AttributeList>
+      <Comment><MultiLanguageText Lang="en-US">PCW Supply Flow Meter FIT-10601 (m3/h)</MultiLanguageText></Comment>
+      <Sections>
+        <Section Name="None">
+          <Member Name="HHA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="HA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="LA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="LLA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="HHA" Datatype="Bool" />
+          <Member Name="HA" Datatype="Bool" />
+          <Member Name="LA" Datatype="Bool" />
+          <Member Name="LLA" Datatype="Bool" />
+          <Member Name="Faulted" Datatype="Bool" />
+          <Member Name="HHA_SP" Datatype="Real"><StartValue>28.0</StartValue></Member>
+          <Member Name="HA_SP" Datatype="Real"><StartValue>24.0</StartValue></Member>
+          <Member Name="LA_SP" Datatype="Real"><StartValue>3.0</StartValue></Member>
+          <Member Name="LLA_SP" Datatype="Real"><StartValue>1.0</StartValue></Member>
+          <Member Name="PV" Datatype="Real" />
+        </Section>
+      </Sections>
+    </Member>
+    <Member Name="B1F_TT10601" Datatype="&quot;Sensor&quot;" Remanence="NonRetain" Accessibility="Public">
+      <AttributeList>
+        <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+      </AttributeList>
+      <Comment><MultiLanguageText Lang="en-US">PCW Supply Temp TT-10601 (degC)</MultiLanguageText></Comment>
+      <Sections>
+        <Section Name="None">
+          <Member Name="HHA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="HA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="LA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="LLA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="HHA" Datatype="Bool" />
+          <Member Name="HA" Datatype="Bool" />
+          <Member Name="LA" Datatype="Bool" />
+          <Member Name="LLA" Datatype="Bool" />
+          <Member Name="Faulted" Datatype="Bool" />
+          <Member Name="HHA_SP" Datatype="Real"><StartValue>30.0</StartValue></Member>
+          <Member Name="HA_SP" Datatype="Real"><StartValue>26.0</StartValue></Member>
+          <Member Name="LA_SP" Datatype="Real"><StartValue>16.0</StartValue></Member>
+          <Member Name="LLA_SP" Datatype="Real"><StartValue>12.0</StartValue></Member>
+          <Member Name="PV" Datatype="Real" />
+        </Section>
+      </Sections>
+    </Member>
+    <Member Name="B1F_PIT10601" Datatype="&quot;Sensor&quot;" Remanence="NonRetain" Accessibility="Public">
+      <AttributeList>
+        <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+      </AttributeList>
+      <Comment><MultiLanguageText Lang="en-US">PCW Supply Pressure PIT-10601 (bar)</MultiLanguageText></Comment>
+      <Sections>
+        <Section Name="None">
+          <Member Name="HHA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="HA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="LA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="LLA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="HHA" Datatype="Bool" />
+          <Member Name="HA" Datatype="Bool" />
+          <Member Name="LA" Datatype="Bool" />
+          <Member Name="LLA" Datatype="Bool" />
+          <Member Name="Faulted" Datatype="Bool" />
+          <Member Name="HHA_SP" Datatype="Real"><StartValue>5.5</StartValue></Member>
+          <Member Name="HA_SP" Datatype="Real"><StartValue>4.5</StartValue></Member>
+          <Member Name="LA_SP" Datatype="Real"><StartValue>1.5</StartValue></Member>
+          <Member Name="LLA_SP" Datatype="Real"><StartValue>0.8</StartValue></Member>
+          <Member Name="PV" Datatype="Real" />
+        </Section>
+      </Sections>
+    </Member>
+    <Member Name="B1F_TT10602" Datatype="&quot;Sensor&quot;" Remanence="NonRetain" Accessibility="Public">
+      <AttributeList>
+        <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+      </AttributeList>
+      <Comment><MultiLanguageText Lang="en-US">PCW Return Temp TT-10602 (degC)</MultiLanguageText></Comment>
+      <Sections>
+        <Section Name="None">
+          <Member Name="HHA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="HA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="LA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="LLA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="HHA" Datatype="Bool" />
+          <Member Name="HA" Datatype="Bool" />
+          <Member Name="LA" Datatype="Bool" />
+          <Member Name="LLA" Datatype="Bool" />
+          <Member Name="Faulted" Datatype="Bool" />
+          <Member Name="HHA_SP" Datatype="Real"><StartValue>38.0</StartValue></Member>
+          <Member Name="HA_SP" Datatype="Real"><StartValue>33.0</StartValue></Member>
+          <Member Name="LA_SP" Datatype="Real"><StartValue>18.0</StartValue></Member>
+          <Member Name="LLA_SP" Datatype="Real"><StartValue>14.0</StartValue></Member>
+          <Member Name="PV" Datatype="Real" />
+        </Section>
+      </Sections>
+    </Member>
+    <Member Name="B1F_DPT10601" Datatype="&quot;Sensor&quot;" Remanence="NonRetain" Accessibility="Public">
+      <AttributeList>
+        <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+      </AttributeList>
+      <Comment><MultiLanguageText Lang="en-US">PCW Diff Pressure DPT-10601 (bar)</MultiLanguageText></Comment>
+      <Sections>
+        <Section Name="None">
+          <Member Name="HHA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="HA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="LA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="LLA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="HHA" Datatype="Bool" />
+          <Member Name="HA" Datatype="Bool" />
+          <Member Name="LA" Datatype="Bool" />
+          <Member Name="LLA" Datatype="Bool" />
+          <Member Name="Faulted" Datatype="Bool" />
+          <Member Name="HHA_SP" Datatype="Real"><StartValue>4.5</StartValue></Member>
+          <Member Name="HA_SP" Datatype="Real"><StartValue>3.8</StartValue></Member>
+          <Member Name="LA_SP" Datatype="Real"><StartValue>1.0</StartValue></Member>
+          <Member Name="LLA_SP" Datatype="Real"><StartValue>0.4</StartValue></Member>
+          <Member Name="PV" Datatype="Real" />
+        </Section>
+      </Sections>
+    </Member>
+    <Member Name="B1F_PIT11003" Datatype="&quot;Sensor&quot;" Remanence="NonRetain" Accessibility="Public">
+      <AttributeList>
+        <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+      </AttributeList>
+      <Comment><MultiLanguageText Lang="en-US">GEX Duct Static Pressure PIT-11003 (Pa)</MultiLanguageText></Comment>
+      <Sections>
+        <Section Name="None">
+          <Member Name="HHA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="HA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="LA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="LLA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
+          <Member Name="HHA" Datatype="Bool" />
+          <Member Name="HA" Datatype="Bool" />
+          <Member Name="LA" Datatype="Bool" />
+          <Member Name="LLA" Datatype="Bool" />
+          <Member Name="Faulted" Datatype="Bool" />
+          <Member Name="HHA_SP" Datatype="Real"><StartValue>-50.0</StartValue></Member>
+          <Member Name="HA_SP" Datatype="Real"><StartValue>-150.0</StartValue></Member>
+          <Member Name="LA_SP" Datatype="Real"><StartValue>-600.0</StartValue></Member>
+          <Member Name="LLA_SP" Datatype="Real"><StartValue>-750.0</StartValue></Member>
+          <Member Name="PV" Datatype="Real" />
+        </Section>
+      </Sections>
+    </Member>
+  </Section>
+</Sections></Interface>
+      <IsOnlyStoredInLoadMemory>false</IsOnlyStoredInLoadMemory>
+      <IsRetainMemResEnabled>false</IsRetainMemResEnabled>
+      <IsWriteProtectedInAS>false</IsWriteProtectedInAS>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <MemoryReserve>100</MemoryReserve>
+      <Name>AnalogDB</Name>
+      <Namespace />
+      <Number>1</Number>
+      <ProgrammingLanguage>DB</ProgrammingLanguage>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="2" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text /></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+      <MultilingualText ID="3" CompositionName="Title"><ObjectList><MultilingualTextItem ID="4" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>AnalogDB</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+    </ObjectList>
+  </SW.Blocks.GlobalDB>
+</Document>

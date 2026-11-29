@@ -1,290 +1,412 @@
-import type { AlarmEvent, AlarmSeverity, PidLoop, TrendPoint } from '../types/scada';
-import type { GjsPlantData } from './initialState';
+import type {
+  AlarmRecord,
+  AnalogSensor,
+  EquipmentUnit,
+  PlantState,
+  SensorAlarmLevel,
+  ValveUnit,
+} from '../types/scada.ts';
+import { clamp, cvToVfdHz, manualSpToVfdHz, stepPidLoop } from './pid.ts';
 
-function clamp(v: number, lo: number, hi: number): number {
-  return Math.max(lo, Math.min(hi, v));
+function formatRealDateTime(d: Date): { date: string; time: string } {
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const yyyy = d.getFullYear();
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mi = String(d.getMinutes()).padStart(2, '0');
+  const ss = String(d.getSeconds()).padStart(2, '0');
+  return { date: `${dd}/${mm}/${yyyy}`, time: `${hh}:${mi}:${ss}` };
 }
 
-function approach(current: number, target: number, tauSec: number, dt: number): number {
-  const alpha = clamp(dt / Math.max(tauSec, 0.05), 0, 1);
-  return current + (target - current) * alpha;
+function evalSensorLevel(s: AnalogSensor): SensorAlarmLevel {
+  if (s.faulted) return 'FAULT';
+  const a = s.alarms;
+  if (a.hhaEn && s.pv >= a.hhaSP) return 'HHA';
+  if (a.llaEn && s.pv <= a.llaSP) return 'LLA';
+  if (a.haEn && s.pv >= a.haSP) return 'HA';
+  if (a.laEn && s.pv <= a.laSP) return 'LA';
+  return 'NORMAL';
 }
 
-function toRaw(pv: number, min: number, max: number): number {
-  if (max <= min) return 0;
-  return Math.round(clamp((pv - min) / (max - min), 0, 1.05) * 27648);
-}
+function syncAlarm(
+  alarms: AlarmRecord[],
+  nextNumRef: { v: number },
+  simTimeSec: number,
+  tag: string,
+  subsystem: 'pcw' | 'exh',
+  severity: AlarmRecord['severity'] | null,
+  message: string
+): AlarmRecord[] {
+  const now = formatRealDateTime(new Date());
+  const existingIdx = alarms.findIndex((a) => a.tag === tag && a.active);
 
-export function stepPid(pid: PidLoop, pv: number, dt: number): PidLoop {
-  if (!pid.enabled) {
-    return { ...pid, output: pid.outMin };
+  if (severity === null) {
+    if (existingIdx >= 0) {
+      const copy = [...alarms];
+      const cur = copy[existingIdx];
+      copy[existingIdx] = {
+        ...cur,
+        active: false,
+        wentOutTime: now.time,
+        state: cur.acknowledged ? 'WENT_OUT_ACK' : 'WENT_OUT',
+      };
+      return copy;
+    }
+    return alarms;
   }
-  const err = pid.reverseActing ? pv - pid.setpoint : pid.setpoint - pv;
-  let integral = pid.integral;
-  if (pid.ti > 0.1) {
-    integral = clamp(integral + pid.kp * (dt / pid.ti) * err, pid.outMin, pid.outMax);
+
+  if (existingIdx >= 0) {
+    if (alarms[existingIdx].severity === severity) return alarms;
+    const copy = [...alarms];
+    const cur = copy[existingIdx];
+    copy[existingIdx] = {
+      ...cur,
+      active: false,
+      wentOutTime: now.time,
+      state: cur.acknowledged ? 'WENT_OUT_ACK' : 'WENT_OUT',
+    };
+    const rec: AlarmRecord = {
+      id: `${tag}-${nextNumRef.v}`,
+      number: nextNumRef.v++,
+      timestamp: now.time,
+      cameInDate: now.date,
+      cameInTime: now.time,
+      wentOutTime: null,
+      ackTime: null,
+      simTimeSec,
+      tag,
+      subsystem,
+      alarmClass: severity === 'HA' || severity === 'LA' ? 'WARNING' : 'ALARM',
+      severity,
+      message,
+      state: 'CAME_IN',
+      active: true,
+      acknowledged: false,
+    };
+    return [rec, ...copy].slice(0, 250);
   }
-  const output = clamp(pid.kp * err + integral, pid.outMin, pid.outMax);
-  return { ...pid, integral, output: Number(output.toFixed(2)) };
+
+  const rec: AlarmRecord = {
+    id: `${tag}-${nextNumRef.v}`,
+    number: nextNumRef.v++,
+    timestamp: now.time,
+    cameInDate: now.date,
+    cameInTime: now.time,
+    wentOutTime: null,
+    ackTime: null,
+    simTimeSec,
+    tag,
+    subsystem,
+    alarmClass: severity === 'HA' || severity === 'LA' ? 'WARNING' : 'ALARM',
+    severity,
+    message,
+    state: 'CAME_IN',
+    active: true,
+    acknowledged: false,
+  };
+  return [rec, ...alarms].slice(0, 250);
 }
 
-export function stepPlantPhysics(prev: GjsPlantData, dt: number): GjsPlantData {
-  // Deep-enough clone of mutable records
-  const vfds = {
-    B1F_P601: { ...prev.vfds.B1F_P601 },
-    B1F_FA11002A: { ...prev.vfds.B1F_FA11002A },
+function stepValve(v: ValveUnit, autoTargetPct: number | null, dt: number): ValveUnit {
+  if (v.faulted) return v;
+  let target = v.targetPct;
+  if (v.mode === 'AUTO' && !v.manualOnly && autoTargetPct !== null) {
+    target = clamp(autoTargetPct, 0, 100);
+  } else if (v.kind === 'XVAL') {
+    target = v.cmdOpen ? 100 : 0;
+  }
+  const rate = v.kind === 'XVAL' ? 28 : 22; // % per second
+  const diff = target - v.positionPct;
+  const maxStep = rate * dt;
+  const nextPos = Math.abs(diff) <= maxStep ? target : v.positionPct + Math.sign(diff) * maxStep;
+  const pos = Number(clamp(nextPos, 0, 100).toFixed(1));
+  return {
+    ...v,
+    targetPct: Number(target.toFixed(1)),
+    positionPct: pos,
+    openFB: pos >= 95,
+    closeFB: pos <= 5,
   };
-  const cvals = {
-    B1F_TCV10602: { ...prev.cvals.B1F_TCV10602 },
+}
+
+function stepVfd(
+  eq: EquipmentUnit,
+  autoStart: boolean,
+  pidCvPct: number,
+  interlockOk: boolean,
+  interlockReason: string,
+  dt: number
+): EquipmentUnit {
+  const effectiveMode = eq.remote ? eq.mode : 'MANUAL';
+  if (eq.faulted) {
+    return {
+      ...eq,
+      mode: effectiveMode,
+      status: 'FAULTED',
+      frequencyHz: 0,
+      loadPct: 0,
+      interlockOk,
+      interlockReason,
+    };
+  }
+
+  const wantRun = eq.remote
+    ? effectiveMode === 'AUTO'
+      ? autoStart && interlockOk
+      : eq.cmdStart && interlockOk
+    : eq.status === 'RUNNING'; // Local mode holds current physical state
+
+  let status = eq.status;
+  let timer = eq.startTimerSec;
+  let freq = eq.frequencyHz;
+
+  if (wantRun) {
+    if (status === 'STOPPED' || status === 'STOPPING' || status === 'FAULTED') {
+      status = 'STARTING';
+      timer = 0;
+    }
+    if (status === 'STARTING') {
+      timer += dt;
+      if (timer >= 1.5) {
+        status = 'RUNNING';
+        timer = 0;
+      }
+    }
+  } else {
+    if (status === 'RUNNING' || status === 'STARTING') {
+      status = 'STOPPING';
+      timer = 0;
+    }
+    if (status === 'STOPPING') {
+      timer += dt;
+      if (timer >= 1.0) {
+        status = 'STOPPED';
+        timer = 0;
+      }
+    }
+  }
+
+  const targetHz =
+    status === 'RUNNING'
+      ? effectiveMode === 'AUTO'
+        ? cvToVfdHz(pidCvPct, true)
+        : manualSpToVfdHz(eq.manualSP, true)
+      : status === 'STARTING'
+      ? 15.0
+      : 0.0;
+
+  const rampStep = 14.0 * dt;
+  if (Math.abs(targetHz - freq) <= rampStep) freq = targetHz;
+  else freq += Math.sign(targetHz - freq) * rampStep;
+  freq = Number(clamp(freq, 0, 50).toFixed(2));
+
+  const runHours = status === 'RUNNING' ? Number((eq.runHours + dt / 3600).toFixed(4)) : eq.runHours;
+  const loadPct = status === 'RUNNING' ? Number(((freq / 50) * 100).toFixed(1)) : 0;
+
+  return {
+    ...eq,
+    mode: effectiveMode,
+    status,
+    startTimerSec: timer,
+    frequencyHz: freq,
+    loadPct,
+    runHours,
+    interlockOk,
+    interlockReason,
   };
-  const xvals = {
-    B1F_XV10601: { ...prev.xvals.B1F_XV10601 },
-    B1F_XV10602: { ...prev.xvals.B1F_XV10602 },
-    B1F_XV10603: { ...prev.xvals.B1F_XV10603 },
-    B1F_XV10604: { ...prev.xvals.B1F_XV10604 },
-  };
-  const sensors = {
-    B1F_FIT10601: { ...prev.sensors.B1F_FIT10601 },
-    B1F_TT10601: { ...prev.sensors.B1F_TT10601 },
-    B1F_PIT10601: { ...prev.sensors.B1F_PIT10601 },
-    B1F_TT10602: { ...prev.sensors.B1F_TT10602 },
-    B1F_DPT10601: { ...prev.sensors.B1F_DPT10601 },
-    B1F_PIT11003: { ...prev.sensors.B1F_PIT11003 },
-  };
+}
+
+export function stepPlantPhysics(prev: PlantState, rawDtSec: number): PlantState {
+  if (prev.sandbox.paused) return prev;
+  const dt = clamp(rawDtSec * prev.sandbox.timeScale, 0.05, 5.0);
+  const simTimeSec = prev.simTimeSec + dt;
+  const noiseAmp = (prev.sandbox.noiseAmplitudePct / 100) * 0.015;
+  const wave = (phase: number) => Math.sin(simTimeSec * 0.45 + phase) * noiseAmp;
+
+  // 1. Copy mutable maps
   const pids = { ...prev.pids };
+  const valves = { ...prev.valves };
+  const equipment = { ...prev.equipment };
+  const sensors = { ...prev.sensors };
 
-  // 1. Step PIDs
-  const p601 = vfds.B1F_P601;
-  const fa = vfds.B1F_FA11002A;
-  const tcv = cvals.B1F_TCV10602;
-
-  pids.B1F_P601_PID = stepPid(
-    { ...pids.B1F_P601_PID, enabled: prev.pcwSystemEnable && p601.mode === 'AUTO' && p601.cmdStart && !p601.faulted },
+  // 2. Step 3 Siemens PID_Compact loops
+  pids.B1F_P601_PID = stepPidLoop(
+    pids.B1F_P601_PID,
     sensors.B1F_DPT10601.pv,
-    dt,
+    sensors.B1F_DPT10601.faulted,
+    dt
   );
-  pids.B1F_TCV10602_PID = stepPid(
-    { ...pids.B1F_TCV10602_PID, enabled: prev.pcwSystemEnable && tcv.mode === 'AUTO' && !tcv.faulted },
+  pids.B1F_TCV10602_PID = stepPidLoop(
+    pids.B1F_TCV10602_PID,
     sensors.B1F_TT10601.pv,
-    dt,
+    sensors.B1F_TT10601.faulted,
+    dt
   );
-  pids.B1F_FA11002A_PID = stepPid(
-    { ...pids.B1F_FA11002A_PID, enabled: prev.gexSystemEnable && fa.mode === 'AUTO' && fa.cmdStart && !fa.faulted },
+  pids.B1F_FA11002A_PID = stepPidLoop(
+    pids.B1F_FA11002A_PID,
     sensors.B1F_PIT11003.pv,
-    dt,
+    sensors.B1F_PIT11003.faulted,
+    dt
   );
 
-  // 2. High-pressure bypass hysteresis on XV-10601 (>4.5 bar open, <3.8 bar close)
-  if (xvals.B1F_XV10601.mode === 'AUTO') {
-    if (sensors.B1F_PIT10601.pv >= 4.5) {
-      xvals.B1F_XV10601.cmdOpen = true;
-      xvals.B1F_XV10601.cmdClose = false;
-    } else if (sensors.B1F_PIT10601.pv <= 3.8) {
-      xvals.B1F_XV10601.cmdOpen = false;
-      xvals.B1F_XV10601.cmdClose = true;
-    }
-  }
-  if (xvals.B1F_XV10602.mode === 'AUTO') {
-    xvals.B1F_XV10602.cmdOpen = prev.pcwSystemEnable;
-    xvals.B1F_XV10602.cmdClose = !prev.pcwSystemEnable;
-  }
+  // 3. FC_PCW LAD Sequence for Valves (XV-10601 high pressure bypass, XV-10602 main header, XV-10603/04 manual-only)
+  const pitSupply = sensors.B1F_PIT10601.pv;
+  let xv01Auto: number | null = valves.B1F_XV10601.cmdOpen ? 100 : 0;
+  if (pitSupply > 4.5) xv01Auto = 100;
+  else if (pitSupply < 3.8) xv01Auto = 0;
 
-  // Update XV limit switch feedbacks
-  for (const key of Object.keys(xvals)) {
-    const xv = xvals[key as keyof typeof xvals];
-    if (!xv.faulted) {
-      xv.openFb = xv.cmdOpen;
-      xv.closeFb = !xv.cmdOpen;
-    }
-  }
+  const p601AutoMode = equipment.B1F_P601.mode === 'AUTO';
+  const xv02Auto = p601AutoMode ? 100 : 0;
 
-  // 3. Step P-601 PCW Pump VFD (single-coil STT_STP, 15..50 Hz clamp)
-  p601.interlock = sensors.B1F_PIT10601.pv >= sensors.B1F_PIT10601.hhSp;
-  if (p601.hwFault) p601.faulted = true;
-  if (!prev.pcwSystemEnable || p601.faulted || p601.interlock) {
-    p601.cmdStart = false;
-  } else if (p601.mode === 'AUTO' && p601.remote) {
-    p601.cmdStart = true;
-  }
-  p601.autoSpHz = pids.B1F_P601_PID.output;
-  const p601RawTarget = p601.mode === 'AUTO' ? p601.autoSpHz : p601.manualSpHz;
-  p601.activeSpHz = p601.cmdStart ? clamp(p601RawTarget, p601.minHz, p601.maxHz) : 0;
-  p601.runFb = p601.cmdStart && !p601.faulted;
-  p601.freqFbHz = Number(approach(p601.freqFbHz, p601.activeSpHz, 2.5, dt).toFixed(2));
-  if (p601.runFb) {
-    p601.runHours = Number((p601.runHours + dt / 3600).toFixed(4));
-  }
-  const pRatio = p601.freqFbHz / 50;
-  p601.powerKw = p601.runFb ? Number((7.5 * Math.pow(pRatio, 2.7) + 0.4).toFixed(2)) : 0;
+  valves.B1F_XV10601 = stepValve(valves.B1F_XV10601, xv01Auto, dt);
+  valves.B1F_XV10602 = stepValve(valves.B1F_XV10602, xv02Auto, dt);
+  valves.B1F_XV10603 = stepValve(valves.B1F_XV10603, null, dt);
+  valves.B1F_XV10604 = stepValve(valves.B1F_XV10604, null, dt);
+  valves.B1F_TCV10602 = stepValve(valves.B1F_TCV10602, pids.B1F_TCV10602_PID.cvPct, dt);
 
-  // 4. Step TCV-10602 Modulating Valve
-  tcv.autoSpPct = pids.B1F_TCV10602_PID.output;
-  tcv.activeSpPct = prev.pcwSystemEnable && !tcv.faulted
-    ? clamp(tcv.mode === 'AUTO' ? tcv.autoSpPct : tcv.manualSpPct, 0, 100)
-    : 0;
-  tcv.pvPct = Number(approach(tcv.pvPct, tcv.activeSpPct, 3.0, dt).toFixed(1));
-
-  // 5. PCW Fluid & Thermal Physics (E-601 458 kW, P-601 24 m3/h @ 40mH2O)
-  const mainOpenFactor = xvals.B1F_XV10602.openFb ? 1.0 : 0.12;
-  const bypassRelief = xvals.B1F_XV10601.openFb ? 0.82 : 1.0;
-  const targetFlow = p601.runFb ? 28.5 * pRatio * mainOpenFactor : 0;
-  const targetDpt = p601.runFb ? 4.2 * Math.pow(pRatio, 1.85) * bypassRelief * (xvals.B1F_XV10602.openFb ? 1.0 : 1.25) : 0.05;
-  const targetPit = p601.runFb ? targetDpt + 0.92 : 0.85; // static head from TK-601
-
-  sensors.B1F_FIT10601.pv = Number(approach(sensors.B1F_FIT10601.pv, targetFlow, 2.5, dt).toFixed(2));
-  sensors.B1F_DPT10601.pv = Number(approach(sensors.B1F_DPT10601.pv, targetDpt, 2.2, dt).toFixed(2));
-  sensors.B1F_PIT10601.pv = Number(approach(sensors.B1F_PIT10601.pv, targetPit, 2.2, dt).toFixed(2));
-
-  // Heat Exchanger E-601 outlet temp (TT-10601) & return temp (TT-10602)
-  const loadDeltaT = 3.5 + (prev.pcwHeatLoadPct / 100) * 11.5; // up to ~15°C rise across factory tools
-  const coolingEffectiveness = (tcv.pvPct / 100) * 0.82;
-  const targetReturnT = clamp(sensors.B1F_TT10601.pv + (p601.runFb ? loadDeltaT * (22 / Math.max(sensors.B1F_FIT10601.pv, 6)) : 1.5), 14, 48);
-  const targetSupplyT = clamp(
-    targetReturnT - coolingEffectiveness * (targetReturnT - prev.chwsTempC),
-    prev.chwsTempC + 2.5,
-    42,
+  // 4. Step VFDs (B1F_P601 & B1F_FA11002A)
+  const pcwFlowPathOpen = valves.B1F_XV10602.positionPct > 20 || valves.B1F_XV10601.positionPct > 20;
+  equipment.B1F_P601 = stepVfd(
+    equipment.B1F_P601,
+    pcwFlowPathOpen,
+    pids.B1F_P601_PID.cvPct,
+    pcwFlowPathOpen,
+    pcwFlowPathOpen ? 'XV-10602 Main Header Open · Permissive OK' : 'Interlock: Open XV-10602 or XV-10601 first',
+    dt
   );
-  sensors.B1F_TT10602.pv = Number(approach(sensors.B1F_TT10602.pv, targetReturnT, 6.0, dt).toFixed(2));
-  sensors.B1F_TT10601.pv = Number(approach(sensors.B1F_TT10601.pv, targetSupplyT, 5.0, dt).toFixed(2));
 
-  // Expansion tank TK-601 level (make-up XV-10603 raises level, drain XV-10604 lowers)
-  let tankLevelPct = prev.tankLevelPct;
-  if (xvals.B1F_XV10603.openFb) tankLevelPct += 1.2 * dt;
-  if (xvals.B1F_XV10604.openFb) tankLevelPct -= 1.5 * dt;
-  tankLevelPct = Number(clamp(tankLevelPct, 10, 98).toFixed(1));
+  equipment.B1F_FA11002A = stepVfd(
+    equipment.B1F_FA11002A,
+    true, // Exact COHR2401 FC_EXH: AUTO mode commands A_Start
+    pids.B1F_FA11002A_PID.cvPct,
+    true,
+    'Ceiling Duct Clear · Carbon Filter F-11002A OK',
+    dt
+  );
 
-  // 6. Step FA-11002A Exhaust Fan VFD (73,116 m3/h @ -1700 Pa)
-  fa.interlock = sensors.B1F_PIT11003.pv <= sensors.B1F_PIT11003.llSp;
-  if (fa.hwFault) fa.faulted = true;
-  if (!prev.gexSystemEnable || fa.faulted || fa.interlock) {
-    fa.cmdStart = false;
-  } else if (fa.mode === 'AUTO' && fa.remote) {
-    fa.cmdStart = true;
+  // 5. Physical Process Dynamics (Floor 1 PCW Skid + Ceiling GEX Duct)
+  const p601Ratio = equipment.B1F_P601.frequencyHz / 50;
+  const branchOpenFactor =
+    0.55 +
+    (valves.B1F_XV10602.positionPct / 100) * 0.45 +
+    (valves.B1F_XV10603.positionPct / 100) * 0.12 +
+    (valves.B1F_XV10604.positionPct / 100) * 0.12;
+  const bypassRelief = (valves.B1F_XV10601.positionPct / 100) * 0.65;
+
+  const targetFlow = clamp(24.5 * p601Ratio * branchOpenFactor, 0, 30);
+  const targetSupplyP = clamp(0.6 + 4.9 * p601Ratio * p601Ratio - bypassRelief, 0.2, 9.5);
+  const targetDpt = clamp(4.2 * p601Ratio * p601Ratio * (1 - bypassRelief * 0.35), 0, 5.8);
+
+  const loadFactor = prev.sandbox.pcwToolLoadPct / 100;
+  const deltaT = p601Ratio > 0.1 ? clamp(2.0 + 4.8 * loadFactor / Math.max(0.45, p601Ratio), 1.5, 9.0) : 0.8;
+  const chwTemp = prev.sandbox.chwSupplyTempC;
+  const tcvFrac = valves.B1F_TCV10602.positionPct / 100;
+  const heatBalanceSupplyT = clamp(
+    chwTemp + 6.0 + 14.5 * loadFactor - 12.2 * tcvFrac + (p601Ratio < 0.1 ? 3.5 : 0),
+    10.0,
+    46.0
+  );
+  const targetReturnT = clamp(sensors.B1F_TT10601.pv + deltaT, 12.0, 48.0);
+
+  // GEX Ceiling Exhaust Duct negative static pressure (-Pa): higher FA-11002A speed = deeper negative pressure; filter clog reduces pull
+  const faRatio = equipment.B1F_FA11002A.frequencyHz / 50;
+  const clogLoss = 1 - (prev.sandbox.carbonFilterClogPct / 100) * 0.38;
+  const targetDuctPa = clamp(-680 * faRatio * faRatio * clogLoss, -950, 0);
+
+  const updateSensor = (tag: string, target: number, tauSec: number, phase: number) => {
+    const s = sensors[tag];
+    if (s.faulted) {
+      sensors[tag] = { ...s, alarms: { ...s.alarms, activeLevel: 'FAULT' } };
+      return;
+    }
+    const alpha = clamp(dt / (tauSec + dt), 0.04, 1);
+    const nextRaw = s.manualOverride
+      ? s.overrideValue
+      : s.pv + alpha * (target - s.pv) + wave(phase) * (s.maxRange - s.minRange) * 0.12;
+    const pv = Number(clamp(nextRaw, s.minRange, s.maxRange).toFixed(s.decimals));
+    const nextS: AnalogSensor = { ...s, pv, lastGoodPv: pv };
+    nextS.alarms = { ...s.alarms, activeLevel: evalSensorLevel(nextS) };
+    sensors[tag] = nextS;
+  };
+
+  updateSensor('B1F_FIT10601', targetFlow, 2.2, 0.2);
+  updateSensor('B1F_PIT10601', targetSupplyP, 1.8, 1.1);
+  updateSensor('B1F_DPT10601', targetDpt, 1.6, 2.0);
+  updateSensor('B1F_TT10601', heatBalanceSupplyT, 4.5, 3.1);
+  updateSensor('B1F_TT10602', targetReturnT, 5.0, 4.0);
+  updateSensor('B1F_PIT11003', targetDuctPa, 1.8, 5.2);
+
+  // 6. WinCC 4-State Alarm Evaluation
+  let alarms = prev.alarms;
+  const nextNumRef = { v: prev.nextAlarmNumber };
+
+  for (const eq of Object.values(equipment)) {
+    alarms = syncAlarm(
+      alarms,
+      nextNumRef,
+      simTimeSec,
+      eq.tag,
+      eq.subsystem,
+      eq.faulted ? 'FAULT' : null,
+      `${eq.label} — VFD/Motor Hardware Fault`
+    );
   }
-  fa.autoSpHz = pids.B1F_FA11002A_PID.output;
-  const faRawTarget = fa.mode === 'AUTO' ? fa.autoSpHz : fa.manualSpHz;
-  fa.activeSpHz = fa.cmdStart ? clamp(faRawTarget, fa.minHz, fa.maxHz) : 0;
-  fa.runFb = fa.cmdStart && !fa.faulted;
-  fa.freqFbHz = Number(approach(fa.freqFbHz, fa.activeSpHz, 3.0, dt).toFixed(2));
-  if (fa.runFb) {
-    fa.runHours = Number((fa.runHours + dt / 3600).toFixed(4));
+  for (const v of Object.values(valves)) {
+    alarms = syncAlarm(
+      alarms,
+      nextNumRef,
+      simTimeSec,
+      v.tag,
+      v.subsystem,
+      v.faulted ? 'FAULT' : null,
+      `${v.label} — Valve Travel / Position Fault`
+    );
   }
-  const fRatio = fa.freqFbHz / 50;
-  fa.powerKw = fa.runFb ? Number((45.0 * Math.pow(fRatio, 2.8) + 1.2).toFixed(2)) : 0;
-
-  // GEX Duct Negative Pressure PIT-11003 & Carbon Filter F-11002A pressure drop DPG-11005
-  const filterResistance = 1 + (prev.gexFilterClogPct / 100) * 0.65;
-  const targetDuctPa = fa.runFb ? -1680 * Math.pow(fRatio, 1.92) / (0.85 + 0.25 * filterResistance) : -15;
-  sensors.B1F_PIT11003.pv = Number(approach(sensors.B1F_PIT11003.pv, targetDuctPa, 2.5, dt).toFixed(0));
-  const dpg11005Pa = fa.runFb ? Math.round(520 * Math.pow(fRatio, 1.8) * filterResistance) : 0;
-  const pg11006Pa = Math.round(sensors.B1F_PIT11003.pv - dpg11005Pa * 0.55);
-
-  // Sync raw 0..27648 values
   for (const s of Object.values(sensors)) {
-    s.rawValue = toRaw(s.pv, s.minRange, s.maxRange);
+    const lvl = s.alarms.activeLevel;
+    alarms = syncAlarm(
+      alarms,
+      nextNumRef,
+      simTimeSec,
+      s.tag,
+      s.subsystem,
+      lvl === 'NORMAL' ? null : lvl,
+      lvl === 'FAULT'
+        ? `${s.label} — Analog Sensor Wire Break / Fault`
+        : `${s.label} — ${lvl} Limit (${s.pv.toFixed(s.decimals)} ${s.unit})`
+    );
   }
+
+  // 7. Rolling Trend Buffer (Sensors + 3-pen PID channels __SP / __CV / __PV for FplPid!)
+  const nowStr = formatRealDateTime(new Date()).time;
+  const values: Record<string, number> = {};
+  for (const s of Object.values(sensors)) {
+    values[s.tag] = s.pv;
+  }
+  values.B1F_P601_HZ = equipment.B1F_P601.frequencyHz;
+  values.B1F_FA11002A_HZ = equipment.B1F_FA11002A.frequencyHz;
+  values.B1F_TCV10602_POS = valves.B1F_TCV10602.positionPct;
+  for (const p of Object.values(pids)) {
+    values[`${p.tag}__SP`] = p.sp;
+    values[`${p.tag}__CV`] = p.cvPct;
+    values[`${p.tag}__PV`] = sensors[p.sensorTag]?.pv ?? p.sp;
+  }
+
+  const lastTrend = prev.trends[prev.trends.length - 1];
+  const shouldAppendTrend = !lastTrend || simTimeSec - lastTrend.simTimeSec >= 1.0;
+  const trends = shouldAppendTrend
+    ? [...prev.trends, { simTimeSec, wallMs: Date.now(), timeLabel: nowStr, values }].slice(-240)
+    : prev.trends;
 
   return {
     ...prev,
-    vfds,
-    cvals,
-    xvals,
+    simTimeSec,
+    nextAlarmNumber: nextNumRef.v,
+    equipment,
+    valves,
     sensors,
     pids,
-    tankLevelPct,
-    dpg11005Pa,
-    pg11006Pa,
-  };
-}
-
-export function evaluateAlarms(plant: GjsPlantData, prevAlarms: AlarmEvent[], now: number): AlarmEvent[] {
-  interface ActiveCond {
-    key: string;
-    number: number;
-    system: 'PCW' | 'GEX';
-    tag: string;
-    severity: AlarmSeverity;
-    message: string;
-  }
-
-  const active: ActiveCond[] = [];
-
-  // Equipment faults
-  if (plant.vfds.B1F_P601.faulted) {
-    active.push({ key: 'B1F_P601:FAULT', number: 1001, system: 'PCW', tag: 'B1F_P601', severity: 'FAULT', message: 'P-601 PCW Pump VFD Hardware Fault' });
-  }
-  if (plant.vfds.B1F_FA11002A.faulted) {
-    active.push({ key: 'B1F_FA11002A:FAULT', number: 2001, system: 'GEX', tag: 'B1F_FA11002A', severity: 'FAULT', message: 'FA-11002A Exhaust Fan VFD Hardware Fault' });
-  }
-  if (plant.cvals.B1F_TCV10602.faulted) {
-    active.push({ key: 'B1F_TCV10602:FAULT', number: 1002, system: 'PCW', tag: 'B1F_TCV10602', severity: 'FAULT', message: 'TCV-10602 Modulating Valve Fault' });
-  }
-  Object.values(plant.xvals).forEach((xv, idx) => {
-    if (xv.faulted) {
-      active.push({ key: `${xv.tag}:FAULT`, number: 1010 + idx, system: 'PCW', tag: xv.tag, severity: 'FAULT', message: `${xv.label} Valve Limit Switch Fault` });
-    }
-  });
-
-  // Analog sensor HH/H/L/LL thresholds
-  Object.values(plant.sensors).forEach((s, idx) => {
-    const baseNum = s.system === 'PCW' ? 1100 + idx * 10 : 2100 + idx * 10;
-    if (s.pv >= s.hhSp) {
-      active.push({ key: `${s.tag}:HHA`, number: baseNum + 1, system: s.system, tag: s.tag, severity: 'HHA', message: `${s.label} High-High Alarm (${s.pv} ${s.unit} >= ${s.hhSp})` });
-    } else if (s.pv >= s.hSp) {
-      active.push({ key: `${s.tag}:HA`, number: baseNum + 2, system: s.system, tag: s.tag, severity: 'HA', message: `${s.label} High Warning (${s.pv} ${s.unit} >= ${s.hSp})` });
-    } else if (s.pv <= s.llSp) {
-      active.push({ key: `${s.tag}:LLA`, number: baseNum + 3, system: s.system, tag: s.tag, severity: 'LLA', message: `${s.label} Low-Low Alarm (${s.pv} ${s.unit} <= ${s.llSp})` });
-    } else if (s.pv <= s.lSp) {
-      active.push({ key: `${s.tag}:LA`, number: baseNum + 4, system: s.system, tag: s.tag, severity: 'LA', message: `${s.label} Low Warning (${s.pv} ${s.unit} <= ${s.lSp})` });
-    }
-  });
-
-  const activeMap = new Map(active.map((a) => [a.key, a]));
-  const updated: AlarmEvent[] = prevAlarms.map((al) => {
-    const key = `${al.tag}:${al.severity}`;
-    const stillActive = activeMap.has(key);
-    if (!stillActive && (al.state === 'CAME_IN' || al.state === 'CAME_IN_ACK')) {
-      return {
-        ...al,
-        state: al.state === 'CAME_IN_ACK' ? 'WENT_OUT_ACK' : 'WENT_OUT',
-        wentOutAt: now,
-      };
-    }
-    return al;
-  });
-
-  for (const cond of active) {
-    const alreadyOpen = updated.some(
-      (a) => a.tag === cond.tag && a.severity === cond.severity && (a.state === 'CAME_IN' || a.state === 'CAME_IN_ACK'),
-    );
-    if (!alreadyOpen) {
-      updated.unshift({
-        id: `${cond.key}-${now}`,
-        number: cond.number,
-        system: cond.system,
-        tag: cond.tag,
-        severity: cond.severity,
-        state: 'CAME_IN',
-        message: cond.message,
-        cameInAt: now,
-      });
-    }
-  }
-
-  return updated.slice(0, 200);
-}
-
-export function createTrendPoint(plant: GjsPlantData, ts: number): TrendPoint {
-  return {
-    ts,
-    B1F_FIT10601: plant.sensors.B1F_FIT10601.pv,
-    B1F_TT10601: plant.sensors.B1F_TT10601.pv,
-    B1F_TT10602: plant.sensors.B1F_TT10602.pv,
-    B1F_PIT10601: plant.sensors.B1F_PIT10601.pv,
-    B1F_DPT10601: plant.sensors.B1F_DPT10601.pv,
-    B1F_P601_Hz: plant.vfds.B1F_P601.freqFbHz,
-    B1F_TCV10602_PV: plant.cvals.B1F_TCV10602.pvPct,
-    B1F_PIT11003: plant.sensors.B1F_PIT11003.pv,
-    B1F_FA11002A_Hz: plant.vfds.B1F_FA11002A.freqFbHz,
+    alarms,
+    trends,
   };
 }

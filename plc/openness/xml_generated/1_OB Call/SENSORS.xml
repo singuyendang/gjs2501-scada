@@ -1,0 +1,507 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V18" />
+  <DocumentInfo>
+    <Created>2026-11-29T04:00:00Z</Created>
+    <ExportSetting>WithDefaults</ExportSetting>
+    <InstalledProducts>
+      <Product>
+        <DisplayName>Totally Integrated Automation Portal</DisplayName>
+        <DisplayVersion>V18</DisplayVersion>
+      </Product>
+      <OptionPackage>
+        <DisplayName>TIA Portal Openness</DisplayName>
+        <DisplayVersion>V18</DisplayVersion>
+      </OptionPackage>
+      <Product>
+        <DisplayName>STEP 7 Professional</DisplayName>
+        <DisplayVersion>V18</DisplayVersion>
+      </Product>
+    </InstalledProducts>
+  </DocumentInfo>
+  <SW.Blocks.OB ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <HeaderAuthor>GJS2501</HeaderAuthor>
+      <HeaderFamily>COHR_STD</HeaderFamily>
+      <HeaderName />
+      <HeaderVersion>1.0</HeaderVersion>
+      <Interface><Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+  <Section Name="Input">
+    <Member Name="Initial_Call" Datatype="Bool" Accessibility="Public" Informative="true"><Comment><MultiLanguageText Lang="en-US">Initial call of this OB</MultiLanguageText></Comment></Member>
+    <Member Name="Event_Count" Datatype="Int" Accessibility="Public" Informative="true"><Comment><MultiLanguageText Lang="en-US">Events discarded</MultiLanguageText></Comment></Member>
+  </Section>
+  <Section Name="Temp"></Section>
+  <Section Name="Constant" />
+</Sections></Interface>
+      <IsIECCheckEnabled>false</IsIECCheckEnabled>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <Name>SENSORS</Name>
+      <Namespace />
+      <Number>31</Number>
+      <ProgrammingLanguage>LAD</ProgrammingLanguage>
+      <SecondaryType>CyclicInterrupt</SecondaryType>
+      <SetENOAutomatically>false</SetENOAutomatically>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="2" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>SENSORS (CyclicInterrupt)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+      <SW.Blocks.CompileUnit ID="3" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts>
+    <Access Scope="GlobalVariable" UId="21"><Symbol><Component Name="B1F_FIT10601_PV" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_FIT10601" /><Component Name="HHA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_FIT10601" /><Component Name="HA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_FIT10601" /><Component Name="LA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="25"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_FIT10601" /><Component Name="LLA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="26"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_FIT10601" /><Component Name="HHA_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="27"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_FIT10601" /><Component Name="HA_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="28"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_FIT10601" /><Component Name="LA_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="29"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_FIT10601" /><Component Name="LLA_SP" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="30"><Constant><ConstantType>Real</ConstantType><ConstantValue>30.0</ConstantValue></Constant></Access>
+    <Access Scope="LiteralConstant" UId="31"><Constant><ConstantType>Real</ConstantType><ConstantValue>0.0</ConstantValue></Constant></Access>
+    <Access Scope="GlobalVariable" UId="32"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_FIT10601" /><Component Name="PV" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="33"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_FIT10601" /><Component Name="HHA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="34"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_FIT10601" /><Component Name="HA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="35"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_FIT10601" /><Component Name="LA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="36"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_FIT10601" /><Component Name="LLA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="37"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_FIT10601" /><Component Name="Faulted" /></Symbol></Access>
+    <Call UId="38">
+      <CallInfo Name="FB_ANALOGv01" BlockType="FB">
+        <Instance Scope="GlobalVariable" UId="39"><Component Name="B1F_FIT10601" /></Instance>
+        <Parameter Name="PVFB" Section="Input" Type="Int" />
+        <Parameter Name="HHA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="HA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="LA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="LLA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="HHA_SP" Section="Input" Type="Real" />
+        <Parameter Name="HA_SP" Section="Input" Type="Real" />
+        <Parameter Name="LA_SP" Section="Input" Type="Real" />
+        <Parameter Name="LLA_SP" Section="Input" Type="Real" />
+        <Parameter Name="MaxReal" Section="Input" Type="Real" />
+        <Parameter Name="MinReal" Section="Input" Type="Real" />
+        <Parameter Name="MaxRaw" Section="Input" Type="Int" />
+        <Parameter Name="MinRaw" Section="Input" Type="Int" />
+        <Parameter Name="PV" Section="Output" Type="Real" />
+        <Parameter Name="HHA" Section="Output" Type="Bool" />
+        <Parameter Name="HA" Section="Output" Type="Bool" />
+        <Parameter Name="LA" Section="Output" Type="Bool" />
+        <Parameter Name="LLA" Section="Output" Type="Bool" />
+        <Parameter Name="Faulted" Section="Output" Type="Bool" />
+      </CallInfo>
+    </Call>
+  </Parts>
+  <Wires>
+    <Wire UId="42"><Powerrail /><NameCon UId="38" Name="en" /></Wire>
+    <Wire UId="43"><IdentCon UId="21" /><NameCon UId="38" Name="PVFB" /></Wire>
+    <Wire UId="44"><IdentCon UId="22" /><NameCon UId="38" Name="HHA_EN" /></Wire>
+    <Wire UId="45"><IdentCon UId="23" /><NameCon UId="38" Name="HA_EN" /></Wire>
+    <Wire UId="46"><IdentCon UId="24" /><NameCon UId="38" Name="LA_EN" /></Wire>
+    <Wire UId="47"><IdentCon UId="25" /><NameCon UId="38" Name="LLA_EN" /></Wire>
+    <Wire UId="48"><IdentCon UId="26" /><NameCon UId="38" Name="HHA_SP" /></Wire>
+    <Wire UId="49"><IdentCon UId="27" /><NameCon UId="38" Name="HA_SP" /></Wire>
+    <Wire UId="50"><IdentCon UId="28" /><NameCon UId="38" Name="LA_SP" /></Wire>
+    <Wire UId="51"><IdentCon UId="29" /><NameCon UId="38" Name="LLA_SP" /></Wire>
+    <Wire UId="52"><IdentCon UId="30" /><NameCon UId="38" Name="MaxReal" /></Wire>
+    <Wire UId="53"><IdentCon UId="31" /><NameCon UId="38" Name="MinReal" /></Wire>
+    <Wire UId="54"><OpenCon UId="40" /><NameCon UId="38" Name="MaxRaw" /></Wire>
+    <Wire UId="55"><OpenCon UId="41" /><NameCon UId="38" Name="MinRaw" /></Wire>
+    <Wire UId="56"><NameCon UId="38" Name="PV" /><IdentCon UId="32" /></Wire>
+    <Wire UId="57"><NameCon UId="38" Name="HHA" /><IdentCon UId="33" /></Wire>
+    <Wire UId="58"><NameCon UId="38" Name="HA" /><IdentCon UId="34" /></Wire>
+    <Wire UId="59"><NameCon UId="38" Name="LA" /><IdentCon UId="35" /></Wire>
+    <Wire UId="60"><NameCon UId="38" Name="LLA" /><IdentCon UId="36" /></Wire>
+    <Wire UId="61"><NameCon UId="38" Name="Faulted" /><IdentCon UId="37" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="4" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="5" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Supply Flow Meter FIT-10601 (m3/h)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="6" CompositionName="Title"><ObjectList><MultilingualTextItem ID="7" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_FIT10601</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <SW.Blocks.CompileUnit ID="8" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts>
+    <Access Scope="GlobalVariable" UId="21"><Symbol><Component Name="B1F_TT10601_PV" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="HHA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="HA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="LA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="25"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="LLA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="26"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="HHA_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="27"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="HA_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="28"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="LA_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="29"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="LLA_SP" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="30"><Constant><ConstantType>Real</ConstantType><ConstantValue>50.0</ConstantValue></Constant></Access>
+    <Access Scope="LiteralConstant" UId="31"><Constant><ConstantType>Real</ConstantType><ConstantValue>0.0</ConstantValue></Constant></Access>
+    <Access Scope="GlobalVariable" UId="32"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="PV" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="33"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="HHA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="34"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="HA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="35"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="LA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="36"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="LLA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="37"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="Faulted" /></Symbol></Access>
+    <Call UId="38">
+      <CallInfo Name="FB_ANALOGv01" BlockType="FB">
+        <Instance Scope="GlobalVariable" UId="39"><Component Name="B1F_TT10601" /></Instance>
+        <Parameter Name="PVFB" Section="Input" Type="Int" />
+        <Parameter Name="HHA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="HA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="LA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="LLA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="HHA_SP" Section="Input" Type="Real" />
+        <Parameter Name="HA_SP" Section="Input" Type="Real" />
+        <Parameter Name="LA_SP" Section="Input" Type="Real" />
+        <Parameter Name="LLA_SP" Section="Input" Type="Real" />
+        <Parameter Name="MaxReal" Section="Input" Type="Real" />
+        <Parameter Name="MinReal" Section="Input" Type="Real" />
+        <Parameter Name="MaxRaw" Section="Input" Type="Int" />
+        <Parameter Name="MinRaw" Section="Input" Type="Int" />
+        <Parameter Name="PV" Section="Output" Type="Real" />
+        <Parameter Name="HHA" Section="Output" Type="Bool" />
+        <Parameter Name="HA" Section="Output" Type="Bool" />
+        <Parameter Name="LA" Section="Output" Type="Bool" />
+        <Parameter Name="LLA" Section="Output" Type="Bool" />
+        <Parameter Name="Faulted" Section="Output" Type="Bool" />
+      </CallInfo>
+    </Call>
+  </Parts>
+  <Wires>
+    <Wire UId="42"><Powerrail /><NameCon UId="38" Name="en" /></Wire>
+    <Wire UId="43"><IdentCon UId="21" /><NameCon UId="38" Name="PVFB" /></Wire>
+    <Wire UId="44"><IdentCon UId="22" /><NameCon UId="38" Name="HHA_EN" /></Wire>
+    <Wire UId="45"><IdentCon UId="23" /><NameCon UId="38" Name="HA_EN" /></Wire>
+    <Wire UId="46"><IdentCon UId="24" /><NameCon UId="38" Name="LA_EN" /></Wire>
+    <Wire UId="47"><IdentCon UId="25" /><NameCon UId="38" Name="LLA_EN" /></Wire>
+    <Wire UId="48"><IdentCon UId="26" /><NameCon UId="38" Name="HHA_SP" /></Wire>
+    <Wire UId="49"><IdentCon UId="27" /><NameCon UId="38" Name="HA_SP" /></Wire>
+    <Wire UId="50"><IdentCon UId="28" /><NameCon UId="38" Name="LA_SP" /></Wire>
+    <Wire UId="51"><IdentCon UId="29" /><NameCon UId="38" Name="LLA_SP" /></Wire>
+    <Wire UId="52"><IdentCon UId="30" /><NameCon UId="38" Name="MaxReal" /></Wire>
+    <Wire UId="53"><IdentCon UId="31" /><NameCon UId="38" Name="MinReal" /></Wire>
+    <Wire UId="54"><OpenCon UId="40" /><NameCon UId="38" Name="MaxRaw" /></Wire>
+    <Wire UId="55"><OpenCon UId="41" /><NameCon UId="38" Name="MinRaw" /></Wire>
+    <Wire UId="56"><NameCon UId="38" Name="PV" /><IdentCon UId="32" /></Wire>
+    <Wire UId="57"><NameCon UId="38" Name="HHA" /><IdentCon UId="33" /></Wire>
+    <Wire UId="58"><NameCon UId="38" Name="HA" /><IdentCon UId="34" /></Wire>
+    <Wire UId="59"><NameCon UId="38" Name="LA" /><IdentCon UId="35" /></Wire>
+    <Wire UId="60"><NameCon UId="38" Name="LLA" /><IdentCon UId="36" /></Wire>
+    <Wire UId="61"><NameCon UId="38" Name="Faulted" /><IdentCon UId="37" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="9" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="A" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Supply Temp TT-10601 (degC)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="B" CompositionName="Title"><ObjectList><MultilingualTextItem ID="C" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_TT10601</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <SW.Blocks.CompileUnit ID="D" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts>
+    <Access Scope="GlobalVariable" UId="21"><Symbol><Component Name="B1F_PIT10601_PV" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT10601" /><Component Name="HHA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT10601" /><Component Name="HA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT10601" /><Component Name="LA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="25"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT10601" /><Component Name="LLA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="26"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT10601" /><Component Name="HHA_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="27"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT10601" /><Component Name="HA_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="28"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT10601" /><Component Name="LA_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="29"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT10601" /><Component Name="LLA_SP" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="30"><Constant><ConstantType>Real</ConstantType><ConstantValue>10.0</ConstantValue></Constant></Access>
+    <Access Scope="LiteralConstant" UId="31"><Constant><ConstantType>Real</ConstantType><ConstantValue>0.0</ConstantValue></Constant></Access>
+    <Access Scope="GlobalVariable" UId="32"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT10601" /><Component Name="PV" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="33"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT10601" /><Component Name="HHA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="34"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT10601" /><Component Name="HA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="35"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT10601" /><Component Name="LA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="36"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT10601" /><Component Name="LLA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="37"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT10601" /><Component Name="Faulted" /></Symbol></Access>
+    <Call UId="38">
+      <CallInfo Name="FB_ANALOGv01" BlockType="FB">
+        <Instance Scope="GlobalVariable" UId="39"><Component Name="B1F_PIT10601" /></Instance>
+        <Parameter Name="PVFB" Section="Input" Type="Int" />
+        <Parameter Name="HHA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="HA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="LA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="LLA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="HHA_SP" Section="Input" Type="Real" />
+        <Parameter Name="HA_SP" Section="Input" Type="Real" />
+        <Parameter Name="LA_SP" Section="Input" Type="Real" />
+        <Parameter Name="LLA_SP" Section="Input" Type="Real" />
+        <Parameter Name="MaxReal" Section="Input" Type="Real" />
+        <Parameter Name="MinReal" Section="Input" Type="Real" />
+        <Parameter Name="MaxRaw" Section="Input" Type="Int" />
+        <Parameter Name="MinRaw" Section="Input" Type="Int" />
+        <Parameter Name="PV" Section="Output" Type="Real" />
+        <Parameter Name="HHA" Section="Output" Type="Bool" />
+        <Parameter Name="HA" Section="Output" Type="Bool" />
+        <Parameter Name="LA" Section="Output" Type="Bool" />
+        <Parameter Name="LLA" Section="Output" Type="Bool" />
+        <Parameter Name="Faulted" Section="Output" Type="Bool" />
+      </CallInfo>
+    </Call>
+  </Parts>
+  <Wires>
+    <Wire UId="42"><Powerrail /><NameCon UId="38" Name="en" /></Wire>
+    <Wire UId="43"><IdentCon UId="21" /><NameCon UId="38" Name="PVFB" /></Wire>
+    <Wire UId="44"><IdentCon UId="22" /><NameCon UId="38" Name="HHA_EN" /></Wire>
+    <Wire UId="45"><IdentCon UId="23" /><NameCon UId="38" Name="HA_EN" /></Wire>
+    <Wire UId="46"><IdentCon UId="24" /><NameCon UId="38" Name="LA_EN" /></Wire>
+    <Wire UId="47"><IdentCon UId="25" /><NameCon UId="38" Name="LLA_EN" /></Wire>
+    <Wire UId="48"><IdentCon UId="26" /><NameCon UId="38" Name="HHA_SP" /></Wire>
+    <Wire UId="49"><IdentCon UId="27" /><NameCon UId="38" Name="HA_SP" /></Wire>
+    <Wire UId="50"><IdentCon UId="28" /><NameCon UId="38" Name="LA_SP" /></Wire>
+    <Wire UId="51"><IdentCon UId="29" /><NameCon UId="38" Name="LLA_SP" /></Wire>
+    <Wire UId="52"><IdentCon UId="30" /><NameCon UId="38" Name="MaxReal" /></Wire>
+    <Wire UId="53"><IdentCon UId="31" /><NameCon UId="38" Name="MinReal" /></Wire>
+    <Wire UId="54"><OpenCon UId="40" /><NameCon UId="38" Name="MaxRaw" /></Wire>
+    <Wire UId="55"><OpenCon UId="41" /><NameCon UId="38" Name="MinRaw" /></Wire>
+    <Wire UId="56"><NameCon UId="38" Name="PV" /><IdentCon UId="32" /></Wire>
+    <Wire UId="57"><NameCon UId="38" Name="HHA" /><IdentCon UId="33" /></Wire>
+    <Wire UId="58"><NameCon UId="38" Name="HA" /><IdentCon UId="34" /></Wire>
+    <Wire UId="59"><NameCon UId="38" Name="LA" /><IdentCon UId="35" /></Wire>
+    <Wire UId="60"><NameCon UId="38" Name="LLA" /><IdentCon UId="36" /></Wire>
+    <Wire UId="61"><NameCon UId="38" Name="Faulted" /><IdentCon UId="37" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="E" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="F" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Supply Pressure PIT-10601 (bar)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="10" CompositionName="Title"><ObjectList><MultilingualTextItem ID="11" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_PIT10601</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <SW.Blocks.CompileUnit ID="12" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts>
+    <Access Scope="GlobalVariable" UId="21"><Symbol><Component Name="B1F_TT10602_PV" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10602" /><Component Name="HHA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10602" /><Component Name="HA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10602" /><Component Name="LA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="25"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10602" /><Component Name="LLA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="26"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10602" /><Component Name="HHA_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="27"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10602" /><Component Name="HA_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="28"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10602" /><Component Name="LA_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="29"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10602" /><Component Name="LLA_SP" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="30"><Constant><ConstantType>Real</ConstantType><ConstantValue>50.0</ConstantValue></Constant></Access>
+    <Access Scope="LiteralConstant" UId="31"><Constant><ConstantType>Real</ConstantType><ConstantValue>0.0</ConstantValue></Constant></Access>
+    <Access Scope="GlobalVariable" UId="32"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10602" /><Component Name="PV" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="33"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10602" /><Component Name="HHA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="34"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10602" /><Component Name="HA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="35"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10602" /><Component Name="LA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="36"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10602" /><Component Name="LLA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="37"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10602" /><Component Name="Faulted" /></Symbol></Access>
+    <Call UId="38">
+      <CallInfo Name="FB_ANALOGv01" BlockType="FB">
+        <Instance Scope="GlobalVariable" UId="39"><Component Name="B1F_TT10602" /></Instance>
+        <Parameter Name="PVFB" Section="Input" Type="Int" />
+        <Parameter Name="HHA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="HA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="LA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="LLA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="HHA_SP" Section="Input" Type="Real" />
+        <Parameter Name="HA_SP" Section="Input" Type="Real" />
+        <Parameter Name="LA_SP" Section="Input" Type="Real" />
+        <Parameter Name="LLA_SP" Section="Input" Type="Real" />
+        <Parameter Name="MaxReal" Section="Input" Type="Real" />
+        <Parameter Name="MinReal" Section="Input" Type="Real" />
+        <Parameter Name="MaxRaw" Section="Input" Type="Int" />
+        <Parameter Name="MinRaw" Section="Input" Type="Int" />
+        <Parameter Name="PV" Section="Output" Type="Real" />
+        <Parameter Name="HHA" Section="Output" Type="Bool" />
+        <Parameter Name="HA" Section="Output" Type="Bool" />
+        <Parameter Name="LA" Section="Output" Type="Bool" />
+        <Parameter Name="LLA" Section="Output" Type="Bool" />
+        <Parameter Name="Faulted" Section="Output" Type="Bool" />
+      </CallInfo>
+    </Call>
+  </Parts>
+  <Wires>
+    <Wire UId="42"><Powerrail /><NameCon UId="38" Name="en" /></Wire>
+    <Wire UId="43"><IdentCon UId="21" /><NameCon UId="38" Name="PVFB" /></Wire>
+    <Wire UId="44"><IdentCon UId="22" /><NameCon UId="38" Name="HHA_EN" /></Wire>
+    <Wire UId="45"><IdentCon UId="23" /><NameCon UId="38" Name="HA_EN" /></Wire>
+    <Wire UId="46"><IdentCon UId="24" /><NameCon UId="38" Name="LA_EN" /></Wire>
+    <Wire UId="47"><IdentCon UId="25" /><NameCon UId="38" Name="LLA_EN" /></Wire>
+    <Wire UId="48"><IdentCon UId="26" /><NameCon UId="38" Name="HHA_SP" /></Wire>
+    <Wire UId="49"><IdentCon UId="27" /><NameCon UId="38" Name="HA_SP" /></Wire>
+    <Wire UId="50"><IdentCon UId="28" /><NameCon UId="38" Name="LA_SP" /></Wire>
+    <Wire UId="51"><IdentCon UId="29" /><NameCon UId="38" Name="LLA_SP" /></Wire>
+    <Wire UId="52"><IdentCon UId="30" /><NameCon UId="38" Name="MaxReal" /></Wire>
+    <Wire UId="53"><IdentCon UId="31" /><NameCon UId="38" Name="MinReal" /></Wire>
+    <Wire UId="54"><OpenCon UId="40" /><NameCon UId="38" Name="MaxRaw" /></Wire>
+    <Wire UId="55"><OpenCon UId="41" /><NameCon UId="38" Name="MinRaw" /></Wire>
+    <Wire UId="56"><NameCon UId="38" Name="PV" /><IdentCon UId="32" /></Wire>
+    <Wire UId="57"><NameCon UId="38" Name="HHA" /><IdentCon UId="33" /></Wire>
+    <Wire UId="58"><NameCon UId="38" Name="HA" /><IdentCon UId="34" /></Wire>
+    <Wire UId="59"><NameCon UId="38" Name="LA" /><IdentCon UId="35" /></Wire>
+    <Wire UId="60"><NameCon UId="38" Name="LLA" /><IdentCon UId="36" /></Wire>
+    <Wire UId="61"><NameCon UId="38" Name="Faulted" /><IdentCon UId="37" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="13" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="14" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Return Temp TT-10602 (degC)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="15" CompositionName="Title"><ObjectList><MultilingualTextItem ID="16" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_TT10602</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <SW.Blocks.CompileUnit ID="17" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts>
+    <Access Scope="GlobalVariable" UId="21"><Symbol><Component Name="B1F_DPT10601_PV" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_DPT10601" /><Component Name="HHA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_DPT10601" /><Component Name="HA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_DPT10601" /><Component Name="LA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="25"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_DPT10601" /><Component Name="LLA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="26"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_DPT10601" /><Component Name="HHA_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="27"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_DPT10601" /><Component Name="HA_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="28"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_DPT10601" /><Component Name="LA_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="29"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_DPT10601" /><Component Name="LLA_SP" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="30"><Constant><ConstantType>Real</ConstantType><ConstantValue>6.0</ConstantValue></Constant></Access>
+    <Access Scope="LiteralConstant" UId="31"><Constant><ConstantType>Real</ConstantType><ConstantValue>0.0</ConstantValue></Constant></Access>
+    <Access Scope="GlobalVariable" UId="32"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_DPT10601" /><Component Name="PV" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="33"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_DPT10601" /><Component Name="HHA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="34"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_DPT10601" /><Component Name="HA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="35"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_DPT10601" /><Component Name="LA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="36"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_DPT10601" /><Component Name="LLA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="37"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_DPT10601" /><Component Name="Faulted" /></Symbol></Access>
+    <Call UId="38">
+      <CallInfo Name="FB_ANALOGv01" BlockType="FB">
+        <Instance Scope="GlobalVariable" UId="39"><Component Name="B1F_DPT10601" /></Instance>
+        <Parameter Name="PVFB" Section="Input" Type="Int" />
+        <Parameter Name="HHA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="HA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="LA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="LLA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="HHA_SP" Section="Input" Type="Real" />
+        <Parameter Name="HA_SP" Section="Input" Type="Real" />
+        <Parameter Name="LA_SP" Section="Input" Type="Real" />
+        <Parameter Name="LLA_SP" Section="Input" Type="Real" />
+        <Parameter Name="MaxReal" Section="Input" Type="Real" />
+        <Parameter Name="MinReal" Section="Input" Type="Real" />
+        <Parameter Name="MaxRaw" Section="Input" Type="Int" />
+        <Parameter Name="MinRaw" Section="Input" Type="Int" />
+        <Parameter Name="PV" Section="Output" Type="Real" />
+        <Parameter Name="HHA" Section="Output" Type="Bool" />
+        <Parameter Name="HA" Section="Output" Type="Bool" />
+        <Parameter Name="LA" Section="Output" Type="Bool" />
+        <Parameter Name="LLA" Section="Output" Type="Bool" />
+        <Parameter Name="Faulted" Section="Output" Type="Bool" />
+      </CallInfo>
+    </Call>
+  </Parts>
+  <Wires>
+    <Wire UId="42"><Powerrail /><NameCon UId="38" Name="en" /></Wire>
+    <Wire UId="43"><IdentCon UId="21" /><NameCon UId="38" Name="PVFB" /></Wire>
+    <Wire UId="44"><IdentCon UId="22" /><NameCon UId="38" Name="HHA_EN" /></Wire>
+    <Wire UId="45"><IdentCon UId="23" /><NameCon UId="38" Name="HA_EN" /></Wire>
+    <Wire UId="46"><IdentCon UId="24" /><NameCon UId="38" Name="LA_EN" /></Wire>
+    <Wire UId="47"><IdentCon UId="25" /><NameCon UId="38" Name="LLA_EN" /></Wire>
+    <Wire UId="48"><IdentCon UId="26" /><NameCon UId="38" Name="HHA_SP" /></Wire>
+    <Wire UId="49"><IdentCon UId="27" /><NameCon UId="38" Name="HA_SP" /></Wire>
+    <Wire UId="50"><IdentCon UId="28" /><NameCon UId="38" Name="LA_SP" /></Wire>
+    <Wire UId="51"><IdentCon UId="29" /><NameCon UId="38" Name="LLA_SP" /></Wire>
+    <Wire UId="52"><IdentCon UId="30" /><NameCon UId="38" Name="MaxReal" /></Wire>
+    <Wire UId="53"><IdentCon UId="31" /><NameCon UId="38" Name="MinReal" /></Wire>
+    <Wire UId="54"><OpenCon UId="40" /><NameCon UId="38" Name="MaxRaw" /></Wire>
+    <Wire UId="55"><OpenCon UId="41" /><NameCon UId="38" Name="MinRaw" /></Wire>
+    <Wire UId="56"><NameCon UId="38" Name="PV" /><IdentCon UId="32" /></Wire>
+    <Wire UId="57"><NameCon UId="38" Name="HHA" /><IdentCon UId="33" /></Wire>
+    <Wire UId="58"><NameCon UId="38" Name="HA" /><IdentCon UId="34" /></Wire>
+    <Wire UId="59"><NameCon UId="38" Name="LA" /><IdentCon UId="35" /></Wire>
+    <Wire UId="60"><NameCon UId="38" Name="LLA" /><IdentCon UId="36" /></Wire>
+    <Wire UId="61"><NameCon UId="38" Name="Faulted" /><IdentCon UId="37" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="18" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="19" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Diff Pressure DPT-10601 (bar)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="1A" CompositionName="Title"><ObjectList><MultilingualTextItem ID="1B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_DPT10601</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <SW.Blocks.CompileUnit ID="1C" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts>
+    <Access Scope="GlobalVariable" UId="21"><Symbol><Component Name="B1F_PIT11003_PV" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT11003" /><Component Name="HHA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT11003" /><Component Name="HA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT11003" /><Component Name="LA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="25"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT11003" /><Component Name="LLA_EN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="26"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT11003" /><Component Name="HHA_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="27"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT11003" /><Component Name="HA_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="28"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT11003" /><Component Name="LA_SP" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="29"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT11003" /><Component Name="LLA_SP" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="30"><Constant><ConstantType>Real</ConstantType><ConstantValue>1000.0</ConstantValue></Constant></Access>
+    <Access Scope="LiteralConstant" UId="31"><Constant><ConstantType>Real</ConstantType><ConstantValue>-1000.0</ConstantValue></Constant></Access>
+    <Access Scope="GlobalVariable" UId="32"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT11003" /><Component Name="PV" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="33"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT11003" /><Component Name="HHA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="34"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT11003" /><Component Name="HA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="35"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT11003" /><Component Name="LA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="36"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT11003" /><Component Name="LLA" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="37"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT11003" /><Component Name="Faulted" /></Symbol></Access>
+    <Call UId="38">
+      <CallInfo Name="FB_ANALOGv01" BlockType="FB">
+        <Instance Scope="GlobalVariable" UId="39"><Component Name="B1F_PIT11003" /></Instance>
+        <Parameter Name="PVFB" Section="Input" Type="Int" />
+        <Parameter Name="HHA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="HA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="LA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="LLA_EN" Section="Input" Type="Bool" />
+        <Parameter Name="HHA_SP" Section="Input" Type="Real" />
+        <Parameter Name="HA_SP" Section="Input" Type="Real" />
+        <Parameter Name="LA_SP" Section="Input" Type="Real" />
+        <Parameter Name="LLA_SP" Section="Input" Type="Real" />
+        <Parameter Name="MaxReal" Section="Input" Type="Real" />
+        <Parameter Name="MinReal" Section="Input" Type="Real" />
+        <Parameter Name="MaxRaw" Section="Input" Type="Int" />
+        <Parameter Name="MinRaw" Section="Input" Type="Int" />
+        <Parameter Name="PV" Section="Output" Type="Real" />
+        <Parameter Name="HHA" Section="Output" Type="Bool" />
+        <Parameter Name="HA" Section="Output" Type="Bool" />
+        <Parameter Name="LA" Section="Output" Type="Bool" />
+        <Parameter Name="LLA" Section="Output" Type="Bool" />
+        <Parameter Name="Faulted" Section="Output" Type="Bool" />
+      </CallInfo>
+    </Call>
+  </Parts>
+  <Wires>
+    <Wire UId="42"><Powerrail /><NameCon UId="38" Name="en" /></Wire>
+    <Wire UId="43"><IdentCon UId="21" /><NameCon UId="38" Name="PVFB" /></Wire>
+    <Wire UId="44"><IdentCon UId="22" /><NameCon UId="38" Name="HHA_EN" /></Wire>
+    <Wire UId="45"><IdentCon UId="23" /><NameCon UId="38" Name="HA_EN" /></Wire>
+    <Wire UId="46"><IdentCon UId="24" /><NameCon UId="38" Name="LA_EN" /></Wire>
+    <Wire UId="47"><IdentCon UId="25" /><NameCon UId="38" Name="LLA_EN" /></Wire>
+    <Wire UId="48"><IdentCon UId="26" /><NameCon UId="38" Name="HHA_SP" /></Wire>
+    <Wire UId="49"><IdentCon UId="27" /><NameCon UId="38" Name="HA_SP" /></Wire>
+    <Wire UId="50"><IdentCon UId="28" /><NameCon UId="38" Name="LA_SP" /></Wire>
+    <Wire UId="51"><IdentCon UId="29" /><NameCon UId="38" Name="LLA_SP" /></Wire>
+    <Wire UId="52"><IdentCon UId="30" /><NameCon UId="38" Name="MaxReal" /></Wire>
+    <Wire UId="53"><IdentCon UId="31" /><NameCon UId="38" Name="MinReal" /></Wire>
+    <Wire UId="54"><OpenCon UId="40" /><NameCon UId="38" Name="MaxRaw" /></Wire>
+    <Wire UId="55"><OpenCon UId="41" /><NameCon UId="38" Name="MinRaw" /></Wire>
+    <Wire UId="56"><NameCon UId="38" Name="PV" /><IdentCon UId="32" /></Wire>
+    <Wire UId="57"><NameCon UId="38" Name="HHA" /><IdentCon UId="33" /></Wire>
+    <Wire UId="58"><NameCon UId="38" Name="HA" /><IdentCon UId="34" /></Wire>
+    <Wire UId="59"><NameCon UId="38" Name="LA" /><IdentCon UId="35" /></Wire>
+    <Wire UId="60"><NameCon UId="38" Name="LLA" /><IdentCon UId="36" /></Wire>
+    <Wire UId="61"><NameCon UId="38" Name="Faulted" /><IdentCon UId="37" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="1D" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="1E" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>GEX Duct Static Pressure PIT-11003 (Pa)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="1F" CompositionName="Title"><ObjectList><MultilingualTextItem ID="20" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_PIT11003</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <MultilingualText ID="21" CompositionName="Title"><ObjectList><MultilingualTextItem ID="22" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>SENSORS</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+    </ObjectList>
+  </SW.Blocks.OB>
+</Document>

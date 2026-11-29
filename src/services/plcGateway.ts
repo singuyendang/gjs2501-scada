@@ -1,87 +1,61 @@
-import type { GjsPlantData } from '../simulation/initialState';
-import type { PlcHealth } from '../types/scada';
+import { useGjsStore } from '../store/gjsStore.ts';
 
-const DEFAULT_WS_URL =
-  typeof window !== 'undefined' && window.location.hostname === 'localhost'
-    ? 'ws://localhost:3002/ws'
-    : '';
+const ENV_GATEWAY = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_GATEWAY_URL;
+const GATEWAY_HTTP = ENV_GATEWAY ?? 'http://localhost:3002';
+const GATEWAY_WS = GATEWAY_HTTP.replace(/^http/, 'ws') + '/ws';
 
-export class GjsPlcGatewayClient {
-  private ws: WebSocket | null = null;
-  private reconnectTimer: number | null = null;
-  private onSnapshot: (snap: Partial<GjsPlantData>, health: PlcHealth) => void;
-  private onHealth: (health: PlcHealth) => void;
-  private active = false;
+export function startPlcGatewayBridge(): () => void {
+  let ws: WebSocket | null = null;
+  let reconnectTimer: number | null = null;
+  let stopped = false;
 
-  constructor(
-    onSnapshot: (snap: Partial<GjsPlantData>, health: PlcHealth) => void,
-    onHealth: (health: PlcHealth) => void,
-  ) {
-    this.onSnapshot = onSnapshot;
-    this.onHealth = onHealth;
-  }
-
-  connect(url = DEFAULT_WS_URL) {
-    if (!url) {
-      this.onHealth({
-        connected: false,
-        endpoint: 'Cloud Deployment (Vercel)',
-        latencyMs: 0,
-        cpuModel: 'SIMATIC S7-1217C DC/DC/DC (6ES7 217-1AG40-0XB0)',
-        lastError: 'Cloud mode active — use local Gateway on LAN for PLC_LIVE',
-      });
-      return;
-    }
-    this.active = true;
+  const connect = () => {
+    if (stopped) return;
     try {
-      this.ws = new WebSocket(url);
-      this.ws.onmessage = (ev) => {
+      ws = new WebSocket(GATEWAY_WS);
+      ws.onopen = () => {
+        useGjsStore.getState().setPlcStatus({ gatewayOnline: true, lastError: null });
+      };
+      ws.onmessage = (ev) => {
         try {
-          const msg = JSON.parse(ev.data);
-          if (msg.type === 'snapshot' && msg.data) {
-            this.onSnapshot(msg.data, msg.health);
-          } else if (msg.type === 'health' && msg.health) {
-            this.onHealth(msg.health);
+          const msg = JSON.parse(String(ev.data));
+          if (msg.health) {
+            useGjsStore.getState().setPlcStatus({
+              gatewayOnline: true,
+              plcConnected: Boolean(msg.health.connected),
+              endpoint: msg.health.endpoint ?? 'opc.tcp://192.168.10.21:4840',
+              latencyMs: Number(msg.health.latencyMs ?? 0),
+              lastError: msg.health.lastError ?? null,
+            });
+          }
+          if (msg.type === 'snapshot' && msg.data?.sensors) {
+            useGjsStore.getState().applyPlcSnapshot(msg.data.sensors);
           }
         } catch {
           // ignore malformed frames
         }
       };
-      this.ws.onclose = () => {
-        this.onHealth({
-          connected: false,
-          endpoint: url,
-          latencyMs: 0,
-          cpuModel: 'SIMATIC S7-1217C DC/DC/DC (6ES7 217-1AG40-0XB0)',
-          lastError: 'Gateway disconnected — retrying...',
-        });
-        if (this.active) {
-          this.reconnectTimer = window.setTimeout(() => this.connect(url), 4000);
-        }
+      ws.onclose = () => {
+        useGjsStore.getState().setPlcStatus({ gatewayOnline: false, plcConnected: false });
+        if (!stopped) reconnectTimer = window.setTimeout(connect, 5000);
       };
-      this.ws.onerror = () => {
-        this.ws?.close();
+      ws.onerror = () => {
+        try { ws?.close(); } catch { /* ignore */ }
       };
     } catch {
-      // fallback silently
+      if (!stopped) reconnectTimer = window.setTimeout(connect, 5000);
     }
+  };
+
+  // Only attempt localhost WS when running locally or when VITE_GATEWAY_URL is explicitly provided
+  const isLocal = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+  if (isLocal || ENV_GATEWAY) {
+    connect();
   }
 
-  sendCommand(tag: string, field: string, value: unknown) {
-    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-      this.ws.send(JSON.stringify({ type: 'command', tag, field, value }));
-      return true;
-    }
-    return false;
-  }
-
-  disconnect() {
-    this.active = false;
-    if (this.reconnectTimer) {
-      clearTimeout(this.reconnectTimer);
-      this.reconnectTimer = null;
-    }
-    this.ws?.close();
-    this.ws = null;
-  }
+  return () => {
+    stopped = true;
+    if (reconnectTimer) window.clearTimeout(reconnectTimer);
+    try { ws?.close(); } catch { /* ignore */ }
+  };
 }

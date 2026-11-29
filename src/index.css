@@ -1,52 +1,101 @@
 @import "tailwindcss";
 
-@layer base {
-  html, body, #root {
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    background-color: #0b1220;
-    color: #e2e8f0;
-    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    -webkit-tap-highlight-color: transparent;
+:root {
+  --scada-bg: #0b1320;
+  --scada-panel: #111c2e;
+  --scada-border: #223552;
+  --scada-running: #22c55e;
+  --scada-stopped: #64748b;
+  --scada-fault: #ef4444;
+  --scada-starting: #2563eb;
+}
+
+@keyframes pipe-flow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
-/* Custom sleek scrollbars for SCADA tables & P&ID pan */
+@keyframes pipe-flow-reverse {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 24;
+  }
+}
+
+@keyframes alarm-flash {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes fan-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes locate-hold {
+  0%, 88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-pipe-flow {
+  stroke-dasharray: 8 4;
+  animation: pipe-flow 0.85s linear infinite;
+}
+
+.animate-pipe-flow-reverse {
+  stroke-dasharray: 8 4;
+  animation: pipe-flow-reverse 0.85s linear infinite;
+}
+
+.animate-alarm-flash {
+  animation: alarm-flash 0.9s ease-in-out infinite;
+}
+
+.animate-fan-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fan-spin 1.5s linear infinite;
+}
+
+.animate-fan-spin-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fan-spin 3.2s linear infinite;
+}
+
+.animate-locate-hold {
+  animation: locate-hold 2s ease-out forwards;
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: #0d1626;
 }
 ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #273c5e;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
-}
-
-@keyframes pipeFlow {
-  from { stroke-dashoffset: 24; }
-  to { stroke-dashoffset: 0; }
-}
-.animate-pipe-flow {
-  stroke-dasharray: 8 6;
-  animation: pipeFlow 1.1s linear infinite;
-}
-
-@keyframes fanSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-.animate-fan-spin {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: fanSpin 1.4s linear infinite;
-}
-
-.safe-pb {
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  background: #3a5785;
 }

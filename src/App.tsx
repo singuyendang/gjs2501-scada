@@ -1,73 +1,72 @@
-import React, { useEffect, useRef } from 'react';
-import { AppShell } from './components/layout/AppShell';
-import { FaceplateModal } from './components/faceplates/FaceplateModal';
-import { OverviewScreen } from './screens/OverviewScreen';
-import { PcwPidScreen } from './screens/PcwPidScreen';
-import { GexPidScreen } from './screens/GexPidScreen';
-import { Plant3DScreen } from './screens/Plant3DScreen';
-import { TrendsScreen } from './screens/TrendsScreen';
-import { AlarmsScreen } from './screens/AlarmsScreen';
-import { IoDiagScreen } from './screens/IoDiagScreen';
-import { useGjsStore } from './store/gjsStore';
-import { GjsPlcGatewayClient } from './services/plcGateway';
+import React, { useEffect } from 'react';
+import { useGjsStore } from './store/gjsStore.ts';
+import { startPlcGatewayBridge } from './services/plcGateway.ts';
+import { ScadaTopBar } from './components/layout/ScadaTopBar.tsx';
+import { ScadaNavSidebar } from './components/layout/ScadaNavSidebar.tsx';
+import { SandboxDrawer } from './components/layout/SandboxDrawer.tsx';
+import { FaceplateManager } from './components/faceplates/FaceplateManager.tsx';
+import { LocateHighlightOverlay } from './components/scada/LocateHighlightOverlay.tsx';
+import { LoginDialog } from './components/auth/LoginDialog.tsx';
+import { Gjs1fOverviewScreen } from './screens/Gjs1fOverviewScreen.tsx';
+import { GjsPcwScreen } from './screens/GjsPcwScreen.tsx';
+import { GjsExhScreen } from './screens/GjsExhScreen.tsx';
+import { Gjs3DScreen } from './screens/Gjs3DScreen.tsx';
+import { GjsTrendsScreen } from './screens/GjsTrendsScreen.tsx';
+import { GjsAlarmsScreen } from './screens/GjsAlarmsScreen.tsx';
+import { IoDiagScreen } from './screens/IoDiagScreen.tsx';
 
 export const App: React.FC = () => {
-  const screen = useGjsStore((s) => s.screen);
-  const sourceMode = useGjsStore((s) => s.sourceMode);
-  const tickSimulation = useGjsStore((s) => s.tickSimulation);
-  const applyPlcSnapshot = useGjsStore((s) => s.applyPlcSnapshot);
-  const setPlcHealth = useGjsStore((s) => s.setPlcHealth);
-  const gatewayRef = useRef<GjsPlcGatewayClient | null>(null);
+  const activeScreen = useGjsStore((s) => s.activeScreen);
+  const tick = useGjsStore((s) => s.tick);
 
-  // Physics loop (5 Hz smooth update)
   useEffect(() => {
-    const id = window.setInterval(() => {
-      tickSimulation(0.2);
-    }, 200);
-    return () => clearInterval(id);
-  }, [tickSimulation]);
-
-  // PLC_LIVE Gateway WebSocket connection
-  useEffect(() => {
-    if (sourceMode !== 'PLC_LIVE') {
-      gatewayRef.current?.disconnect();
-      gatewayRef.current = null;
-      return;
-    }
-    const client = new GjsPlcGatewayClient(applyPlcSnapshot, setPlcHealth);
-    gatewayRef.current = client;
-    client.connect();
+    const id = window.setInterval(() => tick(0.5), 500);
+    const stopBridge = startPlcGatewayBridge();
     return () => {
-      client.disconnect();
+      window.clearInterval(id);
+      stopBridge();
     };
-  }, [sourceMode, applyPlcSnapshot, setPlcHealth]);
+  }, [tick]);
 
   const renderScreen = () => {
-    switch (screen) {
-      case 'overview':
-        return <OverviewScreen />;
-      case 'pcw':
-        return <PcwPidScreen />;
-      case 'gex':
-        return <GexPidScreen />;
-      case 'plant3d':
-        return <Plant3DScreen />;
-      case 'trends':
-        return <TrendsScreen />;
-      case 'alarms':
-        return <AlarmsScreen />;
-      case 'iodiag':
+    switch (activeScreen) {
+      case 'gjs_overview_1f':
+        return <Gjs1fOverviewScreen />;
+      case 'gjs_pcw':
+        return <GjsPcwScreen />;
+      case 'gjs_exh':
+        return <GjsExhScreen />;
+      case 'gjs_3d_twin':
+        return <Gjs3DScreen />;
+      case 'gjs_trend_online':
+        return <GjsTrendsScreen mode="online" />;
+      case 'gjs_trend_history':
+        return <GjsTrendsScreen mode="history" />;
+      case 'gjs_alarms_online':
+        return <GjsAlarmsScreen mode="online" />;
+      case 'gjs_alarms_history':
+        return <GjsAlarmsScreen mode="history" />;
+      case 'gjs_io_diag':
         return <IoDiagScreen />;
       default:
-        return <OverviewScreen />;
+        return <GjsPcwScreen />;
     }
   };
 
   return (
-    <AppShell>
-      {renderScreen()}
-      <FaceplateModal />
-    </AppShell>
+    <div className="h-screen w-screen overflow-hidden flex flex-col bg-[#0b1320] text-slate-100">
+      <ScadaTopBar />
+      <div className="flex-1 min-h-0 flex overflow-hidden">
+        <ScadaNavSidebar />
+        <main className="flex-1 min-w-0 overflow-y-auto bg-[#0b1320]">
+          {renderScreen()}
+        </main>
+      </div>
+      <SandboxDrawer />
+      <FaceplateManager />
+      <LocateHighlightOverlay />
+      <LoginDialog />
+    </div>
   );
 };
 

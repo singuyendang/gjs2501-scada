@@ -61,8 +61,8 @@ async function pollPlc() {
   const t0 = Date.now();
   try {
     const sensorEntries = Object.entries(GJS_OPCUA_NODES.sensors);
-    const nodesToRead = sensorEntries.map(([, nodeId]) => ({
-      nodeId,
+    const nodesToRead = sensorEntries.map(([, spec]) => ({
+      nodeId: typeof spec === 'string' ? spec : spec.pv,
       attributeId: AttributeIds.Value,
     }));
     const results = await opcSession.read(nodesToRead);

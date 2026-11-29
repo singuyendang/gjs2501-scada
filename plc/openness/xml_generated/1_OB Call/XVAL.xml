@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V18" />
+  <DocumentInfo>
+    <Created>2026-11-29T04:00:00Z</Created>
+    <ExportSetting>WithDefaults</ExportSetting>
+    <InstalledProducts>
+      <Product>
+        <DisplayName>Totally Integrated Automation Portal</DisplayName>
+        <DisplayVersion>V18</DisplayVersion>
+      </Product>
+      <OptionPackage>
+        <DisplayName>TIA Portal Openness</DisplayName>
+        <DisplayVersion>V18</DisplayVersion>
+      </OptionPackage>
+      <Product>
+        <DisplayName>STEP 7 Professional</DisplayName>
+        <DisplayVersion>V18</DisplayVersion>
+      </Product>
+    </InstalledProducts>
+  </DocumentInfo>
+  <SW.Blocks.OB ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <HeaderAuthor>GJS2501</HeaderAuthor>
+      <HeaderFamily>COHR_STD</HeaderFamily>
+      <HeaderName />
+      <HeaderVersion>1.0</HeaderVersion>
+      <Interface><Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+  <Section Name="Input">
+    <Member Name="Initial_Call" Datatype="Bool" Accessibility="Public" Informative="true"><Comment><MultiLanguageText Lang="en-US">Initial call of this OB</MultiLanguageText></Comment></Member>
+    <Member Name="Event_Count" Datatype="Int" Accessibility="Public" Informative="true"><Comment><MultiLanguageText Lang="en-US">Events discarded</MultiLanguageText></Comment></Member>
+  </Section>
+  <Section Name="Temp"></Section>
+  <Section Name="Constant" />
+</Sections></Interface>
+      <IsIECCheckEnabled>false</IsIECCheckEnabled>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <Name>XVAL</Name>
+      <Namespace />
+      <Number>33</Number>
+      <ProgrammingLanguage>LAD</ProgrammingLanguage>
+      <SecondaryType>CyclicInterrupt</SecondaryType>
+      <SetENOAutomatically>false</SetENOAutomatically>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="2" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>XVAL (CyclicInterrupt)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+      <SW.Blocks.CompileUnit ID="3" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts>
+    <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="AlwaysTRUE" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="B1F_XV10601_CLS" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="25"><Symbol><Component Name="B1F_XV10601_OPN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="26"><Symbol><Component Name="AlwaysFALSE" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="27"><Symbol><Component Name="AlwaysTRUE" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="28"><Constant><ConstantType>DInt</ConstantType><ConstantValue>45</ConstantValue></Constant></Access>
+    <Access Scope="GlobalVariable" UId="29"><Symbol><Component Name="B1F_XV10601_OCMD" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="30"><Symbol><Component Name="B1F_XV10601_CCMD" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="31"><Symbol><Component Name="AlwaysTRUE" /></Symbol></Access>
+    <Call UId="32">
+      <CallInfo Name="FB_XVALv01" BlockType="FB">
+        <Instance Scope="GlobalVariable" UId="33"><Component Name="B1F_XV10601" /></Instance>
+        <Parameter Name="Enable" Section="Input" Type="Bool" />
+        <Parameter Name="Mode" Section="Input" Type="Bool" />
+        <Parameter Name="A_Open" Section="Input" Type="Bool" />
+        <Parameter Name="A_Close" Section="Input" Type="Bool" />
+        <Parameter Name="M_Open" Section="Input" Type="Bool" />
+        <Parameter Name="M_Close" Section="Input" Type="Bool" />
+        <Parameter Name="CloseFB" Section="Input" Type="Bool" />
+        <Parameter Name="OpenFB" Section="Input" Type="Bool" />
+        <Parameter Name="Interlock" Section="Input" Type="Bool" />
+        <Parameter Name="O_Perm" Section="Input" Type="Bool" />
+        <Parameter Name="C_Perm" Section="Input" Type="Bool" />
+        <Parameter Name="ClearFault" Section="Input" Type="Bool" />
+        <Parameter Name="FaultTimer" Section="Input" Type="DInt" />
+        <Parameter Name="OpenCMD" Section="Output" Type="Bool" />
+        <Parameter Name="CloseCMD" Section="Output" Type="Bool" />
+        <Parameter Name="Faulted" Section="Output" Type="Bool" />
+        <Parameter Name="Status" Section="Output" Type="Int" />
+        <Parameter Name="Elapsed" Section="Output" Type="DInt" />
+        <Parameter Name="ClearFaultCMD" Section="InOut" Type="Bool" />
+      </CallInfo>
+    </Call>
+  </Parts>
+  <Wires>
+    <Wire UId="44"><Powerrail /><NameCon UId="32" Name="en" /></Wire>
+    <Wire UId="48"><IdentCon UId="23" /><NameCon UId="32" Name="Enable" /></Wire>
+    <Wire UId="49"><OpenCon UId="34" /><NameCon UId="32" Name="Mode" /></Wire>
+    <Wire UId="50"><OpenCon UId="35" /><NameCon UId="32" Name="A_Open" /></Wire>
+    <Wire UId="51"><OpenCon UId="36" /><NameCon UId="32" Name="A_Close" /></Wire>
+    <Wire UId="52"><OpenCon UId="37" /><NameCon UId="32" Name="M_Open" /></Wire>
+    <Wire UId="53"><OpenCon UId="38" /><NameCon UId="32" Name="M_Close" /></Wire>
+    <Wire UId="54"><IdentCon UId="24" /><NameCon UId="32" Name="CloseFB" /></Wire>
+    <Wire UId="55"><IdentCon UId="25" /><NameCon UId="32" Name="OpenFB" /></Wire>
+    <Wire UId="56"><IdentCon UId="26" /><NameCon UId="32" Name="Interlock" /></Wire>
+    <Wire UId="57"><IdentCon UId="27" /><NameCon UId="32" Name="O_Perm" /></Wire>
+    <Wire UId="47"><IdentCon UId="31" /><NameCon UId="32" Name="C_Perm" /></Wire>
+    <Wire UId="58"><OpenCon UId="39" /><NameCon UId="32" Name="ClearFault" /></Wire>
+    <Wire UId="59"><IdentCon UId="28" /><NameCon UId="32" Name="FaultTimer" /></Wire>
+    <Wire UId="60"><OpenCon UId="40" /><NameCon UId="32" Name="ClearFaultCMD" /></Wire>
+    <Wire UId="61"><NameCon UId="32" Name="OpenCMD" /><IdentCon UId="29" /></Wire>
+    <Wire UId="62"><NameCon UId="32" Name="CloseCMD" /><IdentCon UId="30" /></Wire>
+    <Wire UId="63"><NameCon UId="32" Name="Faulted" /><OpenCon UId="41" /></Wire>
+    <Wire UId="64"><NameCon UId="32" Name="Status" /><OpenCon UId="42" /></Wire>
+    <Wire UId="65"><NameCon UId="32" Name="Elapsed" /><OpenCon UId="43" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="4" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="5" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Bypass Relief Valve XV-10601</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="6" CompositionName="Title"><ObjectList><MultilingualTextItem ID="7" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_XV10601</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <SW.Blocks.CompileUnit ID="8" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts>
+    <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="AlwaysTRUE" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="B1F_XV10602_CLS" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="25"><Symbol><Component Name="B1F_XV10602_OPN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="26"><Symbol><Component Name="AlwaysFALSE" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="27"><Symbol><Component Name="AlwaysTRUE" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="28"><Constant><ConstantType>DInt</ConstantType><ConstantValue>45</ConstantValue></Constant></Access>
+    <Access Scope="GlobalVariable" UId="29"><Symbol><Component Name="B1F_XV10602_OCMD" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="30"><Symbol><Component Name="B1F_XV10602_CCMD" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="31"><Symbol><Component Name="AlwaysTRUE" /></Symbol></Access>
+    <Call UId="32">
+      <CallInfo Name="FB_XVALv01" BlockType="FB">
+        <Instance Scope="GlobalVariable" UId="33"><Component Name="B1F_XV10602" /></Instance>
+        <Parameter Name="Enable" Section="Input" Type="Bool" />
+        <Parameter Name="Mode" Section="Input" Type="Bool" />
+        <Parameter Name="A_Open" Section="Input" Type="Bool" />
+        <Parameter Name="A_Close" Section="Input" Type="Bool" />
+        <Parameter Name="M_Open" Section="Input" Type="Bool" />
+        <Parameter Name="M_Close" Section="Input" Type="Bool" />
+        <Parameter Name="CloseFB" Section="Input" Type="Bool" />
+        <Parameter Name="OpenFB" Section="Input" Type="Bool" />
+        <Parameter Name="Interlock" Section="Input" Type="Bool" />
+        <Parameter Name="O_Perm" Section="Input" Type="Bool" />
+        <Parameter Name="C_Perm" Section="Input" Type="Bool" />
+        <Parameter Name="ClearFault" Section="Input" Type="Bool" />
+        <Parameter Name="FaultTimer" Section="Input" Type="DInt" />
+        <Parameter Name="OpenCMD" Section="Output" Type="Bool" />
+        <Parameter Name="CloseCMD" Section="Output" Type="Bool" />
+        <Parameter Name="Faulted" Section="Output" Type="Bool" />
+        <Parameter Name="Status" Section="Output" Type="Int" />
+        <Parameter Name="Elapsed" Section="Output" Type="DInt" />
+        <Parameter Name="ClearFaultCMD" Section="InOut" Type="Bool" />
+      </CallInfo>
+    </Call>
+  </Parts>
+  <Wires>
+    <Wire UId="44"><Powerrail /><NameCon UId="32" Name="en" /></Wire>
+    <Wire UId="48"><IdentCon UId="23" /><NameCon UId="32" Name="Enable" /></Wire>
+    <Wire UId="49"><OpenCon UId="34" /><NameCon UId="32" Name="Mode" /></Wire>
+    <Wire UId="50"><OpenCon UId="35" /><NameCon UId="32" Name="A_Open" /></Wire>
+    <Wire UId="51"><OpenCon UId="36" /><NameCon UId="32" Name="A_Close" /></Wire>
+    <Wire UId="52"><OpenCon UId="37" /><NameCon UId="32" Name="M_Open" /></Wire>
+    <Wire UId="53"><OpenCon UId="38" /><NameCon UId="32" Name="M_Close" /></Wire>
+    <Wire UId="54"><IdentCon UId="24" /><NameCon UId="32" Name="CloseFB" /></Wire>
+    <Wire UId="55"><IdentCon UId="25" /><NameCon UId="32" Name="OpenFB" /></Wire>
+    <Wire UId="56"><IdentCon UId="26" /><NameCon UId="32" Name="Interlock" /></Wire>
+    <Wire UId="57"><IdentCon UId="27" /><NameCon UId="32" Name="O_Perm" /></Wire>
+    <Wire UId="47"><IdentCon UId="31" /><NameCon UId="32" Name="C_Perm" /></Wire>
+    <Wire UId="58"><OpenCon UId="39" /><NameCon UId="32" Name="ClearFault" /></Wire>
+    <Wire UId="59"><IdentCon UId="28" /><NameCon UId="32" Name="FaultTimer" /></Wire>
+    <Wire UId="60"><OpenCon UId="40" /><NameCon UId="32" Name="ClearFaultCMD" /></Wire>
+    <Wire UId="61"><NameCon UId="32" Name="OpenCMD" /><IdentCon UId="29" /></Wire>
+    <Wire UId="62"><NameCon UId="32" Name="CloseCMD" /><IdentCon UId="30" /></Wire>
+    <Wire UId="63"><NameCon UId="32" Name="Faulted" /><OpenCon UId="41" /></Wire>
+    <Wire UId="64"><NameCon UId="32" Name="Status" /><OpenCon UId="42" /></Wire>
+    <Wire UId="65"><NameCon UId="32" Name="Elapsed" /><OpenCon UId="43" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="9" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="A" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Main Supply Header Valve XV-10602</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="B" CompositionName="Title"><ObjectList><MultilingualTextItem ID="C" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_XV10602</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <SW.Blocks.CompileUnit ID="D" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts>
+    <Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="AlwaysFALSE" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="AlwaysTRUE" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="B1F_XV10603_CLS" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="25"><Symbol><Component Name="B1F_XV10603_OPN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="26"><Symbol><Component Name="AlwaysFALSE" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="27"><Symbol><Component Name="AlwaysTRUE" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="28"><Constant><ConstantType>DInt</ConstantType><ConstantValue>45</ConstantValue></Constant></Access>
+    <Access Scope="GlobalVariable" UId="29"><Symbol><Component Name="B1F_XV10603_OCMD" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="30"><Symbol><Component Name="B1F_XV10603_CCMD" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="31"><Symbol><Component Name="AlwaysTRUE" /></Symbol></Access>
+    <Call UId="32">
+      <CallInfo Name="FB_XVALv01" BlockType="FB">
+        <Instance Scope="GlobalVariable" UId="33"><Component Name="B1F_XV10603" /></Instance>
+        <Parameter Name="Enable" Section="Input" Type="Bool" />
+        <Parameter Name="Mode" Section="Input" Type="Bool" />
+        <Parameter Name="A_Open" Section="Input" Type="Bool" />
+        <Parameter Name="A_Close" Section="Input" Type="Bool" />
+        <Parameter Name="M_Open" Section="Input" Type="Bool" />
+        <Parameter Name="M_Close" Section="Input" Type="Bool" />
+        <Parameter Name="CloseFB" Section="Input" Type="Bool" />
+        <Parameter Name="OpenFB" Section="Input" Type="Bool" />
+        <Parameter Name="Interlock" Section="Input" Type="Bool" />
+        <Parameter Name="O_Perm" Section="Input" Type="Bool" />
+        <Parameter Name="C_Perm" Section="Input" Type="Bool" />
+        <Parameter Name="ClearFault" Section="Input" Type="Bool" />
+        <Parameter Name="FaultTimer" Section="Input" Type="DInt" />
+        <Parameter Name="OpenCMD" Section="Output" Type="Bool" />
+        <Parameter Name="CloseCMD" Section="Output" Type="Bool" />
+        <Parameter Name="Faulted" Section="Output" Type="Bool" />
+        <Parameter Name="Status" Section="Output" Type="Int" />
+        <Parameter Name="Elapsed" Section="Output" Type="DInt" />
+        <Parameter Name="ClearFaultCMD" Section="InOut" Type="Bool" />
+      </CallInfo>
+    </Call>
+  </Parts>
+  <Wires>
+    <Wire UId="44"><Powerrail /><NameCon UId="32" Name="en" /></Wire>
+    <Wire UId="48"><IdentCon UId="23" /><NameCon UId="32" Name="Enable" /></Wire>
+    <Wire UId="49"><IdentCon UId="22" /><NameCon UId="32" Name="Mode" /></Wire>
+    <Wire UId="50"><OpenCon UId="35" /><NameCon UId="32" Name="A_Open" /></Wire>
+    <Wire UId="51"><OpenCon UId="36" /><NameCon UId="32" Name="A_Close" /></Wire>
+    <Wire UId="52"><OpenCon UId="37" /><NameCon UId="32" Name="M_Open" /></Wire>
+    <Wire UId="53"><OpenCon UId="38" /><NameCon UId="32" Name="M_Close" /></Wire>
+    <Wire UId="54"><IdentCon UId="24" /><NameCon UId="32" Name="CloseFB" /></Wire>
+    <Wire UId="55"><IdentCon UId="25" /><NameCon UId="32" Name="OpenFB" /></Wire>
+    <Wire UId="56"><IdentCon UId="26" /><NameCon UId="32" Name="Interlock" /></Wire>
+    <Wire UId="57"><IdentCon UId="27" /><NameCon UId="32" Name="O_Perm" /></Wire>
+    <Wire UId="47"><IdentCon UId="31" /><NameCon UId="32" Name="C_Perm" /></Wire>
+    <Wire UId="58"><OpenCon UId="39" /><NameCon UId="32" Name="ClearFault" /></Wire>
+    <Wire UId="59"><IdentCon UId="28" /><NameCon UId="32" Name="FaultTimer" /></Wire>
+    <Wire UId="60"><OpenCon UId="40" /><NameCon UId="32" Name="ClearFaultCMD" /></Wire>
+    <Wire UId="61"><NameCon UId="32" Name="OpenCMD" /><IdentCon UId="29" /></Wire>
+    <Wire UId="62"><NameCon UId="32" Name="CloseCMD" /><IdentCon UId="30" /></Wire>
+    <Wire UId="63"><NameCon UId="32" Name="Faulted" /><OpenCon UId="41" /></Wire>
+    <Wire UId="64"><NameCon UId="32" Name="Status" /><OpenCon UId="42" /></Wire>
+    <Wire UId="65"><NameCon UId="32" Name="Elapsed" /><OpenCon UId="43" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="E" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="F" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Return Isolation Valve XV-10603 (Manual Only)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="10" CompositionName="Title"><ObjectList><MultilingualTextItem ID="11" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_XV10603</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <SW.Blocks.CompileUnit ID="12" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts>
+    <Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="AlwaysFALSE" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="AlwaysTRUE" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="B1F_XV10604_CLS" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="25"><Symbol><Component Name="B1F_XV10604_OPN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="26"><Symbol><Component Name="AlwaysFALSE" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="27"><Symbol><Component Name="AlwaysTRUE" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="28"><Constant><ConstantType>DInt</ConstantType><ConstantValue>45</ConstantValue></Constant></Access>
+    <Access Scope="GlobalVariable" UId="29"><Symbol><Component Name="B1F_XV10604_OCMD" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="30"><Symbol><Component Name="B1F_XV10604_CCMD" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="31"><Symbol><Component Name="AlwaysTRUE" /></Symbol></Access>
+    <Call UId="32">
+      <CallInfo Name="FB_XVALv01" BlockType="FB">
+        <Instance Scope="GlobalVariable" UId="33"><Component Name="B1F_XV10604" /></Instance>
+        <Parameter Name="Enable" Section="Input" Type="Bool" />
+        <Parameter Name="Mode" Section="Input" Type="Bool" />
+        <Parameter Name="A_Open" Section="Input" Type="Bool" />
+        <Parameter Name="A_Close" Section="Input" Type="Bool" />
+        <Parameter Name="M_Open" Section="Input" Type="Bool" />
+        <Parameter Name="M_Close" Section="Input" Type="Bool" />
+        <Parameter Name="CloseFB" Section="Input" Type="Bool" />
+        <Parameter Name="OpenFB" Section="Input" Type="Bool" />
+        <Parameter Name="Interlock" Section="Input" Type="Bool" />
+        <Parameter Name="O_Perm" Section="Input" Type="Bool" />
+        <Parameter Name="C_Perm" Section="Input" Type="Bool" />
+        <Parameter Name="ClearFault" Section="Input" Type="Bool" />
+        <Parameter Name="FaultTimer" Section="Input" Type="DInt" />
+        <Parameter Name="OpenCMD" Section="Output" Type="Bool" />
+        <Parameter Name="CloseCMD" Section="Output" Type="Bool" />
+        <Parameter Name="Faulted" Section="Output" Type="Bool" />
+        <Parameter Name="Status" Section="Output" Type="Int" />
+        <Parameter Name="Elapsed" Section="Output" Type="DInt" />
+        <Parameter Name="ClearFaultCMD" Section="InOut" Type="Bool" />
+      </CallInfo>
+    </Call>
+  </Parts>
+  <Wires>
+    <Wire UId="44"><Powerrail /><NameCon UId="32" Name="en" /></Wire>
+    <Wire UId="48"><IdentCon UId="23" /><NameCon UId="32" Name="Enable" /></Wire>
+    <Wire UId="49"><IdentCon UId="22" /><NameCon UId="32" Name="Mode" /></Wire>
+    <Wire UId="50"><OpenCon UId="35" /><NameCon UId="32" Name="A_Open" /></Wire>
+    <Wire UId="51"><OpenCon UId="36" /><NameCon UId="32" Name="A_Close" /></Wire>
+    <Wire UId="52"><OpenCon UId="37" /><NameCon UId="32" Name="M_Open" /></Wire>
+    <Wire UId="53"><OpenCon UId="38" /><NameCon UId="32" Name="M_Close" /></Wire>
+    <Wire UId="54"><IdentCon UId="24" /><NameCon UId="32" Name="CloseFB" /></Wire>
+    <Wire UId="55"><IdentCon UId="25" /><NameCon UId="32" Name="OpenFB" /></Wire>
+    <Wire UId="56"><IdentCon UId="26" /><NameCon UId="32" Name="Interlock" /></Wire>
+    <Wire UId="57"><IdentCon UId="27" /><NameCon UId="32" Name="O_Perm" /></Wire>
+    <Wire UId="47"><IdentCon UId="31" /><NameCon UId="32" Name="C_Perm" /></Wire>
+    <Wire UId="58"><OpenCon UId="39" /><NameCon UId="32" Name="ClearFault" /></Wire>
+    <Wire UId="59"><IdentCon UId="28" /><NameCon UId="32" Name="FaultTimer" /></Wire>
+    <Wire UId="60"><OpenCon UId="40" /><NameCon UId="32" Name="ClearFaultCMD" /></Wire>
+    <Wire UId="61"><NameCon UId="32" Name="OpenCMD" /><IdentCon UId="29" /></Wire>
+    <Wire UId="62"><NameCon UId="32" Name="CloseCMD" /><IdentCon UId="30" /></Wire>
+    <Wire UId="63"><NameCon UId="32" Name="Faulted" /><OpenCon UId="41" /></Wire>
+    <Wire UId="64"><NameCon UId="32" Name="Status" /><OpenCon UId="42" /></Wire>
+    <Wire UId="65"><NameCon UId="32" Name="Elapsed" /><OpenCon UId="43" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="13" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="14" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Makeup / Drain Isolation Valve XV-10604 (Manual Only)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="15" CompositionName="Title"><ObjectList><MultilingualTextItem ID="16" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_XV10604</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <MultilingualText ID="17" CompositionName="Title"><ObjectList><MultilingualTextItem ID="18" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>XVAL</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+    </ObjectList>
+  </SW.Blocks.OB>
+</Document>

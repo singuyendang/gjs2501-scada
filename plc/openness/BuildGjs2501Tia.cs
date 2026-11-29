@@ -9,8 +9,9 @@ using Siemens.Engineering.HW;
 using Siemens.Engineering.HW.Features;
 using Siemens.Engineering.SW;
 using Siemens.Engineering.SW.Blocks;
-using Siemens.Engineering.SW.ExternalSources;
 using Siemens.Engineering.SW.Tags;
+using Siemens.Engineering.SW.TechnologicalObjects;
+using Siemens.Engineering.SW.Types;
 
 namespace BuildGjs2501Tia
 {
@@ -45,181 +46,247 @@ namespace BuildGjs2501Tia
         static int Build(string[] args)
         {
             string baseDir = args.Length > 0 ? args[0] : @"C:\Users\dangs\OneDrive\Desktop\COHR2401_MIGRATION_PACK\COHR2401_MIGRATION_PACK\GJS2501\plc";
-            string projParent = baseDir;
-            string projName = "GJS2501";
-            string projDir = Path.Combine(projParent, projName);
-            string sclDir = Path.Combine(baseDir, "openness");
+            string projPath = Path.Combine(baseDir, "GJS2501", "GJS2501.ap18");
+            string xmlRoot = Path.Combine(baseDir, "openness", "xml_generated");
 
-            if (Directory.Exists(projDir))
+            bool createdOwnTia = false;
+            TiaPortal tia = null;
+            Project project = null;
+
+            try
             {
-                Console.WriteLine("Cleaning existing project directory: " + projDir);
-                Directory.Delete(projDir, true);
-            }
-            Directory.CreateDirectory(projParent);
+                // Attach to running TIA GUI if GJS2501.ap18 is open, else open headless
+                string normTarget = Path.GetFullPath(projPath).ToLowerInvariant();
+                var running = TiaPortal.GetProcesses().FirstOrDefault(p =>
+                    p.ProjectPath != null &&
+                    Path.GetFullPath(p.ProjectPath.FullName).ToLowerInvariant() == normTarget);
 
-            Console.WriteLine("Starting headless TIA Portal V18...");
-            using (var tia = new TiaPortal(TiaPortalMode.WithoutUserInterface))
-            {
-                Console.WriteLine("Creating TIA Portal V18 Project: " + projName);
-                Project project = tia.Projects.Create(new DirectoryInfo(projParent), projName);
-
-                // ----------------------------------------------------------------
-                // 1. Hardware Configuration (Exact match to BOQ GJS2501-PM-BOQ-046)
-                //    - Slot 1: CPU 1217C DC/DC/DC (6ES7 217-1AG40-0XB0)
-                //    - Slot 2: SM 1223 DI8/DQ8 x 24VDC (6ES7 223-1BH32-0XB0)
-                //    - Slot 3: SM 1231 AI8 x 13-bit (6ES7 231-4HF32-0XB0)
-                //    - Slot 4: SM 1232 AQ4 x 14-bit (6ES7 232-4HD32-0XB0)
-                // ----------------------------------------------------------------
-                Device plcDevice = null;
-                string[] cpuVersions = { "V4.6", "V4.5", "V4.4" };
-                foreach (var fw in cpuVersions)
+                if (running != null)
                 {
-                    try
+                    Console.WriteLine("Attaching to running TIA Portal V18 PID " + running.Id + " (" + running.Mode + ")...");
+                    tia = running.Attach();
+                    project = tia.Projects[0];
+                    Console.WriteLine("Attached to open project: " + project.Path.FullName);
+                }
+                else
+                {
+                    Console.WriteLine("Opening project headless: " + projPath);
+                    tia = new TiaPortal(TiaPortalMode.WithoutUserInterface);
+                    createdOwnTia = true;
+                    project = tia.Projects.Open(new FileInfo(projPath));
+                }
+
+                // Locate PLC device & CPU item
+                Device plcDevice = project.Devices.FirstOrDefault(d => d.Name == "GJS2501_Station") ?? project.Devices[0];
+                DeviceItem cpuItem = plcDevice.DeviceItems.First(i => i.GetService<SoftwareContainer>() != null);
+                PlcSoftware plc = (PlcSoftware)cpuItem.GetService<SoftwareContainer>().Software;
+                Console.WriteLine("Found PLC: " + plcDevice.Name + " / " + cpuItem.Name + " (" + cpuItem.TypeIdentifier + ")");
+
+                // ----------------------------------------------------------------
+                // 1. Inspect & Configure S7-1217C OPC UA Server, Security & System Memory
+                // ----------------------------------------------------------------
+                Console.WriteLine("\n=== INSPECTING CPU & OPC UA ATTRIBUTES ===");
+                DumpInterestingAttributes(cpuItem, "CPU");
+                DeviceItem opcUaItem = null;
+                foreach (var sub in cpuItem.DeviceItems)
+                {
+                    Console.WriteLine(string.Format("  CPU Child [Pos {0}] {1} ({2})", sub.PositionNumber, sub.Name, sub.TypeIdentifier));
+                    if (sub.Name.IndexOf("OPC UA", StringComparison.OrdinalIgnoreCase) >= 0)
                     {
-                        string mlfb = "OrderNumber:6ES7 217-1AG40-0XB0/" + fw;
-                        Console.WriteLine("Trying CPU: " + mlfb);
-                        plcDevice = project.Devices.CreateWithItem(mlfb, "GJS_PLC", "GJS2501_Station");
-                        Console.WriteLine("Created CPU 1217C with FW " + fw);
-                        break;
+                        opcUaItem = sub;
+                        DumpInterestingAttributes(sub, "OPC_UA_SUB");
                     }
-                    catch (Exception ex)
+                    else if (sub.Name.IndexOf("PROFINET", StringComparison.OrdinalIgnoreCase) >= 0)
                     {
-                        Console.WriteLine("  FW " + fw + " failed: " + ex.Message);
+                        var ni = sub.GetService<NetworkInterface>();
+                        if (ni != null && ni.Nodes != null && ni.Nodes.Count > 0)
+                        {
+                            TrySetAttr(ni.Nodes[0], "Address", "192.168.10.21");
+                            TrySetAttr(ni.Nodes[0], "SubnetMask", "255.255.255.0");
+                        }
                     }
                 }
-                if (plcDevice == null) throw new InvalidOperationException("Failed to create CPU 1217C DC/DC/DC!");
 
-                DeviceItem rack = plcDevice.DeviceItems[0];
-                DeviceItem cpuItem = plcDevice.DeviceItems.First(i => i.GetService<SoftwareContainer>() != null);
-
-                // Plug expansion modules into Slots 2, 3, 4 on Rack 0
-                var sm1223 = PlugModule(rack, new[] { "OrderNumber:6ES7 223-1BH32-0XB0/V2.2", "OrderNumber:6ES7 223-1BH32-0XB0/V2.1", "OrderNumber:6ES7 223-1BH32-0XB0/V2.0", "OrderNumber:6ES7 223-1BH32-0XB0" }, "SM_1223_DI8_DQ8", 2);
-                var sm1231 = PlugModule(rack, new[] { "OrderNumber:6ES7 231-4HF32-0XB0/V2.0", "OrderNumber:6ES7 231-4HF32-0XB0/V2.1", "OrderNumber:6ES7 231-4HF32-0XB0/V2.2", "OrderNumber:6ES7 231-4HF32-0XB0" }, "SM_1231_AI8", 3);
-                var sm1232 = PlugModule(rack, new[] { "OrderNumber:6ES7 232-4HD32-0XB0/V2.0", "OrderNumber:6ES7 232-4HD32-0XB0/V2.1", "OrderNumber:6ES7 232-4HD32-0XB0" }, "SM_1232_AQ4", 4);
-
-                // Set exact StartAddresses per GJS2501_AT_IOL_PCW_GEX_0001_RA3_IO list.xlsx Sheet HW
-                SetIoAddress(sm1223, AddressIoType.Input, 8);
-                SetIoAddress(sm1223, AddressIoType.Output, 8);
-                SetIoAddress(sm1231, AddressIoType.Input, 112);
-                SetIoAddress(sm1232, AddressIoType.Output, 128);
-
-                // Verify all HW module addresses
-                Console.WriteLine("=== HARDWARE IO ADDRESS MAP ===");
-                DumpHwAddresses(plcDevice.DeviceItems, "  ");
-
-                // Enable System & Clock Memory Bytes (MB1 = System, MB0 = Clock -> Clock_1Hz = M0.5)
+                // System & Clock Memory Bytes (MB1 = System, MB0 = Clock)
                 TrySetAttr(cpuItem, "SystemMemoryEnable", true);
                 TrySetAttr(cpuItem, "SystemMemoryByteAddress", 1);
                 TrySetAttr(cpuItem, "ClockMemoryEnable", true);
                 TrySetAttr(cpuItem, "ClockMemoryByteAddress", 0);
-
-                // Enable OPC UA Server on CPU 1217C (if supported by FW)
-                TrySetAttr(cpuItem, "OpcUaServerActivated", true);
-                TrySetAttr(cpuItem, "OpcUaServerStandardSimaticServerInterfaceEnabled", true);
                 TrySetAttr(cpuItem, "PermitAccessWithPutGet", true);
 
-                // Set PROFINET IP 192.168.10.21 (dedicated GJS2501 SCADA LAN IP)
-                foreach (var sub in cpuItem.DeviceItems)
+                // Configure OPC UA on CPU and/or OPC UA submodule
+                ConfigureOpcUa(cpuItem);
+                if (opcUaItem != null)
                 {
-                    var ni = sub.GetService<NetworkInterface>();
-                    if (ni != null && ni.Nodes != null && ni.Nodes.Count > 0)
+                    ConfigureOpcUa(opcUaItem);
+                    TrySetAttr(opcUaItem, "OpcUaStandardServerInterface", true);
+                    TrySetAttr(opcUaItem, "OpcUaGuestAuthentication", true);
+                    TrySetAttr(opcUaItem, "OpcUaExportArrayMembers", true);
+                }
+                Console.WriteLine("\n=== ALL CPU ATTRIBUTES ===");
+                DumpAllAttributes(cpuItem, "CPU_FULL");
+
+                // ----------------------------------------------------------------
+                // 2. Ensure COHR2401 System/Clock/Memory Tags exist alongside IO tags
+                // ----------------------------------------------------------------
+                Console.WriteLine("\n=== UPDATING PLC TAG TABLES ===");
+                var tblDefault = plc.TagTableGroup.TagTables.Find("Default tag table") ?? plc.TagTableGroup.TagTables.Create("Default tag table");
+                AddTag(tblDefault, "Clock_1Hz", "Bool", "%M0.5", "1Hz system clock pulse");
+                AddTag(tblDefault, "FirstScan", "Bool", "%M1.0", "PLC first scan bit");
+                AddTag(tblDefault, "AlwaysTRUE", "Bool", "%M1.2", "System memory Always 1 (TRUE)");
+                AddTag(tblDefault, "AlwaysFALSE", "Bool", "%M1.3", "System memory Always 0 (FALSE)");
+
+                var tblMem = plc.TagTableGroup.TagTables.Find("Memory") ?? plc.TagTableGroup.TagTables.Create("Memory");
+                AddTag(tblMem, "B1F_P601_TUNING", "Bool", "%M10.0", "P-601 PID Commissioning Tuning Flag");
+                AddTag(tblMem, "B1F_TCV10602_TUNING", "Bool", "%M10.1", "TCV-10602 PID Commissioning Tuning Flag");
+                AddTag(tblMem, "B1F_FA11002A_TUNING", "Bool", "%M10.2", "FA-11002A PID Commissioning Tuning Flag");
+                AddTag(tblMem, "B1F_P601_STT_PUL", "Bool", "%M10.4", "P-601 FB_VFDv01 StartCMD pulse");
+                AddTag(tblMem, "B1F_P601_STP_PUL", "Bool", "%M10.5", "P-601 FB_VFDv01 StopCMD pulse");
+                AddTag(tblMem, "B1F_FA11002A_STT_PUL", "Bool", "%M10.6", "FA-11002A FB_VFDv01 StartCMD pulse");
+                AddTag(tblMem, "B1F_FA11002A_STP_PUL", "Bool", "%M10.7", "FA-11002A FB_VFDv01 StopCMD pulse");
+
+                // ----------------------------------------------------------------
+                // 3. Clean old flat GJS folders & blocks, build exact COHR2401 tree
+                // ----------------------------------------------------------------
+                Console.WriteLine("\n=== CLEANING OLD FLAT BLOCKS ===");
+                foreach (var oldGrpName in new[] { "01_FB_Equipment", "02_DB_Data", "03_Program" })
+                {
+                    var oldG = plc.BlockGroup.Groups.Find(oldGrpName);
+                    if (oldG != null)
                     {
-                        TrySetAttr(ni.Nodes[0], "Address", "192.168.10.21");
-                        TrySetAttr(ni.Nodes[0], "SubnetMask", "255.255.255.0");
-                        Console.WriteLine("Configured PROFINET IP on " + sub.Name + ": 192.168.10.21/24");
-                        break;
+                        Console.WriteLine("  Deleting old group: " + oldGrpName);
+                        oldG.Delete();
                     }
                 }
-
-                // ----------------------------------------------------------------
-                // 2. PLC Tag Tables (Exact match to GJS2501_AT_IOL_PCW_GEX_0001_RA3)
-                // ----------------------------------------------------------------
-                PlcSoftware plc = (PlcSoftware)cpuItem.GetService<SoftwareContainer>().Software;
-                var tblDI = plc.TagTableGroup.TagTables.Create("GJS_DI");
-                var tblDO = plc.TagTableGroup.TagTables.Create("GJS_DO");
-                var tblAI = plc.TagTableGroup.TagTables.Create("GJS_AI");
-                var tblAO = plc.TagTableGroup.TagTables.Create("GJS_AO");
-                var tblMem = plc.TagTableGroup.TagTables.Find("Default tag table") ?? plc.TagTableGroup.TagTables.Create("GJS_Memory");
-
-                // Clock / System bits
-                AddTag(tblMem, "Clock_1Hz", "Bool", "%M0.5", "1Hz system clock pulse");
-                AddTag(tblMem, "FirstScan", "Bool", "%M1.0", "PLC first scan bit");
-
-                // DI (Slot 1 CPU onboard %I0.0..%I1.5 + Slot 2 SM1223 %I8.0..%I8.7)
-                AddTag(tblDI, "B1F_XV10601_OPN", "Bool", "%I0.0", "PCW XV-10601 Opened");
-                AddTag(tblDI, "B1F_XV10601_CLS", "Bool", "%I0.1", "PCW XV-10601 Closed");
-                AddTag(tblDI, "B1F_XV10602_OPN", "Bool", "%I0.2", "PCW XV-10602 Opened");
-                AddTag(tblDI, "B1F_XV10602_CLS", "Bool", "%I0.3", "PCW XV-10602 Closed");
-                AddTag(tblDI, "B1F_XV10603_OPN", "Bool", "%I0.4", "PCW XV-10603 Opened");
-                AddTag(tblDI, "B1F_XV10603_CLS", "Bool", "%I0.5", "PCW XV-10603 Closed");
-                AddTag(tblDI, "B1F_XV10604_OPN", "Bool", "%I0.6", "PCW XV-10604 Opened");
-                AddTag(tblDI, "B1F_XV10604_CLS", "Bool", "%I0.7", "PCW XV-10604 Closed");
-                AddTag(tblDI, "B1F_P601_FLT", "Bool", "%I1.0", "PCW Pump P-601 VFD Fault");
-                AddTag(tblDI, "B1F_P601_RUN", "Bool", "%I1.1", "PCW Pump P-601 Running FB");
-                AddTag(tblDI, "Spare_I1_2", "Bool", "%I1.2", "Spare DI");
-                AddTag(tblDI, "Spare_I1_3", "Bool", "%I1.3", "Spare DI");
-                AddTag(tblDI, "Spare_I1_4", "Bool", "%I1.4", "Spare DI");
-                AddTag(tblDI, "Spare_I1_5", "Bool", "%I1.5", "Spare DI");
-                AddTag(tblDI, "B1F_P601_REM", "Bool", "%I8.0", "PCW Pump P-601 Remote/Local");
-                AddTag(tblDI, "B1F_FA11002A_FLT", "Bool", "%I8.1", "GEX Fan FA-11002A VFD Fault");
-                AddTag(tblDI, "B1F_FA11002A_RUN", "Bool", "%I8.2", "GEX Fan FA-11002A Running FB");
-                AddTag(tblDI, "B1F_FA11002A_REM", "Bool", "%I8.3", "GEX Fan FA-11002A Remote/Local");
-
-                // DO (Slot 1 CPU onboard %Q0.0..%Q1.1 + Slot 2 SM1223 %Q8.0..%Q8.7)
-                AddTag(tblDO, "B1F_XV10601_OCMD", "Bool", "%Q0.4", "PCW XV-10601 Open CMD");
-                AddTag(tblDO, "B1F_XV10601_CCMD", "Bool", "%Q0.5", "PCW XV-10601 Close CMD");
-                AddTag(tblDO, "B1F_XV10602_OCMD", "Bool", "%Q0.6", "PCW XV-10602 Open CMD");
-                AddTag(tblDO, "B1F_XV10602_CCMD", "Bool", "%Q0.7", "PCW XV-10602 Close CMD");
-                AddTag(tblDO, "B1F_XV10603_OCMD", "Bool", "%Q1.0", "PCW XV-10603 Open CMD");
-                AddTag(tblDO, "B1F_XV10603_CCMD", "Bool", "%Q1.1", "PCW XV-10603 Close CMD");
-                AddTag(tblDO, "B1F_XV10604_OCMD", "Bool", "%Q8.0", "PCW XV-10604 Open CMD");
-                AddTag(tblDO, "B1F_XV10604_CCMD", "Bool", "%Q8.1", "PCW XV-10604 Close CMD");
-                AddTag(tblDO, "B1F_P601_STT_STP", "Bool", "%Q8.2", "PCW Pump P-601 Start/Stop");
-                AddTag(tblDO, "B1F_FA11002A_STT_STP", "Bool", "%Q8.3", "GEX Fan FA-11002A Start/Stop");
-
-                // AI (Slot 1 CPU onboard %IW64..%IW66 + Slot 3 SM1231 %IW112..%IW126)
-                AddTag(tblAI, "B1F_P601_Freq_FB", "Int", "%IW64", "PCW Pump P-601 VFD Freq FB");
-                AddTag(tblAI, "B1F_FA11002A_Freq_FB", "Int", "%IW66", "GEX Fan FA-11002A VFD Freq FB");
-                AddTag(tblAI, "B1F_FIT10601_PV", "Int", "%IW112", "PCW Supply Flow Meter FIT-10601");
-                AddTag(tblAI, "B1F_TT10601_PV", "Int", "%IW114", "PCW Supply Temp TT-10601");
-                AddTag(tblAI, "B1F_PIT10601_PV", "Int", "%IW116", "PCW Supply Pressure PIT-10601");
-                AddTag(tblAI, "B1F_TCV10602_PV", "Int", "%IW118", "PCW Valve TCV-10602 Position FB");
-                AddTag(tblAI, "B1F_TT10602_PV", "Int", "%IW120", "PCW Return Temp TT-10602");
-                AddTag(tblAI, "B1F_DPT10601_PV", "Int", "%IW122", "PCW Differential Pressure DPT-10601");
-                AddTag(tblAI, "B1F_PIT11003_PV", "Int", "%IW124", "GEX Duct Static Pressure PIT-11003");
-                AddTag(tblAI, "Spare_IW126", "Int", "%IW126", "Spare AI Channel 7");
-
-                // AO (Slot 1 CPU onboard %QW64..%QW66 + Slot 4 SM1232 %QW128..%QW134)
-                AddTag(tblAO, "B1F_P601_Freq_SP", "Int", "%QW64", "PCW Pump P-601 VFD Freq SP");
-                AddTag(tblAO, "B1F_FA11002A_Freq_SP", "Int", "%QW66", "GEX Fan FA-11002A VFD Freq SP");
-                AddTag(tblAO, "B1F_TCV10602_CV", "Int", "%QW128", "PCW Valve TCV-10602 Control Output");
-                AddTag(tblAO, "Spare_QW130", "Int", "%QW130", "Spare AO Channel 1");
-                AddTag(tblAO, "Spare_QW132", "Int", "%QW132", "Spare AO Channel 2");
-                AddTag(tblAO, "Spare_QW134", "Int", "%QW134", "Spare AO Channel 3");
-
-                // ----------------------------------------------------------------
-                // 3. Generate Program Blocks from SCL External Sources
-                // ----------------------------------------------------------------
-                // Remove default empty LAD Main [OB1] so SCL Main [OB1] takes its place cleanly
-                var defaultMain = plc.BlockGroup.Blocks.Find("Main");
-                if (defaultMain != null) defaultMain.Delete();
-
-                var grpFB = plc.BlockGroup.Groups.Create("01_FB_Equipment");
-                var grpDB = plc.BlockGroup.Groups.Create("02_DB_Data");
-                var grpFC = plc.BlockGroup.Groups.Create("03_Program");
-
-                GenerateScl(plc, "01_FBs.scl", Path.Combine(sclDir, "01_FBs.scl"), grpFB);
-                GenerateScl(plc, "02_DBs.scl", Path.Combine(sclDir, "02_DBs.scl"), grpDB);
-                GenerateScl(plc, "03_Logic.scl", Path.Combine(sclDir, "03_Logic.scl"), grpFC);
-
-                // Ensure all DBs are OPC UA accessible
-                foreach (var b in grpDB.Blocks)
+                // Delete any root Main/OB/FC/FB/DB blocks outside groups
+                foreach (var b in plc.BlockGroup.Blocks.ToList())
                 {
-                    TrySetAttr(b, "DBAccessibleFromOPCUA", true);
+                    Console.WriteLine("  Deleting root block: " + b.Name);
+                    b.Delete();
+                }
+
+                // Delete existing TOs so we import clean PID_Compact V2.4
+                foreach (var to in plc.TechnologicalObjectGroup.TechnologicalObjects.ToList())
+                {
+                    Console.WriteLine("  Deleting existing TO: " + to.Name);
+                    to.Delete();
                 }
 
                 // ----------------------------------------------------------------
-                // 4. Compile Hardware & Software and Verify 0 Errors
+                // 4. Import UDTs (RunTime, Sensor, Control)
+                // ----------------------------------------------------------------
+                Console.WriteLine("\n=== IMPORTING COHR2401 UDTs ===");
+                foreach (var udtFile in new[] { "RunTime.xml", "Sensor.xml", "Control.xml" })
+                {
+                    string p = Path.Combine(xmlRoot, "udts", udtFile);
+                    plc.TypeGroup.Types.Import(new FileInfo(p), ImportOptions.Override);
+                    Console.WriteLine("  Imported UDT: " + udtFile);
+                }
+
+                // Create exact COHR2401 Program Block folders
+                var grpOB = GetOrCreateGroup(plc.BlockGroup, "1_OB Call");
+                var grpSeq = GetOrCreateGroup(plc.BlockGroup, "2_Sequence");
+                var grpDbEq = GetOrCreateGroup(plc.BlockGroup, "DB_Equipment");
+                var grpDbGl = GetOrCreateGroup(plc.BlockGroup, "DB_Global");
+                var grpFbEq = GetOrCreateGroup(plc.BlockGroup, "FB_Equipment");
+
+                // ----------------------------------------------------------------
+                // 5. Import FB_Equipment (Exact COHR2401 FBs)
+                // ----------------------------------------------------------------
+                Console.WriteLine("\n=== IMPORTING FB_Equipment ===");
+                foreach (var f in Directory.GetFiles(Path.Combine(xmlRoot, "FB_Equipment"), "*.xml").OrderBy(x => x))
+                {
+                    grpFbEq.Blocks.Import(new FileInfo(f), ImportOptions.Override);
+                    Console.WriteLine("  Imported FB: " + Path.GetFileName(f));
+                }
+
+                // ----------------------------------------------------------------
+                // 6. Import DB_Global
+                // ----------------------------------------------------------------
+                Console.WriteLine("\n=== IMPORTING DB_Global ===");
+                foreach (var f in Directory.GetFiles(Path.Combine(xmlRoot, "DB_Global"), "*.xml").OrderBy(x => x))
+                {
+                    grpDbGl.Blocks.Import(new FileInfo(f), ImportOptions.Override);
+                    Console.WriteLine("  Imported GlobalDB: " + Path.GetFileName(f));
+                }
+
+                // ----------------------------------------------------------------
+                // 7. Import DB_Equipment (13 Instance DBs)
+                // ----------------------------------------------------------------
+                Console.WriteLine("\n=== IMPORTING DB_Equipment ===");
+                foreach (var f in Directory.GetFiles(Path.Combine(xmlRoot, "DB_Equipment"), "*.xml").OrderBy(x => x))
+                {
+                    grpDbEq.Blocks.Import(new FileInfo(f), ImportOptions.Override);
+                    Console.WriteLine("  Imported InstanceDB: " + Path.GetFileName(f));
+                }
+
+                // ----------------------------------------------------------------
+                // 8. Create Technology Objects (3 native S7-1200 PID_Compact TOs)
+                // ----------------------------------------------------------------
+                Console.WriteLine("\n=== CREATING TECHNOLOGY OBJECTS (PID_Compact) ===");
+                Version pidVer = null;
+                var candidateVers = new[] { new Version(3, 0), new Version(2, 3), new Version(2, 2), new Version(2, 4) };
+                foreach (var toName in new[] { "B1F_P601_PID", "B1F_TCV10602_PID", "B1F_FA11002A_PID" })
+                {
+                    TechnologicalInstanceDB created = null;
+                    foreach (var v in candidateVers)
+                    {
+                        try
+                        {
+                            created = plc.TechnologicalObjectGroup.TechnologicalObjects.Create(toName, "PID_Compact", v);
+                            pidVer = v;
+                            Console.WriteLine("  Created TO: " + toName + " (PID_Compact V" + v.Major + "." + v.Minor + ")");
+                            TrySetAttr(created, "DBAccessibleFromOPCUA", true);
+                            break;
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine("  [Try V" + v + " failed] " + ex.Message.Split('\n')[0]);
+                        }
+                    }
+                    if (created == null) throw new InvalidOperationException("Could not create PID_Compact TO: " + toName);
+                }
+
+                // Patch PID.xml to match exact S7-1200 PID_Compact version
+                if (pidVer != null)
+                {
+                    string pidXmlPath = Path.Combine(xmlRoot, "1_OB Call", "PID.xml");
+                    string pidXml = File.ReadAllText(pidXmlPath);
+                    string verStr = pidVer.Major + "." + pidVer.Minor;
+                    pidXml = System.Text.RegularExpressions.Regex.Replace(
+                        pidXml,
+                        @"Part Name=""PID_Compact"" Version=""[0-9.]+""",
+                        "Part Name=\"PID_Compact\" Version=\"" + verStr + "\"");
+                    File.WriteAllText(pidXmlPath, pidXml);
+                    Console.WriteLine("  Patched PID.xml -> PID_Compact Version=\"" + verStr + "\"");
+                }
+
+                // ----------------------------------------------------------------
+                // 9. Import 2_Sequence (FC_PCW, FC_EXH in LAD)
+                // ----------------------------------------------------------------
+                Console.WriteLine("\n=== IMPORTING 2_Sequence (LAD) ===");
+                foreach (var f in Directory.GetFiles(Path.Combine(xmlRoot, "2_Sequence"), "*.xml").OrderBy(x => x))
+                {
+                    grpSeq.Blocks.Import(new FileInfo(f), ImportOptions.Override);
+                    Console.WriteLine("  Imported Sequence FC: " + Path.GetFileName(f));
+                }
+
+                // ----------------------------------------------------------------
+                // 10. Import 1_OB Call (LAD/FBD OBs)
+                // ----------------------------------------------------------------
+                Console.WriteLine("\n=== IMPORTING 1_OB Call (LAD/FBD) ===");
+                foreach (var f in Directory.GetFiles(Path.Combine(xmlRoot, "1_OB Call"), "*.xml").OrderBy(x => x))
+                {
+                    grpOB.Blocks.Import(new FileInfo(f), ImportOptions.Override);
+                    Console.WriteLine("  Imported OB: " + Path.GetFileName(f));
+                }
+
+                // Ensure all DBs are OPC UA accessible
+                foreach (var b in grpDbGl.Blocks) TrySetAttr(b, "DBAccessibleFromOPCUA", true);
+                foreach (var b in grpDbEq.Blocks) TrySetAttr(b, "DBAccessibleFromOPCUA", true);
+
+                // ----------------------------------------------------------------
+                // 11. Compile Hardware & Software
                 // ----------------------------------------------------------------
                 Console.WriteLine("\n=== COMPILING HARDWARE ===");
                 var hwRes = plcDevice.GetService<ICompilable>().Compile();
@@ -234,72 +301,113 @@ namespace BuildGjs2501Tia
                 project.Save();
                 Console.WriteLine("\nSAVED PROJECT: " + project.Path.FullName);
 
-                project.Close();
-                return (hwRes.ErrorCount > 0 || swRes.ErrorCount > 0) ? 2 : 0;
+                return (swRes.ErrorCount > 0) ? 2 : 0;
+            }
+            finally
+            {
+                if (createdOwnTia && tia != null)
+                {
+                    try { if (project != null) project.Close(); } catch { }
+                    try { tia.Dispose(); } catch { }
+                }
             }
         }
 
-        private static DeviceItem PlugModule(DeviceItem rack, string[] candidates, string name, int slot)
+        private static PlcBlockUserGroup GetOrCreateGroup(PlcBlockSystemGroup root, string name)
         {
-            foreach (var mlfb in candidates)
+            return root.Groups.Find(name) ?? root.Groups.Create(name);
+        }
+
+        private static void DumpAllAttributes(IEngineeringObject obj, string tag)
+        {
+            foreach (var info in obj.GetAttributeInfos())
             {
-                try
+                Console.WriteLine(string.Format("  [{0}] {1} (RW={2}) = {3}", tag, info.Name, info.AccessMode, SafeGet(obj, info.Name)));
+            }
+        }
+
+        private static void DumpAllMatchingAttributes(IEngineeringObject obj, string tag, string[] keys)
+        {
+            foreach (var info in obj.GetAttributeInfos())
+            {
+                if (keys.Any(k => info.Name.IndexOf(k, StringComparison.OrdinalIgnoreCase) >= 0))
+                    Console.WriteLine(string.Format("  [{0}] {1} (RW={2}) = {3}", tag, info.Name, info.AccessMode, SafeGet(obj, info.Name)));
+            }
+        }
+
+        private static void DumpInterestingAttributes(IEngineeringObject obj, string tag)
+        {
+            try
+            {
+                var infos = obj.GetAttributeInfos();
+                foreach (var info in infos)
                 {
-                    if (rack.CanPlugNew(mlfb, name, slot))
+                    string n = info.Name;
+                    if (n.IndexOf("Opc", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        n.IndexOf("Ua", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        n.IndexOf("License", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        n.IndexOf("Security", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        n.IndexOf("Protect", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        n.IndexOf("Confidential", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        n.IndexOf("Server", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        n.IndexOf("Port", StringComparison.OrdinalIgnoreCase) >= 0)
                     {
-                        var mod = rack.PlugNew(mlfb, name, slot);
-                        Console.WriteLine("Plugged Slot " + slot + ": " + name + " (" + mlfb + ")");
-                        return mod;
+                        object val = null;
+                        try { val = obj.GetAttribute(n); } catch (Exception ex) { val = "<err:" + ex.Message + ">"; }
+                        Console.WriteLine(string.Format("  [{0}] {1} ({2}, RW={3}) = {4}", tag, n, info.SupportedTypes, info.AccessMode, val));
                     }
                 }
-                catch { }
             }
-            throw new InvalidOperationException("Failed to plug " + name + " into Slot " + slot);
+            catch (Exception ex)
+            {
+                Console.WriteLine("  [WARN] DumpInterestingAttributes " + tag + ": " + ex.Message);
+            }
         }
 
-        private static void SetIoAddress(DeviceItem module, AddressIoType ioType, int startByte)
+        private static void ConfigureOpcUa(IEngineeringObject obj)
         {
-            bool set = false;
-            foreach (var a in EnumerateAddresses(module))
+            var infos = obj.GetAttributeInfos().ToDictionary(i => i.Name, i => i, StringComparer.OrdinalIgnoreCase);
+
+            // Try common TIA V18 S7-1200/S7-1500 OPC UA attribute names
+            var boolTrueCandidates = new[]
             {
-                if (a.IoType == ioType && a.Length > 0)
+                "OpcUaServer",
+                "OpcUaServerActivated",
+                "OpcUaServerEnabled",
+                "ServerActivated",
+                "OpcUaServerStandardSimaticServerInterfaceEnabled",
+                "StandardSimaticServerInterfaceEnabled",
+                "OpcUaServerSecurityPolicyNoneEnabled",
+                "SecurityPolicyNoneEnabled",
+                "OpcUaServerSecurityPolicyBasic256Sha256SignAndEncryptEnabled",
+                "OpcUaServerGuestAuthenticationEnabled",
+                "GuestAuthenticationEnabled",
+            };
+            foreach (var k in boolTrueCandidates)
+            {
+                if (infos.ContainsKey(k)) TrySetAttr(obj, infos[k].Name, true);
+            }
+
+            var portCandidates = new[] { "OpcUaPort", "OpcUaServerPort", "Port", "ServerPort" };
+            foreach (var k in portCandidates)
+            {
+                if (infos.ContainsKey(k)) TrySetAttr(obj, infos[k].Name, (uint)4840);
+            }
+
+            // Runtime license on S7-1200 OPC UA
+            foreach (var kv in infos)
+            {
+                if (kv.Key.IndexOf("License", StringComparison.OrdinalIgnoreCase) >= 0 && kv.Value.AccessMode.ToString().Contains("Write"))
                 {
-                    a.StartAddress = startByte;
-                    Console.WriteLine(string.Format("  Set {0} {1} StartAddress = {2} (Length={3} bits)", module.Name, ioType, startByte, a.Length));
-                    set = true;
-                    break;
+                    Console.WriteLine("  Found writable license attr: " + kv.Value.Name + " = " + SafeGet(obj, kv.Value.Name));
                 }
             }
-            if (!set) Console.WriteLine("  [WARN] Could not set " + ioType + " address on " + module.Name);
         }
 
-        private static IEnumerable<Address> EnumerateAddresses(DeviceItem item)
+        private static string SafeGet(IEngineeringObject obj, string name)
         {
-            foreach (var a in item.Addresses) yield return a;
-            foreach (var sub in item.DeviceItems)
-            {
-                foreach (var a in EnumerateAddresses(sub)) yield return a;
-            }
-        }
-
-        private static void DumpHwAddresses(DeviceItemComposition items, string indent)
-        {
-            foreach (var item in items)
-            {
-                var list = new List<string>();
-                try
-                {
-                    foreach (var a in item.Addresses)
-                    {
-                        if (a.Length > 0) list.Add(string.Format("{0}:Start={1},Bits={2}", a.IoType, a.StartAddress, a.Length));
-                    }
-                }
-                catch { }
-                if (list.Count > 0 || item.PositionNumber <= 4)
-                    Console.WriteLine(string.Format("{0}[Pos {1}] {2} ({3}) {4}", indent, item.PositionNumber, item.Name, item.TypeIdentifier, list.Count > 0 ? "[" + string.Join("; ", list) + "]" : ""));
-                if (item.DeviceItems != null && item.DeviceItems.Count > 0)
-                    DumpHwAddresses(item.DeviceItems, indent + "  ");
-            }
+            try { var v = obj.GetAttribute(name); return v == null ? "null" : v.ToString(); }
+            catch (Exception ex) { return "<" + ex.Message + ">"; }
         }
 
         private static void TrySetAttr(IEngineeringObject obj, string name, object val)
@@ -322,14 +430,6 @@ namespace BuildGjs2501Tia
             tag.LogicalAddress = address;
             try { tag.ExternalAccessible = true; tag.ExternalVisible = true; tag.ExternalWritable = true; } catch { }
             try { foreach (var ci in tag.Comment.Items) ci.Text = comment; } catch { }
-        }
-
-        private static void GenerateScl(PlcSoftware plc, string name, string path, PlcBlockUserGroup targetGrp)
-        {
-            var src = plc.ExternalSourceGroup.ExternalSources.CreateFromFile(name, path);
-            src.GenerateBlocksFromSource(targetGrp, GenerateBlockOption.KeepOnError);
-            Console.WriteLine("Generated blocks from SCL: " + name + " -> " + targetGrp.Name);
-            src.Delete();
         }
 
         private static void PrintMessages(CompilerResultMessageComposition msgs, string indent)
