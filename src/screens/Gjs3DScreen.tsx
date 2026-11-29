@@ -345,28 +345,102 @@ function buildCohrTank(): THREE.Group {
   return group;
 }
 
-/** Exact COHR2401 3D Motorized/Control Valve Body (color-coded live by open/close/fault state) */
-function buildCohrValve3D(isControl: boolean): { group: THREE.Group; actMat: THREE.MeshStandardMaterial } {
+/**
+ * Exact COHR2401 3D Industrial Valves (100% Faithful to Plant3DCanvas.tsx lines 4658-4787):
+ *  - 'control' (TCV-10602): JOHNSON CONTROLS VPMA LINEAR CONTROL VALVE
+ *      Bright Cyan Flanged Globe Body + Bonnet + Twin Chrome Yoke + Spring Bellows + Grey/Blue Actuator + LED Ring
+ *  - 'xv' (XV-10601..10604): JOHNSON CONTROLS BRASS BALL VALVE + GREY/BLUE ROTARY ACTUATOR
+ *      Hex Brass Ball Body + Brass Neck + Grey Box + Blue Cap + Black Manual Handle + LED Ring
+ */
+function buildCohrValve3D(
+  style: 'control' | 'xv',
+  orientation: 'vertical' | 'horizontal_x' | 'horizontal_z',
+  shortLabel: string
+): { group: THREE.Group; actMat: THREE.MeshStandardMaterial } {
   const group = new THREE.Group();
-  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.35, metalness: 0.65 });
+  const valveCore = new THREE.Group();
+  const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25, metalness: 0.82 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.4 });
   const actMat = new THREE.MeshStandardMaterial({
     color: 0x22c55e,
     emissive: 0x15803d,
-    emissiveIntensity: 0.35,
-    roughness: 0.3,
+    emissiveIntensity: 0.55,
+    roughness: 0.25,
     metalness: 0.35,
   });
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.26, 14), bodyMat);
-  body.rotation.z = Math.PI / 2;
-  group.add(body);
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.28, 10), bodyMat);
-  stem.position.y = 0.16;
-  group.add(stem);
-  const head = isControl
-    ? new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.16, 16), actMat)
-    : new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 0.2), actMat);
-  head.position.y = 0.34;
-  group.add(head);
+
+  if (style === 'control') {
+    const jcCyan = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.32, metalness: 0.35 });
+    const jcGrey = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.38, metalness: 0.35 });
+    const jcBlue = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.3, metalness: 0.25 });
+
+    const bodyCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.4, 16), jcCyan);
+    valveCore.add(bodyCyl);
+    for (const fy of [-0.2, 0.2]) {
+      const fl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.05, 16), jcCyan);
+      fl.position.y = fy;
+      valveCore.add(fl);
+    }
+    const bonnet = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.15, 14), jcCyan);
+    bonnet.rotation.z = Math.PI / 2;
+    bonnet.position.set(0.18, 0, 0);
+    valveCore.add(bonnet);
+    for (const yz of [-0.075, 0.075]) {
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.34, 8), chromeMat);
+      rod.rotation.z = Math.PI / 2;
+      rod.position.set(0.38, 0, yz);
+      valveCore.add(rod);
+    }
+    const bellows = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.16, 12), darkMat);
+    bellows.rotation.z = Math.PI / 2;
+    bellows.position.set(0.44, 0, 0);
+    valveCore.add(bellows);
+    const headBase = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.24, 0.22), jcGrey);
+    headBase.position.set(0.58, 0, 0);
+    valveCore.add(headBase);
+    const headTop = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.22, 0.2), jcBlue);
+    headTop.position.set(0.68, 0, 0);
+    valveCore.add(headTop);
+    const ledRing = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.028, 8, 16), actMat);
+    ledRing.rotation.x = Math.PI / 2;
+    valveCore.add(ledRing);
+  } else {
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xca8a04, roughness: 0.28, metalness: 0.78 });
+    const jcGrey = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.38, metalness: 0.3 });
+    const jcBlue = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.3, metalness: 0.25 });
+
+    const hexBody = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.38, 6), brassMat);
+    valveCore.add(hexBody);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 0.15, 10), brassMat);
+    neck.rotation.z = Math.PI / 2;
+    neck.position.set(0.18, 0, 0);
+    valveCore.add(neck);
+    const greyBox = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.22), jcGrey);
+    greyBox.position.set(0.35, 0.03, 0);
+    valveCore.add(greyBox);
+    const blueCap = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.2, 0.23), jcBlue);
+    blueCap.position.set(0.44, 0.08, 0);
+    valveCore.add(blueCap);
+    const lever = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.15, 0.065), darkMat);
+    lever.position.set(0.49, -0.05, 0);
+    valveCore.add(lever);
+    const ledRing = new THREE.Mesh(new THREE.TorusGeometry(0.185, 0.026, 8, 16), actMat);
+    ledRing.rotation.x = Math.PI / 2;
+    valveCore.add(ledRing);
+  }
+
+  if (orientation === 'horizontal_z') {
+    valveCore.rotation.set(0, Math.PI / 2, Math.PI / 2);
+  } else if (orientation === 'horizontal_x') {
+    valveCore.rotation.set(0, 0, Math.PI / 2);
+  }
+  group.add(valveCore);
+
+  const tagSp = makeSpriteLabel(shortLabel, style === 'control' ? 'JC VPMA' : 'JC XV', style === 'control' ? '#0ea5e9' : '#eab308');
+  tagSp.sprite.scale.set(1.45, 0.42, 1);
+  tagSp.sprite.position.set(orientation === 'vertical' ? 0.72 : 0, orientation === 'vertical' ? 0.3 : 0.85, 0);
+  group.add(tagSp.sprite);
+
   return { group, actMat };
 }
 
@@ -723,33 +797,29 @@ export const Gjs3DScreen: React.FC = () => {
     manhole.position.set(-5.8, 0.05, 4.25);
     pcwGrp.add(manhole);
 
-    // 2B. 3D Motorized / Control Valves on exact pipe centerlines
-    const vlTcv = buildCohrValve3D(true);
+    // 2B. Exact COHR2401 3D Johnson Controls Valves on pipe centerlines
+    const vlTcv = buildCohrValve3D('control', 'vertical', 'TCV10602');
     vlTcv.group.position.set(heChwX, 2.55, -1.12);
-    vlTcv.group.rotation.z = Math.PI / 2;
     pcwGrp.add(vlTcv.group);
     clickables.push({ mesh: vlTcv.group, tag: 'B1F_TCV10602', type: 'Fpl_CVAL', title: 'Fpl_CVAL · B1F_TCV10602' });
 
-    const vlXv01 = buildCohrValve3D(false);
+    const vlXv01 = buildCohrValve3D('xv', 'horizontal_z', 'XV10601');
     vlXv01.group.position.set(-5.8, 0.48, 3.65);
-    vlXv01.group.rotation.y = Math.PI / 2;
     pcwGrp.add(vlXv01.group);
     clickables.push({ mesh: vlXv01.group, tag: 'B1F_XV10601', type: 'Fpl_XVAL', title: 'Fpl_XVAL · B1F_XV10601 (Drain)' });
 
-    const vlXv02 = buildCohrValve3D(false);
-    vlXv02.group.position.set(-3.3, 1.65, 2.8);
+    const vlXv02 = buildCohrValve3D('xv', 'horizontal_x', 'XV10602');
+    vlXv02.group.position.set(-2.6, 1.65, 2.8);
     pcwGrp.add(vlXv02.group);
     clickables.push({ mesh: vlXv02.group, tag: 'B1F_XV10602', type: 'Fpl_XVAL', title: 'Fpl_XVAL · B1F_XV10602 (RO Makeup)' });
 
-    const vlXv03 = buildCohrValve3D(false);
+    const vlXv03 = buildCohrValve3D('xv', 'vertical', 'XV10603');
     vlXv03.group.position.set(hePcwX, 1.7, Z_SPLIT);
-    vlXv03.group.rotation.z = Math.PI / 2;
     pcwGrp.add(vlXv03.group);
     clickables.push({ mesh: vlXv03.group, tag: 'B1F_XV10603', type: 'Fpl_XVAL', title: 'Fpl_XVAL · B1F_XV10603 (Min-Flow Bypass)' });
 
-    const vlXv04 = buildCohrValve3D(false);
+    const vlXv04 = buildCohrValve3D('xv', 'vertical', 'XV10604');
     vlXv04.group.position.set(hePcwX, 1.7, Z_SPLIT + 0.85);
-    vlXv04.group.rotation.z = Math.PI / 2;
     pcwGrp.add(vlXv04.group);
     clickables.push({ mesh: vlXv04.group, tag: 'B1F_XV10604', type: 'Fpl_XVAL', title: 'Fpl_XVAL · B1F_XV10604 (Manual Bypass)' });
 
@@ -956,11 +1026,16 @@ export const Gjs3DScreen: React.FC = () => {
 
     const onResize = () => {
       if (!el) return;
-      camera.aspect = el.clientWidth / Math.max(1, el.clientHeight);
+      const w = Math.max(1, el.clientWidth);
+      const h = Math.max(1, el.clientHeight);
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(el.clientWidth, el.clientHeight);
+      renderer.setSize(w, h);
     };
     window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    const resizeObs = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+    resizeObs?.observe(el);
 
     const tmpVec = new THREE.Vector3();
     let raf = 0;
@@ -1060,6 +1135,8 @@ export const Gjs3DScreen: React.FC = () => {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+      resizeObs?.disconnect();
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
       controls.dispose();
@@ -1074,9 +1151,9 @@ export const Gjs3DScreen: React.FC = () => {
     : null;
 
   return (
-    <div className="p-2.5 md:p-3 flex flex-col gap-2.5 h-full min-h-[620px] pb-20 md:pb-3">
+    <div className="p-2 md:p-3 flex flex-col gap-2 h-full min-h-0 pb-16 [@media(max-height:540px)]:pb-2 md:pb-3">
       {/* Top 3D & OTS Control Bar */}
-      <div className="bg-[#101c30] border border-[#243b61] rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono shrink-0">
+      <div className="bg-[#101c30] border border-[#243b61] rounded-lg px-2.5 py-1.5 flex flex-nowrap md:flex-wrap overflow-x-auto items-center justify-between gap-2 text-[10.5px] md:text-[11px] font-mono shrink-0">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-cyan-300 font-black flex items-center gap-1 mr-1">
             <Camera className="w-3.5 h-3.5" /> VIEW:
@@ -1142,35 +1219,35 @@ export const Gjs3DScreen: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Split Studio: Left 3D Viewport (67%) + Right 3-Tab COHR2401 SOP/Challenges Panel (33%) */}
-      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 overflow-y-auto lg:overflow-hidden">
+      {/* Main Split Studio: Responsive on Portrait Mobile (stacked), Landscape Mobile (7/5 side-by-side!), & Desktop (8/4)! */}
+      <div className="flex-1 min-h-0 grid grid-cols-1 [@media(orientation:landscape)]:grid-cols-12 lg:grid-cols-12 gap-2 overflow-y-auto [@media(orientation:landscape)]:overflow-hidden lg:overflow-hidden">
         {/* LEFT: 3D Scene + Legend Strip */}
-        <div className="lg:col-span-8 flex flex-col gap-2 min-h-[380px] lg:min-h-0">
-          <div className="relative flex-1 min-h-[340px] rounded-lg overflow-hidden border-2 border-[#243b61] bg-[#0b1320]">
+        <div className="[@media(orientation:landscape)]:col-span-7 lg:col-span-8 flex flex-col gap-1.5 min-h-[260px] [@media(orientation:landscape)]:min-h-0 lg:min-h-0">
+          <div className="relative flex-1 min-h-[220px] [@media(orientation:landscape)]:min-h-0 rounded-lg overflow-hidden border-2 border-[#243b61] bg-[#0b1320]">
             <div ref={mountRef} className="w-full h-full" />
-            <div className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded bg-slate-950/85 border border-slate-700 text-[10px] font-mono text-slate-300 pointer-events-none">
-              Drag: Rotate · Scroll: Zoom · Click any 3D Pump / PHE / Valve / Fan to open WinCC Faceplate
+            <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-slate-950/85 border border-slate-700 text-[9.5px] md:text-[10px] font-mono text-slate-300 pointer-events-none">
+              Drag: Rotate · Scroll: Zoom · Click 3D Equipment/Valve → Faceplate
             </div>
           </div>
 
-          <div className="bg-[#101c30] border border-[#243b61] rounded-lg px-3 py-1.5 shrink-0 flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px]">
-            <div className="flex flex-wrap items-center gap-3 text-slate-300">
-              <span className="font-bold text-white">3D PORT LEGEND:</span>
-              <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#00cfe8]" />PCWS / CHWR</span>
-              <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#009999]" />PCWR / CHWS</span>
-              <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#38bdf8]" />RO Makeup</span>
-              <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#dc2626]" />Ceiling EXH</span>
+          <div className="bg-[#101c30] border border-[#243b61] rounded-lg px-2.5 py-1 shrink-0 flex flex-wrap items-center justify-between gap-1.5 font-mono text-[10px]">
+            <div className="flex flex-wrap items-center gap-2.5 text-slate-300">
+              <span className="font-bold text-white">3D LEGEND:</span>
+              <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[#00cfe8]" />PCWS/CHWR</span>
+              <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[#009999]" />PCWR/CHWS</span>
+              <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[#38bdf8]" />RO</span>
+              <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[#dc2626]" />EXH</span>
             </div>
             {selectedTag && (
-              <span className="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400 text-cyan-200 font-bold">
-                Selected: {selectedTag}
+              <span className="px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400 text-cyan-200 font-bold">
+                {selectedTag}
               </span>
             )}
           </div>
         </div>
 
         {/* RIGHT: Exact COHR2401 3-Tab Panel (Explore / SOP Manuals / Timed Challenges) */}
-        <div className="lg:col-span-4 bg-[#101c30] border border-[#243b61] rounded-lg flex flex-col min-h-[380px] lg:min-h-0 overflow-hidden">
+        <div className="[@media(orientation:landscape)]:col-span-5 lg:col-span-4 bg-[#101c30] border border-[#243b61] rounded-lg flex flex-col min-h-[320px] [@media(orientation:landscape)]:min-h-0 lg:min-h-0 overflow-hidden">
           <div className="grid grid-cols-3 border-b border-[#243b61] bg-[#0c1627] font-mono text-[11px] font-bold shrink-0">
             <button
               onClick={() => setPanelTab('explore')}

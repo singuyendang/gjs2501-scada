@@ -62,7 +62,7 @@ export const ScadaTopBar: React.FC = () => {
   const simClock = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 
   return (
-    <header className="min-h-14 bg-[#0d1829] border-b border-[#223552] px-2.5 md:px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0 select-none">
+    <header className="min-h-11 md:min-h-14 [@media(max-height:540px)]:min-h-10 [@media(max-height:540px)]:py-1 bg-[#0d1829] border-b border-[#223552] px-2 md:px-3 py-1 flex flex-nowrap md:flex-wrap [@media(max-height:540px)]:flex-nowrap overflow-x-auto items-center justify-between gap-1.5 md:gap-2 shrink-0 select-none">
       {/* Left: Real Fuji CAC Logo + GJS2501 Badge + WinCC Top Tabs */}
       <div className="flex items-center gap-2">
         <div className="flex items-center gap-2 bg-white/95 rounded px-2 py-1 border border-slate-400">

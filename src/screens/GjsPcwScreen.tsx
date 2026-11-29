@@ -61,7 +61,7 @@ export const GjsPcwScreen: React.FC = () => {
   const tcvFlow = plant.valves['B1F_TCV10602'].positionPct > 2;
 
   return (
-    <div className="p-2.5 md:p-3 space-y-2.5 pb-20 md:pb-4">
+    <div className="p-2 md:p-3 space-y-2 pb-16 [@media(max-height:540px)]:pb-3 md:pb-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-xs md:text-sm font-bold text-white font-mono">
@@ -80,7 +80,7 @@ export const GjsPcwScreen: React.FC = () => {
 
       {/* Authentic COHR2401 WinCC Gray Canvas (#bcc2cb) */}
       <div className="bg-[#bcc2cb] border-2 border-[#475569] rounded shadow-inner overflow-x-auto">
-        <svg viewBox="0 0 1320 710" className="w-full min-w-[1060px] h-auto select-none">
+        <svg viewBox="0 0 1320 710" className="w-full min-w-[660px] lg:min-w-[1000px] h-auto select-none">
           {/* Floor / Zone Divider Line */}
           <line x1={122} y1={302} x2={1295} y2={302} stroke="#475569" strokeWidth={1.2} strokeDasharray="5 4" />
           <text x={172} y={295} fill="#0f172a" fontSize="8.5" fontFamily="monospace" fontWeight="900">

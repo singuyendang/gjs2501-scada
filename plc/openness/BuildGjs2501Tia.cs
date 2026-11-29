@@ -83,6 +83,217 @@ namespace BuildGjs2501Tia
                 PlcSoftware plc = (PlcSoftware)cpuItem.GetService<SoftwareContainer>().Software;
                 Console.WriteLine("Found PLC: " + plcDevice.Name + " / " + cpuItem.Name + " (" + cpuItem.TypeIdentifier + ")");
 
+                bool fixSimHw = args.Any(a => a.Equals("--fix-sim-hw", StringComparison.OrdinalIgnoreCase));
+                if (fixSimHw)
+                {
+                    var simDev = project.Devices.First(d => d.Name == "GJS2501_SIM_Station");
+                    var simCpu = simDev.DeviceItems.First(i => i.GetService<SoftwareContainer>() != null);
+                    var simPlc = (PlcSoftware)simCpu.GetService<SoftwareContainer>().Software;
+                    TrySetAttr(simCpu, "SystemMemoryByte", true);
+                    TrySetAttr(simCpu, "ClockMemoryByte", true);
+                    TrySetAttr(simCpu, "OpcUaPurchasedLicense", OpcUaPurchasedLicense.SimaticOpcUaS71500Large);
+
+                    // Set PLC Access Level = FullAccess via PlcAccessLevelProvider (eliminates "Password must not be empty"!)
+                    var alp = simCpu.GetService<PlcAccessLevelProvider>();
+                    if (alp != null)
+                    {
+                        alp.PlcProtectionAccessLevel = PlcProtectionAccessLevel.FullAccess;
+                        Console.WriteLine("  SUCCESS: PlcAccessLevelProvider.PlcProtectionAccessLevel = FullAccess");
+                    }
+
+                    // Unprotect confidential PLC data (no password needed on S7-1517 V2.9 with No security OPC UA!)
+                    var msc = simCpu.GetService<PlcMasterSecretConfigurator>();
+                    if (msc != null)
+                    {
+                        try { msc.Unprotect(); Console.WriteLine("  PlcMasterSecretConfigurator.Unprotect() OK"); }
+                        catch (Exception ex) { Console.WriteLine("  Unprotect note: " + ex.Message); }
+                    }
+
+                    var opcSub = simCpu.DeviceItems.FirstOrDefault(s => s.Name.IndexOf("OPC UA", StringComparison.OrdinalIgnoreCase) >= 0);
+                    if (opcSub != null)
+                    {
+                        TrySetAttr(opcSub, "OpcUaServer", true);
+                        TrySetAttr(opcSub, "OpcUaStandardServerInterface", true);
+                        TrySetAttr(opcSub, "OpcUaGuestAuthentication", true);
+                        TrySetAttr(opcSub, "OpcUaSecurityPolicies", (ulong)1);
+                        try
+                        {
+                            var cm = simCpu.GetService<LocalCertificateManager>();
+                            if (cm != null)
+                            {
+                                var st = cm.LocalCertificateStore;
+                                var tpl = st.GetCertificateTemplate(CertificateUsage.OpcUaServer);
+                                var rsaCert = st.Certificates.Create(tpl);
+                                TrySetAttr(opcSub, "OpcUaServerCertificate", rsaCert);
+                            }
+                        }
+                        catch (Exception cex) { Console.WriteLine("  Cert note: " + cex.Message); }
+                    }
+
+                    var h1 = simDev.GetService<ICompilable>().Compile();
+                    Console.WriteLine(string.Format("SIM_HW_COMPILE: State={0} Errors={1} Warnings={2}", h1.State, h1.ErrorCount, h1.WarningCount));
+                    PrintMessages(h1.Messages, "  ");
+                    var s1 = simPlc.GetService<ICompilable>().Compile();
+                    Console.WriteLine(string.Format("SIM_SW_COMPILE: State={0} Errors={1} Warnings={2}", s1.State, s1.ErrorCount, s1.WarningCount));
+                    project.Save();
+                    Console.WriteLine("SAVED PROJECT!");
+                    return (h1.ErrorCount > 0 || s1.ErrorCount > 0) ? 2 : 0;
+                }
+
+                bool addPlcsimTwin = args.Any(a => a.Equals("--add-plcsim-twin", StringComparison.OrdinalIgnoreCase));
+                if (addPlcsimTwin)
+                {
+                    Console.WriteLine("\n=== CREATING S7-1500 PLCSIM ADVANCED TWIN (GJS_PLC_SIM @ 192.168.10.21) ===");
+                    var existingSim = project.Devices.FirstOrDefault(d => d.Name == "GJS2501_SIM_Station");
+                    if (existingSim != null)
+                    {
+                        Console.WriteLine("  Removing previous GJS2501_SIM_Station...");
+                        existingSim.Delete();
+                    }
+
+                    // S7-1517-3 PN/DP V2.9 (native PLCSIM Advanced V5.0 + OPC UA Server, zero V3.0 confidential-password wizard!)
+                    Device simDev = null;
+                    foreach (var ord in new[] { "OrderNumber:6ES7 517-3AP00-0AB0/V2.9", "OrderNumber:6ES7 511-1AK02-0AB0/V2.9", "OrderNumber:6ES7 517-3AP00-0AB0/V3.0" })
+                    {
+                        try
+                        {
+                            simDev = project.Devices.CreateWithItem(ord, "GJS_PLC_SIM", "GJS2501_SIM_Station");
+                            Console.WriteLine("  Created SIM CPU with " + ord);
+                            break;
+                        }
+                        catch (Exception ex) { Console.WriteLine("  [Try " + ord + "] " + ex.Message.Split('\n')[0]); }
+                    }
+                    DeviceItem simCpu = simDev.DeviceItems.First(i => i.GetService<SoftwareContainer>() != null);
+                    PlcSoftware simPlc = (PlcSoftware)simCpu.GetService<SoftwareContainer>().Software;
+                    Console.WriteLine("  Created: " + simDev.Name + " / " + simCpu.Name);
+
+                    // System/Clock memory, PUT/GET, OPC UA Purchased License & Protection
+                    TrySetAttr(simCpu, "SystemMemoryEnable", true);
+                    TrySetAttr(simCpu, "SystemMemoryByteAddress", (uint)1);
+                    TrySetAttr(simCpu, "ClockMemoryEnable", true);
+                    TrySetAttr(simCpu, "ClockMemoryByteAddress", (uint)0);
+                    TrySetAttr(simCpu, "PermitAccessWithPutGet", true);
+                    TrySetAttr(simCpu, "OpcUaPurchasedLicense", OpcUaPurchasedLicense.SimaticOpcUaS71500Medium);
+                    TrySetAttr(simCpu, "OpcUaPurchasedLicense", OpcUaPurchasedLicense.SimaticOpcUaS71500Large);
+                    TrySetAttr(simCpu, "ProtectionLevel", 0);
+                    foreach (var info in simCpu.GetAttributeInfos())
+                    {
+                        if (info.Name.IndexOf("Memory", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            info.Name.IndexOf("License", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            info.Name.IndexOf("Protect", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            info.Name.IndexOf("Confidential", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            info.Name.IndexOf("Simul", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            Console.WriteLine(string.Format("  [SIMCPU] {0} (RW={1}) = {2}", info.Name, info.AccessMode, SafeGet(simCpu, info.Name)));
+                        }
+                    }
+
+                    // Configure PROFINET X1 = 192.168.10.21/24 & OPC UA Standard Server Interface
+                    foreach (var sub in simCpu.DeviceItems)
+                    {
+                        if (sub.Name.IndexOf("PROFINET", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            var ni = sub.GetService<NetworkInterface>();
+                            if (ni != null && ni.Nodes != null && ni.Nodes.Count > 0)
+                            {
+                                string ip = sub.Name.Contains("_1") ? "192.168.10.21" : "192.168.21.1";
+                                TrySetAttr(ni.Nodes[0], "Address", ip);
+                                TrySetAttr(ni.Nodes[0], "SubnetMask", "255.255.255.0");
+                            }
+                        }
+                        if (sub.Name.IndexOf("OPC UA", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            TrySetAttr(sub, "OpcUaServer", true);
+                            TrySetAttr(sub, "OpcUaStandardServerInterface", true);
+                            TrySetAttr(sub, "OpcUaGuestAuthentication", true);
+                            TrySetAttr(sub, "OpcUaSecurityPolicies", (ulong)1);
+                            TrySetAttr(sub, "OpcUaPurchasedLicense", OpcUaPurchasedLicense.SimaticOpcUaS71500Medium);
+                            TrySetAttr(sub, "OpcUaPurchasedLicense", OpcUaPurchasedLicense.SimaticOpcUaS71500Large);
+                        }
+                    }
+
+                    // Copy ALL PLC Tag Tables (Default + GJS2501_IO + Memory + any user tables) from GJS_PLC
+                    int copiedTags = 0;
+                    foreach (var srcTbl in plc.TagTableGroup.TagTables)
+                    {
+                        var dstTbl = simPlc.TagTableGroup.TagTables.Find(srcTbl.Name) ?? simPlc.TagTableGroup.TagTables.Create(srcTbl.Name);
+                        foreach (var t in srcTbl.Tags)
+                        {
+                            AddTag(dstTbl, t.Name, t.DataTypeName, t.LogicalAddress, "");
+                            copiedTags++;
+                        }
+                        Console.WriteLine("  Copied TagTable: " + srcTbl.Name + " (" + srcTbl.Tags.Count + " tags)");
+                    }
+                    Console.WriteLine("  Total Synced PLC Tags: " + copiedTags);
+
+                    // Remove default Main [OB1] before importing COHR2401 folders
+                    foreach (var b in simPlc.BlockGroup.Blocks.ToList()) b.Delete();
+
+                    // Import UDTs
+                    foreach (var udtFile in new[] { "RunTime.xml", "Sensor.xml", "Control.xml" })
+                        simPlc.TypeGroup.Types.Import(new FileInfo(Path.Combine(xmlRoot, "udts", udtFile)), ImportOptions.Override);
+
+                    var sOB = GetOrCreateGroup(simPlc.BlockGroup, "1_OB Call");
+                    var sSeq = GetOrCreateGroup(simPlc.BlockGroup, "2_Sequence");
+                    var sDbEq = GetOrCreateGroup(simPlc.BlockGroup, "DB_Equipment");
+                    var sDbGl = GetOrCreateGroup(simPlc.BlockGroup, "DB_Global");
+                    var sFbEq = GetOrCreateGroup(simPlc.BlockGroup, "FB_Equipment");
+
+                    foreach (var f in Directory.GetFiles(Path.Combine(xmlRoot, "FB_Equipment"), "*.xml").OrderBy(x => x))
+                        sFbEq.Blocks.Import(new FileInfo(f), ImportOptions.Override);
+                    foreach (var f in Directory.GetFiles(Path.Combine(xmlRoot, "DB_Global"), "*.xml").OrderBy(x => x))
+                        sDbGl.Blocks.Import(new FileInfo(f), ImportOptions.Override);
+                    foreach (var f in Directory.GetFiles(Path.Combine(xmlRoot, "DB_Equipment"), "*.xml").OrderBy(x => x))
+                        sDbEq.Blocks.Import(new FileInfo(f), ImportOptions.Override);
+
+                    // Create 3 native S7-1500 PID_Compact TOs
+                    Version simPidVer = new Version(2, 4);
+                    foreach (var toName in new[] { "B1F_P601_PID", "B1F_TCV10602_PID", "B1F_FA11002A_PID" })
+                    {
+                        foreach (var v in new[] { new Version(3, 0), new Version(2, 4), new Version(2, 3) })
+                        {
+                            try
+                            {
+                                var created = simPlc.TechnologicalObjectGroup.TechnologicalObjects.Create(toName, "PID_Compact", v);
+                                simPidVer = v;
+                                TrySetAttr(created, "DBAccessibleFromOPCUA", true);
+                                Console.WriteLine("  Created S7-1500 TO: " + toName + " (V" + v.Major + "." + v.Minor + ")");
+                                break;
+                            }
+                            catch { }
+                        }
+                    }
+
+                    // Patch PID.xml to match S7-1500 PID_Compact version
+                    string sPidPath = Path.Combine(xmlRoot, "1_OB Call", "PID.xml");
+                    string sPidXml = File.ReadAllText(sPidPath);
+                    sPidXml = System.Text.RegularExpressions.Regex.Replace(
+                        sPidXml,
+                        @"Part Name=""PID_Compact"" Version=""[0-9.]+""",
+                        "Part Name=\"PID_Compact\" Version=\"" + simPidVer.Major + "." + simPidVer.Minor + "\"");
+                    File.WriteAllText(sPidPath, sPidXml);
+
+                    foreach (var f in Directory.GetFiles(Path.Combine(xmlRoot, "2_Sequence"), "*.xml").OrderBy(x => x))
+                        sSeq.Blocks.Import(new FileInfo(f), ImportOptions.Override);
+                    foreach (var f in Directory.GetFiles(Path.Combine(xmlRoot, "1_OB Call"), "*.xml").OrderBy(x => x))
+                        sOB.Blocks.Import(new FileInfo(f), ImportOptions.Override);
+
+                    foreach (var b in sDbGl.Blocks) TrySetAttr(b, "DBAccessibleFromOPCUA", true);
+                    foreach (var b in sDbEq.Blocks) TrySetAttr(b, "DBAccessibleFromOPCUA", true);
+
+                    Console.WriteLine("\n=== COMPILING S7-1500 PLCSIM TWIN HARDWARE & SOFTWARE ===");
+                    var sHw = simDev.GetService<ICompilable>().Compile();
+                    Console.WriteLine(string.Format("SIM_HW_COMPILE: State={0} Errors={1} Warnings={2}", sHw.State, sHw.ErrorCount, sHw.WarningCount));
+                    PrintMessages(sHw.Messages, "  ");
+                    var sSw = simPlc.GetService<ICompilable>().Compile();
+                    Console.WriteLine(string.Format("SIM_SW_COMPILE: State={0} Errors={1} Warnings={2}", sSw.State, sSw.ErrorCount, sSw.WarningCount));
+                    PrintMessages(sSw.Messages, "  ");
+
+                    project.Save();
+                    Console.WriteLine("\nSAVED PROJECT WITH DUAL STATION (GJS_PLC S7-1217C + GJS_PLC_SIM S7-1517): " + project.Path.FullName);
+                    return (sHw.ErrorCount > 0 || sSw.ErrorCount > 0) ? 2 : 0;
+                }
+
                 bool fixOpcUaMode = args.Any(a => a.Equals("--fix-opcua", StringComparison.OrdinalIgnoreCase));
                 if (fixOpcUaMode)
                 {

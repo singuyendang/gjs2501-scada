@@ -39,7 +39,7 @@ export const Gjs1fOverviewScreen: React.FC = () => {
     locateAndNavigate({ screen: 'gjs_exh', tag, label, faceplateType: type, faceplateTitle: `${type} · ${tag}` });
 
   return (
-    <div className="p-2.5 md:p-3 space-y-2.5 pb-20 md:pb-4">
+    <div className="p-2 md:p-3 space-y-2 pb-16 [@media(max-height:540px)]:pb-3 md:pb-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-xs md:text-sm font-bold text-white font-mono">
@@ -60,7 +60,7 @@ export const Gjs1fOverviewScreen: React.FC = () => {
       </div>
 
       <div className="bg-[#d8dee9] border-2 border-[#475569] rounded shadow-inner overflow-x-auto">
-        <svg viewBox="0 0 1220 636" className="w-full min-w-[880px] h-auto select-none">
+        <svg viewBox="0 0 1220 636" className="w-full min-w-[640px] lg:min-w-[880px] h-auto select-none">
           <rect x={0} y={0} width={1220} height={636} fill="#d8dee9" />
 
           {/* Structural Column Gridlines */}

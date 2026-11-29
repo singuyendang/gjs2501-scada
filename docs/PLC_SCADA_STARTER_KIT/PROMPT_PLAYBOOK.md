@@ -60,10 +60,22 @@ Sau khi duyệt `SYSTEM_SPEC.md`, gửi prompt:
 
 ---
 
-## Bước 4: Nghiệm thu, Đẩy GitHub, Deploy Vercel & Lưu kinh nghiệm (`/learn`)
+## Bước 4: Tạo `.bat` tự khởi chạy PLCSIM Advanced + OPC UA Gateway + PostgreSQL/TimescaleDB & Test Live
 
 > ```text
-> /goal Hãy đẩy source code Web SCADA lên GitHub, deploy bản Production lên Vercel để tôi mở thử trên cả PC và điện thoại, kiểm tra HTTP 200 và toàn bộ hình ảnh thiết bị. Sau khi tôi kiểm tra xong, hãy tổng hợp các lỗi mới gặp (nếu có) bằng /learn để cập nhật vào .agents/skills/ cho dự án sau.
+> /goal Hãy xây dựng hạ tầng chạy thật nội bộ cho <TEN_DU_AN> giống chuẩn COHR2401:
+> 1. Tạo database PostgreSQL 17 + TimescaleDB riêng (<ten_du_an>_scada) kèm hypertable telemetry_samples, continuous aggregates 1m/1h, plc_tag_map, alarm_events và audit_logs.
+> 2. Tạo script PowerShell quản lý S7-PLCSIM Advanced V5.0 (TCP/IP mode, tự cấp IP ảo trên Siemens PLCSIM Virtual Ethernet Adapter, tự dọn file *.dmp) và file .bat khởi chạy 1-click (START_<TEN_DU_AN>_STACK.bat + PREP_TIA_DOWNLOAD.bat).
+> 3. Nếu BOQ dùng S7-1200 (không hỗ trợ PLCSIM Advanced), giữ nguyên trạm S7-1200 0 lỗi cho tủ thật và tạo thêm trạm đôi S7-1500 (_SIM) có cùng IP, OPC UA NodeId và toàn bộ khối chương trình để chạy test trực tiếp trên PLCSIM Advanced.
+> 4. Nâng cấp server OPC UA Gateway kết nối TimescaleDB + lệnh ghi 2 chiều + HIL %I và test thực tế từ PLC ảo → Gateway → TimescaleDB → Web SCADA.
+> ```
+
+---
+
+## Bước 5: Nghiệm thu, Đẩy GitHub, Deploy Vercel & Lưu kinh nghiệm (`/learn`)
+
+> ```text
+> /goal Hãy đẩy source code Web SCADA lên GitHub, deploy bản Production lên Vercel để tôi mở thử trên cả PC và điện thoại (cả dọc lẫn xoay ngang), kiểm tra HTTP 200 và toàn bộ hình ảnh thiết bị. Sau khi tôi kiểm tra xong, hãy tổng hợp các lỗi mới gặp (nếu có) bằng /learn để cập nhật vào .agents/skills/ cho dự án sau.
 > ```
 
 ---

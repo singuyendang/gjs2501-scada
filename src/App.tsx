@@ -74,7 +74,7 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="h-screen w-screen overflow-hidden flex flex-col bg-[#0b1320] text-slate-100">
+    <div className="h-[100dvh] w-full overflow-hidden flex flex-col bg-[#0b1320] text-slate-100">
       <ScadaTopBar />
       {activeChallenge && chDef && activeScreen !== 'gjs_3d_twin' && (
         <div

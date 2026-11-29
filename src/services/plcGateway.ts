@@ -1,8 +1,42 @@
 import { useGjsStore } from '../store/gjsStore.ts';
 
 const ENV_GATEWAY = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_GATEWAY_URL;
-const GATEWAY_HTTP = ENV_GATEWAY ?? 'http://localhost:3002';
+export const GATEWAY_HTTP = ENV_GATEWAY ?? 'http://127.0.0.1:3002';
 const GATEWAY_WS = GATEWAY_HTTP.replace(/^http/, 'ws') + '/ws';
+
+export async function sendPlcCommand(payload: {
+  nodeId: string;
+  value: number | boolean;
+  dataType: 'Boolean' | 'Float' | 'Int16';
+  tag: string;
+  field: string;
+}): Promise<boolean> {
+  if (useGjsStore.getState().dataSource !== 'PLC_LIVE') return false;
+  try {
+    const res = await fetch(`${GATEWAY_HTTP}/api/command`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function sendHilInput(ioTag: string, value: boolean): Promise<boolean> {
+  if (useGjsStore.getState().dataSource !== 'PLC_LIVE') return false;
+  try {
+    const res = await fetch(`${GATEWAY_HTTP}/api/hil`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ioTag, value }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
 
 export function startPlcGatewayBridge(): () => void {
   let ws: WebSocket | null = null;
@@ -28,8 +62,8 @@ export function startPlcGatewayBridge(): () => void {
               lastError: msg.health.lastError ?? null,
             });
           }
-          if (msg.type === 'snapshot' && msg.data?.sensors) {
-            useGjsStore.getState().applyPlcSnapshot(msg.data.sensors);
+          if (msg.type === 'snapshot' && msg.data) {
+            useGjsStore.getState().applyPlcSnapshot(msg.data);
           }
         } catch {
           // ignore malformed frames
@@ -37,18 +71,19 @@ export function startPlcGatewayBridge(): () => void {
       };
       ws.onclose = () => {
         useGjsStore.getState().setPlcStatus({ gatewayOnline: false, plcConnected: false });
-        if (!stopped) reconnectTimer = window.setTimeout(connect, 5000);
+        if (!stopped) reconnectTimer = window.setTimeout(connect, 4000);
       };
       ws.onerror = () => {
         try { ws?.close(); } catch { /* ignore */ }
       };
     } catch {
-      if (!stopped) reconnectTimer = window.setTimeout(connect, 5000);
+      if (!stopped) reconnectTimer = window.setTimeout(connect, 4000);
     }
   };
 
-  // Only attempt localhost WS when running locally or when VITE_GATEWAY_URL is explicitly provided
-  const isLocal = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+  const isLocal =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
   if (isLocal || ENV_GATEWAY) {
     connect();
   }

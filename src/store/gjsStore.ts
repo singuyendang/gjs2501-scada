@@ -14,6 +14,7 @@ import type {
 import { createInitialPlantState } from '../simulation/initialState.ts';
 import { stepPlantPhysics } from '../simulation/physicsEngine.ts';
 import { clamp, VFD_MAX_HZ, VFD_MIN_HZ } from '../simulation/pid.ts';
+import { sendHilInput, sendPlcCommand } from '../services/plcGateway.ts';
 import { useAuthStore } from './authStore.ts';
 
 export interface LocatedTarget {
@@ -39,7 +40,12 @@ interface GjsStore {
   setSandboxOpen: (open: boolean) => void;
   setDataSource: (mode: DataSourceMode) => void;
   setPlcStatus: (patch: Partial<PlcHealthStatus>) => void;
-  applyPlcSnapshot: (sensorsPatch: Record<string, { pv: number }>) => void;
+  applyPlcSnapshot: (snap: {
+    sensors?: Record<string, { pv?: number; faulted?: boolean }>;
+    equipment?: Record<string, { mode?: boolean; remote?: boolean; frequencyHz?: number; manualSP?: number; statusCode?: number; faulted?: boolean }>;
+    valves?: Record<string, { mode?: boolean; positionPct?: number; targetPct?: number; statusCode?: number; faulted?: boolean }>;
+    pids?: Record<string, { sp?: number; cvPct?: number }>;
+  }) => void;
 
   tick: (dtSec: number) => void;
   resetPlant: () => void;
@@ -114,16 +120,73 @@ export const useGjsStore = create<GjsStore>((set, get) => ({
   setSandboxOpen: (open) => set({ sandboxOpen: open }),
   setDataSource: (mode) => set({ dataSource: mode }),
   setPlcStatus: (patch) => set((s) => ({ plcStatus: { ...s.plcStatus, ...patch } })),
-  applyPlcSnapshot: (sensorsPatch) =>
+  applyPlcSnapshot: (snap) =>
     set((s) => {
       if (s.dataSource !== 'PLC_LIVE') return s;
       const nextSensors = { ...s.plant.sensors };
-      for (const [tag, data] of Object.entries(sensorsPatch)) {
+      for (const [tag, data] of Object.entries(snap.sensors ?? {})) {
         if (nextSensors[tag] && typeof data.pv === 'number') {
-          nextSensors[tag] = { ...nextSensors[tag], pv: data.pv, lastGoodPv: data.pv };
+          nextSensors[tag] = {
+            ...nextSensors[tag],
+            pv: data.pv,
+            lastGoodPv: data.pv,
+            faulted: typeof data.faulted === 'boolean' ? data.faulted : nextSensors[tag].faulted,
+          };
         }
       }
-      return { plant: { ...s.plant, sensors: nextSensors } };
+      const nextEq = { ...s.plant.equipment };
+      for (const [tag, d] of Object.entries(snap.equipment ?? {})) {
+        if (nextEq[tag]) {
+          const cur = nextEq[tag];
+          nextEq[tag] = {
+            ...cur,
+            mode: typeof d.mode === 'boolean' ? (d.mode ? 'AUTO' : 'MANUAL') : cur.mode,
+            remote: typeof d.remote === 'boolean' ? d.remote : cur.remote,
+            frequencyHz: typeof d.frequencyHz === 'number' ? d.frequencyHz : cur.frequencyHz,
+            manualSP: typeof d.manualSP === 'number' ? d.manualSP : cur.manualSP,
+            faulted: typeof d.faulted === 'boolean' ? d.faulted : cur.faulted,
+            status: d.faulted
+              ? 'FAULTED'
+              : d.statusCode === 2
+              ? 'RUNNING'
+              : d.statusCode === 1
+              ? 'STARTING'
+              : cur.status,
+          };
+        }
+      }
+      const nextValves = { ...s.plant.valves };
+      for (const [tag, d] of Object.entries(snap.valves ?? {})) {
+        if (nextValves[tag]) {
+          const cur = nextValves[tag];
+          nextValves[tag] = {
+            ...cur,
+            mode: typeof d.mode === 'boolean' ? (d.mode ? 'AUTO' : 'MANUAL') : cur.mode,
+            positionPct: typeof d.positionPct === 'number' ? d.positionPct : cur.positionPct,
+            targetPct: typeof d.targetPct === 'number' ? d.targetPct : cur.targetPct,
+            faulted: typeof d.faulted === 'boolean' ? d.faulted : cur.faulted,
+          };
+        }
+      }
+      const nextPids = { ...s.plant.pids };
+      for (const [tag, d] of Object.entries(snap.pids ?? {})) {
+        if (nextPids[tag]) {
+          nextPids[tag] = {
+            ...nextPids[tag],
+            sp: typeof d.sp === 'number' ? d.sp : nextPids[tag].sp,
+            cvPct: typeof d.cvPct === 'number' ? d.cvPct : nextPids[tag].cvPct,
+          };
+        }
+      }
+      return {
+        plant: {
+          ...s.plant,
+          sensors: nextSensors,
+          equipment: nextEq,
+          valves: nextValves,
+          pids: nextPids,
+        },
+      };
     }),
 
   tick: (dtSec) =>
@@ -195,7 +258,14 @@ export const useGjsStore = create<GjsStore>((set, get) => ({
     });
   },
 
-  setEquipmentMode: (tag, mode) =>
+  setEquipmentMode: (tag, mode) => {
+    void sendPlcCommand({
+      nodeId: `ns=3;s="${tag}"."Mode"`,
+      value: mode === 'AUTO',
+      dataType: 'Boolean',
+      tag,
+      field: 'Mode',
+    });
     set((s) => {
       const eq = s.plant.equipment[tag];
       if (!eq || !eq.remote) return s;
@@ -208,9 +278,11 @@ export const useGjsStore = create<GjsStore>((set, get) => ({
         `Mode → ${mode}`
       );
       return { plant: nextPlant };
-    }),
+    });
+  },
 
-  setEquipmentRemote: (tag, remote) =>
+  setEquipmentRemote: (tag, remote) => {
+    void sendHilInput(`${tag}_REM`, remote);
     set((s) => {
       const eq = s.plant.equipment[tag];
       if (!eq) return s;
@@ -226,9 +298,17 @@ export const useGjsStore = create<GjsStore>((set, get) => ({
         remote ? 'Selector → REMOTE (PLC REM = 1)' : 'Selector → LOCAL (PLC REM = 0)'
       );
       return { plant: nextPlant };
-    }),
+    });
+  },
 
-  commandEquipment: (tag, cmd) =>
+  commandEquipment: (tag, cmd) => {
+    void sendPlcCommand({
+      nodeId: `ns=3;s="${tag}"."${cmd === 'START' ? 'M_Start' : 'M_Stop'}"`,
+      value: true,
+      dataType: 'Boolean',
+      tag,
+      field: cmd,
+    });
     set((s) => {
       const eq = s.plant.equipment[tag];
       if (!eq || !eq.remote || eq.mode !== 'MANUAL') return s;
@@ -244,20 +324,29 @@ export const useGjsStore = create<GjsStore>((set, get) => ({
         `Manual Command → ${cmd}`
       );
       return { plant: nextPlant };
-    }),
+    });
+  },
 
-  setEquipmentManualSP: (tag, spHz) =>
+  setEquipmentManualSP: (tag, spHz) => {
+    const clamped = Number(clamp(spHz, VFD_MIN_HZ, VFD_MAX_HZ).toFixed(1));
+    void sendPlcCommand({
+      nodeId: `ns=3;s="${tag}"."M_SP"`,
+      value: clamped,
+      dataType: 'Float',
+      tag,
+      field: 'M_SP',
+    });
     set((s) => {
       const eq = s.plant.equipment[tag];
       if (!eq) return s;
-      const clamped = Number(clamp(spHz, VFD_MIN_HZ, VFD_MAX_HZ).toFixed(1));
       return {
         plant: {
           ...s.plant,
           equipment: { ...s.plant.equipment, [tag]: { ...eq, manualSP: clamped } },
         },
       };
-    }),
+    });
+  },
 
   setEquipmentFault: (tag, faulted) =>
     set((s) => {

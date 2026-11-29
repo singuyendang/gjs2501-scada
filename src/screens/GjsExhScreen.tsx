@@ -34,7 +34,7 @@ export const GjsExhScreen: React.FC = () => {
   const filterDpPa = Math.round(140 + plant.sandbox.carbonFilterClogPct * 6.8 * (fa.frequencyHz / 50));
 
   return (
-    <div className="p-2.5 md:p-3 space-y-2.5 pb-20 md:pb-4">
+    <div className="p-2 md:p-3 space-y-2 pb-16 [@media(max-height:540px)]:pb-3 md:pb-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-xs md:text-sm font-bold text-white font-mono">
@@ -51,7 +51,7 @@ export const GjsExhScreen: React.FC = () => {
 
       {/* Authentic COHR2401 WinCC Gray Canvas (#bcc2cb) */}
       <div className="bg-[#bcc2cb] border-2 border-[#475569] rounded shadow-inner overflow-x-auto">
-        <svg viewBox="0 0 1240 500" className="w-full min-w-[900px] h-auto select-none">
+        <svg viewBox="0 0 1240 500" className="w-full min-w-[640px] lg:min-w-[900px] h-auto select-none">
           {/* Overhead Ceiling Structure Reference Line */}
           <rect x={28} y={32} width={1184} height={24} fill="#94a3b8" fillOpacity={0.35} stroke="#475569" strokeWidth={1} strokeDasharray="6 3" />
           <text x={44} y={48} fill="#0f172a" fontSize="9" fontFamily="monospace" fontWeight="900">

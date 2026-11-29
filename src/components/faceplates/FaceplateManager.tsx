@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { X, GripHorizontal } from 'lucide-react';
 import { useGjsStore } from '../../store/gjsStore.ts';
+import { useViewportMode } from '../../hooks/useViewportMode.ts';
 import type { OpenFaceplate } from '../../types/scada.ts';
 import { FplVfdDol } from './FplVfdDol.tsx';
 import { FplValve } from './FplValve.tsx';
@@ -12,11 +13,10 @@ const DraggableWindow: React.FC<{ win: OpenFaceplate }> = ({ win }) => {
   const focusFaceplate = useGjsStore((s) => s.focusFaceplate);
   const moveFaceplate = useGjsStore((s) => s.moveFaceplate);
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
-
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+  const { isPortraitPhone, isLandscapePhone, isCompact } = useViewportMode();
 
   const onPointerDownHeader = (e: React.PointerEvent) => {
-    if (isMobile) return;
+    if (isCompact) return;
     if ((e.target as HTMLElement).closest('button')) return;
     focusFaceplate(win.id);
     dragRef.current = {
@@ -63,26 +63,24 @@ const DraggableWindow: React.FC<{ win: OpenFaceplate }> = ({ win }) => {
     }
   };
 
+  // Responsive docking: Portrait Phone -> bottom sheet; Landscape Phone -> right drawer; Desktop -> draggable WinCC window
+  const containerClass = isPortraitPhone
+    ? 'fixed inset-x-2 bottom-16 max-w-md mx-auto bg-[#dfe4ec] text-slate-900 border-2 border-[#475569] rounded-lg shadow-[0_14px_34px_rgba(15,23,42,0.55)] overflow-hidden select-none'
+    : isLandscapePhone
+    ? 'fixed right-2 top-11 bottom-2 w-[330px] max-w-[85vw] flex flex-col bg-[#dfe4ec] text-slate-900 border-2 border-[#475569] rounded-lg shadow-[0_14px_34px_rgba(15,23,42,0.6)] overflow-hidden select-none'
+    : 'fixed w-[364px] bg-[#dfe4ec] text-slate-900 border-2 border-[#475569] rounded-md shadow-[0_14px_34px_rgba(15,23,42,0.45)] overflow-hidden select-none';
+
   return (
     <div
-      style={
-        isMobile
-          ? { zIndex: win.zIndex }
-          : { left: win.x, top: win.y, zIndex: win.zIndex }
-      }
+      style={isCompact ? { zIndex: win.zIndex } : { left: win.x, top: win.y, zIndex: win.zIndex }}
       onPointerDown={() => focusFaceplate(win.id)}
-      className={
-        isMobile
-          ? 'fixed inset-x-2 bottom-16 max-w-md mx-auto bg-[#dfe4ec] text-slate-900 border-2 border-[#475569] rounded-lg shadow-[0_14px_34px_rgba(15,23,42,0.55)] overflow-hidden select-none'
-          : 'fixed w-[364px] bg-[#dfe4ec] text-slate-900 border-2 border-[#475569] rounded-md shadow-[0_14px_34px_rgba(15,23,42,0.45)] overflow-hidden select-none'
-      }
+      className={containerClass}
     >
-      {/* Classic WinCC Industrial Steel-Blue Title Bar */}
       <div
         onPointerDown={onPointerDownHeader}
         onPointerMove={onPointerMoveHeader}
         onPointerUp={onPointerUpHeader}
-        className="h-9 md:h-8 px-2.5 bg-gradient-to-r from-[#1d4ed8] via-[#2563eb] to-[#1e40af] border-b-2 border-[#1e3a8a] flex items-center justify-between cursor-grab active:cursor-grabbing"
+        className="h-8 px-2.5 bg-gradient-to-r from-[#1d4ed8] via-[#2563eb] to-[#1e40af] border-b-2 border-[#1e3a8a] flex items-center justify-between shrink-0 cursor-grab active:cursor-grabbing"
       >
         <div className="flex items-center gap-1.5 min-w-0">
           <GripHorizontal className="w-3.5 h-3.5 text-sky-100 shrink-0" />
@@ -96,12 +94,20 @@ const DraggableWindow: React.FC<{ win: OpenFaceplate }> = ({ win }) => {
             e.stopPropagation();
             closeFaceplate(win.id);
           }}
-          className="w-7 h-6 md:w-6 md:h-5 flex items-center justify-center rounded bg-red-600 hover:bg-red-500 border border-red-900 text-white cursor-pointer shrink-0 transition shadow-sm"
+          className="w-6 h-5 flex items-center justify-center rounded bg-red-600 hover:bg-red-500 border border-red-900 text-white cursor-pointer shrink-0 transition shadow-sm"
         >
           <X className="w-3.5 h-3.5" />
         </button>
       </div>
-      <div className="max-h-[70vh] md:max-h-[78vh] overflow-y-auto bg-[#e2e7ef] text-slate-900">{renderBody()}</div>
+      <div
+        className={
+          isLandscapePhone
+            ? 'flex-1 min-h-0 overflow-y-auto bg-[#e2e7ef] text-slate-900'
+            : 'max-h-[68dvh] md:max-h-[78dvh] overflow-y-auto bg-[#e2e7ef] text-slate-900'
+        }
+      >
+        {renderBody()}
+      </div>
     </div>
   );
 };
