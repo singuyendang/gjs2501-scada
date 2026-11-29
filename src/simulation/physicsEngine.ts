@@ -122,6 +122,7 @@ function stepValve(v: ValveUnit, autoTargetPct: number | null, dt: number): Valv
   const pos = Number(clamp(nextPos, 0, 100).toFixed(1));
   return {
     ...v,
+    cmdOpen: v.kind === 'XVAL' && v.mode === 'AUTO' && !v.manualOnly && autoTargetPct !== null ? target >= 50 : v.cmdOpen,
     targetPct: Number(target.toFixed(1)),
     positionPct: pos,
     openFB: pos >= 95,
@@ -220,7 +221,7 @@ export function stepPlantPhysics(prev: PlantState, rawDtSec: number): PlantState
   if (prev.sandbox.paused) return prev;
   const dt = clamp(rawDtSec * prev.sandbox.timeScale, 0.05, 5.0);
   const simTimeSec = prev.simTimeSec + dt;
-  const noiseAmp = (prev.sandbox.noiseAmplitudePct / 100) * 0.015;
+  const noiseAmp = (prev.sandbox.noiseAmplitudePct / 100) * 0.012;
   const wave = (phase: number) => Math.sin(simTimeSec * 0.45 + phase) * noiseAmp;
 
   // 1. Copy mutable maps
@@ -229,17 +230,18 @@ export function stepPlantPhysics(prev: PlantState, rawDtSec: number): PlantState
   const equipment = { ...prev.equipment };
   const sensors = { ...prev.sensors };
 
-  // 2. Step 3 Siemens PID_Compact loops
+  // 2. Step 3 Siemens PID_Compact loops (100% matching GJS2501-P&ID-PCW-001 & GEX-001!)
   pids.B1F_P601_PID = stepPidLoop(
     pids.B1F_P601_PID,
     sensors.B1F_DPT10601.pv,
     sensors.B1F_DPT10601.faulted,
     dt
   );
+  // TCV-10602 PID controlled strictly by TT-10602 (E-601 PCW Outlet Temp per P&ID!)
   pids.B1F_TCV10602_PID = stepPidLoop(
     pids.B1F_TCV10602_PID,
-    sensors.B1F_TT10601.pv,
-    sensors.B1F_TT10601.faulted,
+    sensors.B1F_TT10602.pv,
+    sensors.B1F_TT10602.faulted,
     dt
   );
   pids.B1F_FA11002A_PID = stepPidLoop(
@@ -249,29 +251,38 @@ export function stepPlantPhysics(prev: PlantState, rawDtSec: number): PlantState
     dt
   );
 
-  // 3. FC_PCW LAD Sequence for Valves (XV-10601 high pressure bypass, XV-10602 main header, XV-10603/04 manual-only)
-  const pitSupply = sensors.B1F_PIT10601.pv;
+  // 3. FC_PCW LAD Sequence for Valves (100% matching GJS2501-P&ID-PCW-001 + COHR2401 B5 PCW!)
+  //   - XV-10601: Drain Relief -> Existing Manhole (I-10603: PIT-10601 > 3.5 bar Open, < 2.8 bar Close)
+  //   - XV-10602: RO Makeup Water <- DI Room (I-10602: PIT-10601 < 1.5 bar Open, > 2.2 bar Close)
+  //   - XV-10603: Min-Flow Supply->Return Bypass #1 (I-10604: P-601 Run & FIT-10601 < 4.0 Open, > 8.0 Close)
+  //   - XV-10604: Parallel Supply->Return Bypass #2 (Manual Only)
+  const pitSuction = sensors.B1F_PIT10601.pv;
   let xv01Auto: number | null = valves.B1F_XV10601.cmdOpen ? 100 : 0;
-  if (pitSupply > 4.5) xv01Auto = 100;
-  else if (pitSupply < 3.8) xv01Auto = 0;
+  if (pitSuction > 3.5) xv01Auto = 100;
+  else if (pitSuction < 2.8) xv01Auto = 0;
 
-  const p601AutoMode = equipment.B1F_P601.mode === 'AUTO';
-  const xv02Auto = p601AutoMode ? 100 : 0;
+  let xv02Auto: number | null = valves.B1F_XV10602.cmdOpen ? 100 : 0;
+  if (pitSuction < 1.5) xv02Auto = 100;
+  else if (pitSuction > 2.2) xv02Auto = 0;
+
+  let xv03Auto: number | null = valves.B1F_XV10603.cmdOpen ? 100 : 0;
+  if (equipment.B1F_P601.status === 'RUNNING' && sensors.B1F_FIT10601.pv < 4.0) xv03Auto = 100;
+  else if (sensors.B1F_FIT10601.pv > 8.0 || equipment.B1F_P601.status !== 'RUNNING') xv03Auto = 0;
 
   valves.B1F_XV10601 = stepValve(valves.B1F_XV10601, xv01Auto, dt);
   valves.B1F_XV10602 = stepValve(valves.B1F_XV10602, xv02Auto, dt);
-  valves.B1F_XV10603 = stepValve(valves.B1F_XV10603, null, dt);
+  valves.B1F_XV10603 = stepValve(valves.B1F_XV10603, xv03Auto, dt);
   valves.B1F_XV10604 = stepValve(valves.B1F_XV10604, null, dt);
   valves.B1F_TCV10602 = stepValve(valves.B1F_TCV10602, pids.B1F_TCV10602_PID.cvPct, dt);
 
   // 4. Step VFDs (B1F_P601 & B1F_FA11002A)
-  const pcwFlowPathOpen = valves.B1F_XV10602.positionPct > 20 || valves.B1F_XV10601.positionPct > 20;
+  const suctionPressOk = sensors.B1F_PIT10601.pv >= 0.4 || sensors.B1F_PIT10601.faulted;
   equipment.B1F_P601 = stepVfd(
     equipment.B1F_P601,
-    pcwFlowPathOpen,
+    true, // Exact COHR2401 FC_PCW: AUTO mode runs P-601 unless low-suction trip / fault
     pids.B1F_P601_PID.cvPct,
-    pcwFlowPathOpen,
-    pcwFlowPathOpen ? 'XV-10602 Main Header Open · Permissive OK' : 'Interlock: Open XV-10602 or XV-10601 first',
+    suctionPressOk,
+    suctionPressOk ? 'Suction Header Press OK · No Fault' : 'Interlock: Low Suction Pressure (<0.4 bar)',
     dt
   );
 
@@ -284,34 +295,45 @@ export function stepPlantPhysics(prev: PlantState, rawDtSec: number): PlantState
     dt
   );
 
-  // 5. Physical Process Dynamics (Floor 1 PCW Skid + Ceiling GEX Duct)
+  // 5. Physical Process Dynamics (Exact P&ID E-601 / P-601 / TK-601 / FA-11002A Physics!)
   const p601Ratio = equipment.B1F_P601.frequencyHz / 50;
-  const branchOpenFactor =
-    0.55 +
-    (valves.B1F_XV10602.positionPct / 100) * 0.45 +
-    (valves.B1F_XV10603.positionPct / 100) * 0.12 +
-    (valves.B1F_XV10604.positionPct / 100) * 0.12;
-  const bypassRelief = (valves.B1F_XV10601.positionPct / 100) * 0.65;
-
-  const targetFlow = clamp(24.5 * p601Ratio * branchOpenFactor, 0, 30);
-  const targetSupplyP = clamp(0.6 + 4.9 * p601Ratio * p601Ratio - bypassRelief, 0.2, 9.5);
-  const targetDpt = clamp(4.2 * p601Ratio * p601Ratio * (1 - bypassRelief * 0.35), 0, 5.8);
-
   const loadFactor = prev.sandbox.pcwToolLoadPct / 100;
-  const deltaT = p601Ratio > 0.1 ? clamp(2.0 + 4.8 * loadFactor / Math.max(0.45, p601Ratio), 1.5, 9.0) : 0.8;
-  const chwTemp = prev.sandbox.chwSupplyTempC;
-  const tcvFrac = valves.B1F_TCV10602.positionPct / 100;
-  const heatBalanceSupplyT = clamp(
-    chwTemp + 6.0 + 14.5 * loadFactor - 12.2 * tcvFrac + (p601Ratio < 0.1 ? 3.5 : 0),
-    10.0,
-    46.0
-  );
-  const targetReturnT = clamp(sensors.B1F_TT10601.pv + deltaT, 12.0, 48.0);
+  const bypassFrac =
+    (valves.B1F_XV10603.positionPct / 100) * 0.18 +
+    (valves.B1F_XV10604.positionPct / 100) * 0.18;
 
-  // GEX Ceiling Exhaust Duct negative static pressure (-Pa): higher FA-11002A speed = deeper negative pressure; filter clog reduces pull
+  // FIT-10601: Design 24 m³/h at ~45 Hz; bypass valves add recirculation flow while lowering header DPT
+  const targetFlow = clamp(26.5 * p601Ratio * (0.78 + 0.35 * loadFactor + bypassFrac), 0, 40);
+
+  // DPT-10601: P&ID DPC-10601 SET 4.5 BARG (P-601 develops ~5.5 bar shutoff / 4.5 bar @ ~45 Hz)
+  const targetDpt = clamp(5.55 * p601Ratio * p601Ratio * (1 - bypassFrac * 0.45), 0, 5.9);
+
+  // PIT-10601: Suction header pressure stabilized by TK-601 expansion tank (~2.15 bar);
+  // RO Makeup (XV-10602) raises suction pressure; Drain Relief (XV-10601) relieves pressure to manhole
+  const makeupBoost = (valves.B1F_XV10602.positionPct / 100) * 1.9;
+  const drainDrop = (valves.B1F_XV10601.positionPct / 100) * 1.6;
+  const targetSuctionP = clamp(2.15 + makeupBoost - drainDrop - p601Ratio * 0.08, 0.2, 9.5);
+
+  // E-601 Heat Exchanger (458 kW, CHW 7/12°C, PCW 30/13°C):
+  //   TT-10602 = PCW Supply Outlet Temp (controlled to 13°C by TCV-10602)
+  //   TT-10601 = PCW Return Header Temp = TT-10602 + ΔT (design 30°C at 100% load)
+  const chwTemp = prev.sandbox.chwSupplyTempC; // 7.0 °C nominal
+  const tcvFrac = valves.B1F_TCV10602.positionPct / 100;
+  const targetSupplyOutT = clamp(
+    chwTemp + 6.8 + 13.5 * loadFactor - 15.2 * tcvFrac + (p601Ratio < 0.1 ? 4.5 : 0),
+    8.0,
+    55.0
+  );
+  const deltaT = p601Ratio > 0.1
+    ? clamp(4.0 + 13.0 * loadFactor / Math.max(0.55, p601Ratio), 2.5, 19.0)
+    : 1.0;
+  const targetReturnT = clamp(sensors.B1F_TT10602.pv + deltaT, 10.0, 58.0);
+
+  // GEX Ceiling Exhaust Duct (FA-11002A: 73,116 m³/h, ΔP 1700 Pa, Design -2250 PaG):
+  //   Higher FA-11002A speed = deeper negative static pressure; Carbon Filter F-11002A clog increases head loss
   const faRatio = equipment.B1F_FA11002A.frequencyHz / 50;
-  const clogLoss = 1 - (prev.sandbox.carbonFilterClogPct / 100) * 0.38;
-  const targetDuctPa = clamp(-680 * faRatio * faRatio * clogLoss, -950, 0);
+  const clogLoss = 1 - (prev.sandbox.carbonFilterClogPct / 100) * 0.52;
+  const targetDuctPa = clamp(-1680 * faRatio * faRatio * clogLoss, -2400, 0);
 
   const updateSensor = (tag: string, target: number, tauSec: number, phase: number) => {
     const s = sensors[tag];
@@ -322,18 +344,18 @@ export function stepPlantPhysics(prev: PlantState, rawDtSec: number): PlantState
     const alpha = clamp(dt / (tauSec + dt), 0.04, 1);
     const nextRaw = s.manualOverride
       ? s.overrideValue
-      : s.pv + alpha * (target - s.pv) + wave(phase) * (s.maxRange - s.minRange) * 0.12;
+      : s.pv + alpha * (target - s.pv) + wave(phase) * (s.maxRange - s.minRange) * 0.08;
     const pv = Number(clamp(nextRaw, s.minRange, s.maxRange).toFixed(s.decimals));
     const nextS: AnalogSensor = { ...s, pv, lastGoodPv: pv };
     nextS.alarms = { ...s.alarms, activeLevel: evalSensorLevel(nextS) };
     sensors[tag] = nextS;
   };
 
-  updateSensor('B1F_FIT10601', targetFlow, 2.2, 0.2);
-  updateSensor('B1F_PIT10601', targetSupplyP, 1.8, 1.1);
+  updateSensor('B1F_FIT10601', targetFlow, 2.0, 0.2);
+  updateSensor('B1F_PIT10601', targetSuctionP, 1.8, 1.1);
   updateSensor('B1F_DPT10601', targetDpt, 1.6, 2.0);
-  updateSensor('B1F_TT10601', heatBalanceSupplyT, 4.5, 3.1);
-  updateSensor('B1F_TT10602', targetReturnT, 5.0, 4.0);
+  updateSensor('B1F_TT10602', targetSupplyOutT, 3.8, 3.1);
+  updateSensor('B1F_TT10601', targetReturnT, 4.5, 4.0);
   updateSensor('B1F_PIT11003', targetDuctPa, 1.8, 5.2);
 
   // 6. WinCC 4-State Alarm Evaluation

@@ -1,15 +1,43 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { Camera, Eye, Layers, RotateCcw } from 'lucide-react';
+import {
+  AlertTriangle,
+  Award,
+  BookOpen,
+  Camera,
+  CheckCircle2,
+  Circle,
+  Clock,
+  Compass,
+  ExternalLink,
+  Eye,
+  Layers,
+  Play,
+  RotateCcw,
+  ShieldAlert,
+  XCircle,
+} from 'lucide-react';
 import { useGjsStore } from '../store/gjsStore.ts';
+import { useTrainingStore } from '../store/trainingStore.ts';
+import { SOP_MANUALS, type Gjs3DCamPreset } from '../training/sopManual.ts';
+import { TRAINING_CHALLENGES } from '../training/trainingScenarios.ts';
 import type { FaceplateType } from '../types/scada.ts';
 
-type CamPreset = 'full' | 'pcw' | 'exh' | 'top';
+function formatCountdown(sec: number): string {
+  const s = Math.max(0, Math.ceil(sec));
+  const mm = Math.floor(s / 60);
+  const ss = s % 60;
+  return `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+}
 
-function makeSpriteLabel(text: string, subText: string, borderCol = '#38bdf8'): { sprite: THREE.Sprite; update: (t: string, s: string, col?: string) => void } {
+function makeSpriteLabel(
+  text: string,
+  subText: string,
+  borderCol = '#38bdf8'
+): { sprite: THREE.Sprite; update: (t: string, s: string, col?: string) => void } {
   const canvas = document.createElement('canvas');
-  canvas.width = 320;
+  canvas.width = 340;
   canvas.height = 96;
   const ctx = canvas.getContext('2d')!;
   const tex = new THREE.CanvasTexture(canvas);
@@ -17,7 +45,7 @@ function makeSpriteLabel(text: string, subText: string, borderCol = '#38bdf8'): 
 
   const draw = (t: string, s: string, col = borderCol) => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = 'rgba(11, 19, 32, 0.88)';
+    ctx.fillStyle = 'rgba(11, 19, 32, 0.90)';
     ctx.strokeStyle = col;
     ctx.lineWidth = 4;
     ctx.beginPath();
@@ -26,12 +54,12 @@ function makeSpriteLabel(text: string, subText: string, borderCol = '#38bdf8'): 
     ctx.stroke();
 
     ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 26px monospace';
+    ctx.font = 'bold 25px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(t, canvas.width / 2, 40);
+    ctx.fillText(t, canvas.width / 2, 39);
 
     ctx.fillStyle = col;
-    ctx.font = 'bold 24px monospace';
+    ctx.font = 'bold 23px monospace';
     ctx.fillText(s, canvas.width / 2, 74);
     tex.needsUpdate = true;
   };
@@ -39,7 +67,7 @@ function makeSpriteLabel(text: string, subText: string, borderCol = '#38bdf8'): 
 
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
   const sprite = new THREE.Sprite(mat);
-  sprite.scale.set(2.4, 0.72, 1);
+  sprite.scale.set(2.35, 0.68, 1);
   return { sprite, update: draw };
 }
 
@@ -67,7 +95,7 @@ function makeScadaImpeller3D(radius: number): { rotor: THREE.Group; mat: THREE.M
   return { rotor, mat };
 }
 
-/** Exact COHR2401 Vertical In-Line Centrifugal Pump (Teal-Green Cast Body & 16-Fin Motor) */
+/** Exact COHR2401 Vertical In-Line Centrifugal Pump (Rear Suction -X, Front Discharge +X at Y=0.48) */
 function buildCohrPump(): { group: THREE.Group; statusMat: THREE.MeshStandardMaterial } {
   const group = new THREE.Group();
   const pumpTeal = new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.34, metalness: 0.42 });
@@ -91,6 +119,7 @@ function buildCohrPump(): { group: THREE.Group; statusMat: THREE.MeshStandardMat
   volCover.position.y = 0.66;
   group.add(volCover);
 
+  // Horizontal Suction (-X = -0.62) & Discharge (+X = +0.62) at Y = 0.48
   const neckGeo = new THREE.CylinderGeometry(0.145, 0.165, 0.42, 16);
   neckGeo.rotateZ(Math.PI / 2);
   const flGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.06, 18);
@@ -131,7 +160,12 @@ function buildCohrPump(): { group: THREE.Group; statusMat: THREE.MeshStandardMat
   fanCowl.position.y = 2.09;
   group.add(fanCowl);
 
-  const statusMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 0.55, roughness: 0.25 });
+  const statusMat = new THREE.MeshStandardMaterial({
+    color: 0x22c55e,
+    emissive: 0x22c55e,
+    emissiveIntensity: 0.55,
+    roughness: 0.25,
+  });
   const statusCollar = new THREE.Mesh(new THREE.TorusGeometry(0.345, 0.036, 8, 24), statusMat);
   statusCollar.rotation.x = Math.PI / 2;
   statusCollar.position.y = 1.95;
@@ -140,12 +174,16 @@ function buildCohrPump(): { group: THREE.Group; statusMat: THREE.MeshStandardMat
   return { group, statusMat };
 }
 
-/** Exact COHR2401 Royal-Blue Plate Heat Exchanger (PHE E-601) */
+/**
+ * Exact COHR2401 Royal-Blue Plate Heat Exchanger (PHE E-601) with 4 Front-Face (+Z) Flanged Nozzles:
+ *  - LEFT column (x = -0.34): Bottom (y=0.56) CHWS In, Top (y=1.72) CHWR Out via TCV-10602
+ *  - RIGHT column (x = +0.34): Bottom (y=0.56) PCW Warm In from FLT-601, Top (y=1.72) PCW Cold Out -> TT-10602 -> FIT-10601
+ */
 function buildCohrPhe(): THREE.Group {
   const group = new THREE.Group();
-  const w = 1.25;
-  const h = 2.1;
-  const d = 1.4;
+  const w = 1.32;
+  const h = 2.2;
+  const d = 1.44;
   const blueFrame = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.34, metalness: 0.45 });
   const platePackMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.3, metalness: 0.76 });
   const rodMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.24, metalness: 0.85 });
@@ -174,17 +212,38 @@ function buildCohrPhe(): THREE.Group {
       group.add(bolt);
     }
   }
+
+  // 4 Front-face flanged ports at z = +0.62..+0.72
+  const stubGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.22, 16);
+  stubGeo.rotateX(Math.PI / 2);
+  const flGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.04, 16);
+  flGeo.rotateX(Math.PI / 2);
+  const portSpecs: [number, number, number][] = [
+    [-0.34, 0.56, 0x009999], // Bottom-Left: CHW Supply In
+    [-0.34, 1.72, 0x00cfe8], // Top-Left: CHW Return Out
+    [0.34, 0.56, 0x009999],  // Bottom-Right: PCW Warm In
+    [0.34, 1.72, 0x00cfe8],  // Top-Right: PCW Cold Out
+  ];
+  for (const [px, py, col] of portSpecs) {
+    const pMat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.3, metalness: 0.5 });
+    const stub = new THREE.Mesh(stubGeo, pMat);
+    stub.position.set(px, py, 0.62);
+    group.add(stub);
+    const fl = new THREE.Mesh(flGeo, rodMat);
+    fl.position.set(px, py, 0.72);
+    group.add(fl);
+  }
   return group;
 }
 
-/** Exact COHR2401 Stainless-Steel Metal Bag Filter (FLT-601) */
+/** Exact COHR2401 Stainless-Steel Bag Filter (FLT-601) with Upper-Left Inlet (-X, Y=1.42) & Lower-Right Outlet (+X, Y=0.56) */
 function buildCohrMetalFilter(): THREE.Group {
   const group = new THREE.Group();
   const ssMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.2, metalness: 0.86 });
   const ssTrim = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.32, metalness: 0.78 });
   const r = 0.34;
   const legH = 0.42;
-  const bodyH = 1.25;
+  const bodyH = 1.28;
 
   for (let li = 0; li < 3; li++) {
     const ang = (li / 3) * Math.PI * 2;
@@ -203,21 +262,37 @@ function buildCohrMetalFilter(): THREE.Group {
   lidDome.scale.set(1, 0.45, 1);
   lidDome.position.y = legH + bodyH + 0.1;
   group.add(lidDome);
-  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 6, 12, Math.PI), ssMat);
-  handle.position.y = legH + bodyH + 0.28;
-  group.add(handle);
+
+  // Exact side nozzle flanges: Upper-Left Inlet (-X, Y=1.42) & Lower-Right Outlet (+X, Y=0.56)
+  const stubGeo = new THREE.CylinderGeometry(0.1, 0.1, 0.26, 14);
+  stubGeo.rotateZ(Math.PI / 2);
+  const inStub = new THREE.Mesh(stubGeo, ssTrim);
+  inStub.position.set(-0.42, 1.42, 0);
+  group.add(inStub);
+  const outStub = new THREE.Mesh(stubGeo, ssTrim);
+  outStub.position.set(0.42, 0.56, 0);
+  group.add(outStub);
+
+  // DPG-10501 Mechanical Dial Gauge on top
+  const dialFace = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.11, 0.11, 0.04, 16),
+    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.2 })
+  );
+  dialFace.rotation.x = Math.PI / 2;
+  dialFace.position.set(0, legH + bodyH + 0.45, 0);
+  group.add(dialFace);
   return group;
 }
 
-/** Exact COHR2401 Grey Air Separator (A-601) */
+/** Exact COHR2401 Grey Air Separator (A-601) with opposing horizontal flanges at Y=0.48 */
 function buildCohrAirSeparator(): THREE.Group {
   const group = new THREE.Group();
   const sepGrey = new THREE.MeshStandardMaterial({ color: 0xb0b8c2, roughness: 0.38, metalness: 0.42 });
   const sepFlange = new THREE.MeshStandardMaterial({ color: 0x9aa4b2, roughness: 0.42, metalness: 0.5 });
   const brassMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.28, metalness: 0.78 });
   const redHandle = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 });
-  const r = 0.34;
-  const bodyH = 1.1;
+  const r = 0.36;
+  const bodyH = 1.15;
 
   for (const lx of [-0.22, 0.22]) {
     const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.36, 0.08), sepFlange);
@@ -241,14 +316,14 @@ function buildCohrAirSeparator(): THREE.Group {
   return group;
 }
 
-/** Exact COHR2401 Stainless Expansion Tank (TK-601) */
+/** Exact COHR2401 Stainless Expansion Tank (TK-601 · 1000L) */
 function buildCohrTank(): THREE.Group {
   const group = new THREE.Group();
   const ssMat = new THREE.MeshStandardMaterial({ color: 0xdce4ee, roughness: 0.22, metalness: 0.82 });
   const ssDark = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.32, metalness: 0.78 });
-  const r = 0.56;
+  const r = 0.58;
   const legH = 0.45;
-  const cylH = 1.45;
+  const cylH = 1.52;
 
   for (let li = 0; li < 3; li++) {
     const ang = (li / 3) * Math.PI * 2 + Math.PI / 6;
@@ -270,7 +345,32 @@ function buildCohrTank(): THREE.Group {
   return group;
 }
 
-/** Exact COHR2401 Teal-Green Centrifugal Exhaust Blower (FA-11002A) with spinning impeller & flexible canvas bellows */
+/** Exact COHR2401 3D Motorized/Control Valve Body (color-coded live by open/close/fault state) */
+function buildCohrValve3D(isControl: boolean): { group: THREE.Group; actMat: THREE.MeshStandardMaterial } {
+  const group = new THREE.Group();
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.35, metalness: 0.65 });
+  const actMat = new THREE.MeshStandardMaterial({
+    color: 0x22c55e,
+    emissive: 0x15803d,
+    emissiveIntensity: 0.35,
+    roughness: 0.3,
+    metalness: 0.35,
+  });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.26, 14), bodyMat);
+  body.rotation.z = Math.PI / 2;
+  group.add(body);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.28, 10), bodyMat);
+  stem.position.y = 0.16;
+  group.add(stem);
+  const head = isControl
+    ? new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.16, 16), actMat)
+    : new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 0.2), actMat);
+  head.position.y = 0.34;
+  group.add(head);
+  return { group, actMat };
+}
+
+/** Exact COHR2401 Teal-Green Centrifugal Exhaust Blower (FA-11002A) */
 function buildCohrExhaustFan(): { group: THREE.Group; rotor: THREE.Group; statusMat: THREE.MeshStandardMaterial } {
   const group = new THREE.Group();
   const fanTeal = new THREE.MeshStandardMaterial({ color: 0x158068, roughness: 0.36, metalness: 0.42 });
@@ -314,7 +414,6 @@ function buildCohrExhaustFan(): { group: THREE.Group; rotor: THREE.Group; status
   impHolder.add(impInner.rotor);
   group.add(impHolder);
 
-  // Flexible pleated canvas connector ("bạt mềm ống gió") on intake
   const canvasIn = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.86, 0.86), canvasMat);
   canvasIn.position.set(scrollX - 0.7, axisY, 0);
   group.add(canvasIn);
@@ -322,7 +421,6 @@ function buildCohrExhaustFan(): { group: THREE.Group; rotor: THREE.Group; status
   clampB.position.set(scrollX - 0.88, axisY, 0);
   group.add(clampB);
 
-  // Vertical discharge throat + top flexible canvas connector climbing to roof stack
   const topThroat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.92, 0.68), fanTeal);
   topThroat.position.set(scrollX, axisY + 0.56, 0.22);
   group.add(topThroat);
@@ -333,35 +431,103 @@ function buildCohrExhaustFan(): { group: THREE.Group; rotor: THREE.Group; status
   return { group, rotor: impHolder, statusMat: impInner.mat };
 }
 
-function addPipePath(parent: THREE.Group, pts: [number, number, number][], radius: number, colorHex: number) {
-  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.32, metalness: 0.45 });
+interface FlowTrack {
+  pts: THREE.Vector3[];
+  cumLen: number[];
+  totalLen: number;
+  beads: THREE.Mesh[];
+  checkFlow: () => boolean;
+}
+
+function addPipeWithFlow(
+  parent: THREE.Group,
+  flowTracks: FlowTrack[],
+  rawPts: [number, number, number][],
+  radius: number,
+  colorHex: number,
+  beadColorHex: number,
+  beadCount: number,
+  checkFlow: () => boolean
+) {
+  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.3, metalness: 0.42 });
+  const pts = rawPts.map((p) => new THREE.Vector3(...p));
+  const cumLen = [0];
+  let totalLen = 0;
+
   for (let i = 0; i < pts.length - 1; i++) {
-    const a = new THREE.Vector3(...pts[i]);
-    const b = new THREE.Vector3(...pts[i + 1]);
+    const a = pts[i];
+    const b = pts[i + 1];
     const dir = new THREE.Vector3().subVectors(b, a);
     const len = dir.length();
+    totalLen += len;
+    cumLen.push(totalLen);
     if (len < 0.001) continue;
     const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 12), mat);
     cyl.position.copy(a).addScaledVector(dir, 0.5);
     cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
     parent.add(cyl);
-    const elbow = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.06, 10, 10), mat);
+    const elbow = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.07, 10, 10), mat);
     elbow.position.copy(b);
     parent.add(elbow);
+  }
+
+  if (beadCount > 0 && totalLen > 0.2) {
+    const beadGeo = new THREE.SphereGeometry(radius * 1.38, 10, 10);
+    const beadMat = new THREE.MeshBasicMaterial({ color: beadColorHex });
+    const beads: THREE.Mesh[] = [];
+    for (let bi = 0; bi < beadCount; bi++) {
+      const m = new THREE.Mesh(beadGeo, beadMat);
+      parent.add(m);
+      beads.push(m);
+    }
+    flowTracks.push({ pts, cumLen, totalLen, beads, checkFlow });
+  }
+}
+
+function sampleTrack(track: FlowTrack, dist: number, out: THREE.Vector3): void {
+  const d = ((dist % track.totalLen) + track.totalLen) % track.totalLen;
+  for (let i = 0; i < track.pts.length - 1; i++) {
+    if (d <= track.cumLen[i + 1] || i === track.pts.length - 2) {
+      const segLen = Math.max(0.0001, track.cumLen[i + 1] - track.cumLen[i]);
+      const t = Math.max(0, Math.min(1, (d - track.cumLen[i]) / segLen));
+      out.lerpVectors(track.pts[i], track.pts[i + 1], t);
+      return;
+    }
   }
 }
 
 export const Gjs3DScreen: React.FC = () => {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const plant = useGjsStore((s) => s.plant);
   const openFaceplate = useGjsStore((s) => s.openFaceplate);
-  const [camPreset, setCamPreset] = useState<CamPreset>('full');
+  const setActiveScreen = useGjsStore((s) => s.setActiveScreen);
+  const locateAndNavigate = useGjsStore((s) => s.locateAndNavigate);
+
+  const panelTab = useTrainingStore((s) => s.panelTab);
+  const setPanelTab = useTrainingStore((s) => s.setPanelTab);
+  const camPreset = useTrainingStore((s) => s.camPreset);
+  const camPresetSeq = useTrainingStore((s) => s.camPresetSeq);
+  const requestCamPreset = useTrainingStore((s) => s.requestCamPreset);
+  const selectedTag = useTrainingStore((s) => s.selectedTag);
+  const setSelectedTag = useTrainingStore((s) => s.setSelectedTag);
+  const activeSopId = useTrainingStore((s) => s.activeSopId);
+  const activeSopStepIndex = useTrainingStore((s) => s.activeSopStepIndex);
+  const startSop = useTrainingStore((s) => s.startSop);
+  const setSopStepIndex = useTrainingStore((s) => s.setSopStepIndex);
+  const stopSop = useTrainingStore((s) => s.stopSop);
+  const activeChallenge = useTrainingStore((s) => s.activeChallenge);
+  const startChallenge = useTrainingStore((s) => s.startChallenge);
+  const stopChallenge = useTrainingStore((s) => s.stopChallenge);
+
   const [showShell, setShowShell] = useState(true);
   const [showPcw, setShowPcw] = useState(true);
   const [showExh, setShowExh] = useState(true);
+  const [flowEnabled, setFlowEnabled] = useState(true);
 
   const shellRef = useRef<THREE.Group | null>(null);
   const pcwRef = useRef<THREE.Group | null>(null);
   const exhRef = useRef<THREE.Group | null>(null);
+  const flowEnabledRef = useRef(true);
   const camTargetRef = useRef<{ pos: THREE.Vector3; look: THREE.Vector3 } | null>(null);
 
   useEffect(() => {
@@ -373,14 +539,16 @@ export const Gjs3DScreen: React.FC = () => {
   useEffect(() => {
     if (exhRef.current) exhRef.current.visible = showExh;
   }, [showExh]);
+  useEffect(() => {
+    flowEnabledRef.current = flowEnabled;
+  }, [flowEnabled]);
 
-  const applyPreset = (p: CamPreset) => {
-    setCamPreset(p);
-    if (p === 'full') camTargetRef.current = { pos: new THREE.Vector3(12, 8.5, 13), look: new THREE.Vector3(0, 2.2, 0) };
-    else if (p === 'pcw') camTargetRef.current = { pos: new THREE.Vector3(-4.5, 3.6, 8.5), look: new THREE.Vector3(-4.2, 1.3, 0.5) };
-    else if (p === 'exh') camTargetRef.current = { pos: new THREE.Vector3(6.8, 7.6, 8.2), look: new THREE.Vector3(3.2, 4.8, -1.2) };
-    else camTargetRef.current = { pos: new THREE.Vector3(0, 19, 0.5), look: new THREE.Vector3(0, 1, 0) };
-  };
+  useEffect(() => {
+    if (camPreset === 'full') camTargetRef.current = { pos: new THREE.Vector3(11.5, 8.8, 13.5), look: new THREE.Vector3(-0.5, 2.2, 0.2) };
+    else if (camPreset === 'pcw') camTargetRef.current = { pos: new THREE.Vector3(-5.2, 4.5, 9.2), look: new THREE.Vector3(-4.8, 1.3, 0.4) };
+    else if (camPreset === 'exh') camTargetRef.current = { pos: new THREE.Vector3(7.2, 7.6, 8.5), look: new THREE.Vector3(3.2, 4.8, -1.2) };
+    else camTargetRef.current = { pos: new THREE.Vector3(-0.5, 19.5, 0.5), look: new THREE.Vector3(-0.5, 1, 0) };
+  }, [camPreset, camPresetSeq]);
 
   useEffect(() => {
     const el = mountRef.current;
@@ -389,8 +557,8 @@ export const Gjs3DScreen: React.FC = () => {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0b1320);
 
-    const camera = new THREE.PerspectiveCamera(45, el.clientWidth / Math.max(1, el.clientHeight), 0.1, 120);
-    camera.position.set(12, 8.5, 13);
+    const camera = new THREE.PerspectiveCamera(45, el.clientWidth / Math.max(1, el.clientHeight), 0.1, 140);
+    camera.position.set(11.5, 8.8, 13.5);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(el.clientWidth, el.clientHeight);
@@ -400,10 +568,9 @@ export const Gjs3DScreen: React.FC = () => {
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.target.set(0, 2.2, 0);
+    controls.target.set(-0.5, 2.2, 0.2);
 
-    // Lighting
-    scene.add(new THREE.AmbientLight(0xdbeafe, 0.9));
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.92));
     const sun = new THREE.DirectionalLight(0xffffff, 1.45);
     sun.position.set(12, 18, 10);
     sun.castShadow = true;
@@ -412,13 +579,15 @@ export const Gjs3DScreen: React.FC = () => {
     fill.position.set(-10, 8, -8);
     scene.add(fill);
 
-    // Architectural Floor 1 Shell (Indoor Machine Room + Production Bays + Ceiling Truss EL +4.2m)
+    // =========================================================================
+    // 1. ARCHITECTURAL FLOOR 1 SHELL (Indoor PCW Machine Room + Production + Ceiling EL +4.2m)
+    // =========================================================================
     const shellGrp = new THREE.Group();
     shellRef.current = shellGrp;
     scene.add(shellGrp);
 
     const floorSlab = new THREE.Mesh(
-      new THREE.BoxGeometry(20, 0.2, 11),
+      new THREE.BoxGeometry(20, 0.2, 11.4),
       new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 })
     );
     floorSlab.position.set(0, -0.1, 0);
@@ -429,209 +598,362 @@ export const Gjs3DScreen: React.FC = () => {
     grid.position.y = 0.01;
     shellGrp.add(grid);
 
-    // PCW Indoor Machine Room Epoxy Pad (Left half X = -9.2..-0.4)
     const pcwPad = new THREE.Mesh(
-      new THREE.BoxGeometry(8.8, 0.06, 8.6),
+      new THREE.BoxGeometry(9.2, 0.06, 9.2),
       new THREE.MeshStandardMaterial({ color: 0x0e7490, roughness: 0.55, transparent: true, opacity: 0.45 })
     );
-    pcwPad.position.set(-4.8, 0.03, 0);
+    pcwPad.position.set(-4.8, 0.03, 0.2);
     shellGrp.add(pcwPad);
 
-    // Translucent Building Partition & Ceiling Deck (EL +4.2m)
     const ceilingSlab = new THREE.Mesh(
-      new THREE.BoxGeometry(20, 0.14, 11),
-      new THREE.MeshStandardMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.18, roughness: 0.4 })
+      new THREE.BoxGeometry(20, 0.14, 11.4),
+      new THREE.MeshStandardMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.16, roughness: 0.4 })
     );
     ceilingSlab.position.set(0, 4.2, 0);
     shellGrp.add(ceilingSlab);
 
-    // Structural Steel Columns supporting the +4.2m Ceiling
     const colMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6, roughness: 0.4 });
-    for (const cx of [-9.5, -0.5, 4.5, 9.5]) {
-      for (const cz of [-5, 5]) {
-        const col = new THREE.Mesh(new THREE.BoxGeometry(0.24, 4.2, 0.24), colMat);
+    for (const cx of [-9.6, -0.4, 4.6, 9.6]) {
+      for (const cz of [-5.2, 5.2]) {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.26, 4.2, 0.26), colMat);
         col.position.set(cx, 2.1, cz);
         shellGrp.add(col);
       }
     }
 
-    // Clickable Raycast Registry
-    const clickables: { mesh: THREE.Object3D; type: FaceplateType; tag: string; title: string }[] = [];
-    const registerClick = (obj: THREE.Object3D, type: FaceplateType, tag: string, title: string) => {
-      clickables.push({ mesh: obj, type, tag, title });
-    };
+    // Floor-1 Production Rooms (CMP / Clean / Plating / PCBA)
+    const roomSpecs = [
+      { x: 2.3, z: -2.2, col: 0x10b981, label: 'CLEAN ROOM' },
+      { x: 6.8, z: -2.2, col: 0x3b82f6, label: 'IMAGE / PLATING' },
+      { x: 2.3, z: 2.4, col: 0xa855f7, label: 'CMP ROOM (DPT10601)' },
+      { x: 6.8, z: 2.4, col: 0xeab308, label: 'PCBA ROOM' },
+    ];
+    for (const rm of roomSpecs) {
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(3.8, 1.4, 3.3),
+        new THREE.MeshStandardMaterial({ color: rm.col, transparent: true, opacity: 0.22, roughness: 0.5 })
+      );
+      box.position.set(rm.x, 0.7, rm.z);
+      shellGrp.add(box);
+      const lbl = makeSpriteLabel(rm.label, '1F Process Area', '#94a3b8');
+      lbl.sprite.position.set(rm.x, 1.85, rm.z);
+      lbl.sprite.scale.set(2.2, 0.55, 1);
+      shellGrp.add(lbl.sprite);
+    }
 
     // =========================================================================
-    // GROUP 1: FLOOR-1 INDOOR PCW SKID (COHR2401 Authentic Equipment Meshes)
+    // 2. FLOOR-1 INDOOR PCW SKID (100% COHR2401 B5 PCW 3D PORT-TO-PORT PIPING!)
+    //    - E-601 at (-2.4, 0, -2.2): 4 FRONT (+Z=-1.48) ports:
+    //        LEFT (-2.74):  Y=0.56 CHWS In | Y=1.72 CHWR Out -> TCV-10602
+    //        RIGHT (-2.06): Y=0.56 PCW Warm In (from FLT-601) | Y=1.72 PCW Cold Out -> TT10602 -> FIT10601 -> Split!
+    //    - FLT-601 at (-4.4, 0, 0.4): Upper-Left In (-4.82, 1.42) <- P-601 | Lower-Right Out (-3.98, 0.56) -> E-601
+    //    - P-601 at (-7.2, 0, 0.4): Rear Suction (-7.82, 0.48) <- A-601 | Front Discharge (-6.58, 0.48) -> FLT-601
+    //    - A-601 at (-7.2, 0, 2.8) + TK-601 at (-4.6, 0, 2.8) + PIT-10601 + XV-10602 (RO Makeup) + XV-10601 (Drain)
     // =========================================================================
     const pcwGrp = new THREE.Group();
     pcwRef.current = pcwGrp;
     scene.add(pcwGrp);
 
-    // E-601 Royal-Blue PHE
-    const phe = buildCohrPhe();
-    phe.position.set(-7.6, 0, 0.6);
-    pcwGrp.add(phe);
-    registerClick(phe, 'Fpl_Sensor', 'B1F_TT10601', 'Fpl_TIT · B1F_TT10601 (PHE E-601 Outlet)');
+    const clickables: { mesh: THREE.Object3D; tag: string; type: FaceplateType; title: string }[] = [];
+    const flowTracks: FlowTrack[] = [];
+    const getPlant = () => useGjsStore.getState().plant;
 
-    // FLT-601 Stainless Bag Filter
-    const flt = buildCohrMetalFilter();
-    flt.position.set(-5.8, 0, 0.6);
-    pcwGrp.add(flt);
+    const e601Pos = { x: -2.4, z: -2.2 };
+    const fltPos = { x: -4.4, z: 0.4 };
+    const p601Pos = { x: -7.2, z: 0.4 };
+    const a601Pos = { x: -7.2, z: 2.8 };
+    const tk601Pos = { x: -4.6, z: 2.8 };
 
-    // P-601 Teal-Green Vertical Centrifugal VFD Pump
-    const p601Obj = buildCohrPump();
-    p601Obj.group.position.set(-4.0, 0, 0.6);
-    pcwGrp.add(p601Obj.group);
-    registerClick(p601Obj.group, 'Fpl_VFD', 'B1F_P601', 'Fpl_VFD · B1F_P601 (PCW Pump)');
+    const heFaceZ = e601Pos.z + 0.72; // -1.48
+    const heChwX = e601Pos.x - 0.34;  // -2.74
+    const hePcwX = e601Pos.x + 0.34;  // -2.06
+    const Y_PUMP = 0.48;
+    const Y_HE_LOW = 0.56;
+    const Y_HE_HIGH = 1.72;
+    const Y_SPLIT = 3.05;
+    const Z_SPLIT = 1.65;
+    const X_SUCT_BUS = -8.45;
 
-    // A-601 Air Separator
-    const airSep = buildCohrAirSeparator();
-    airSep.position.set(-2.2, 0, 0.6);
-    pcwGrp.add(airSep);
+    // 2A. Equipment Models
+    const e601Mesh = buildCohrPhe();
+    e601Mesh.position.set(e601Pos.x, 0, e601Pos.z);
+    pcwGrp.add(e601Mesh);
+    clickables.push({ mesh: e601Mesh, tag: 'B1F_TCV10602', type: 'Fpl_CVAL', title: 'Fpl_CVAL · B1F_TCV10602 (E-601 PHE)' });
 
-    // TK-601 Stainless Expansion Tank
-    const tank = buildCohrTank();
-    tank.position.set(-1.8, 0, -2.2);
-    pcwGrp.add(tank);
+    const fltMesh = buildCohrMetalFilter();
+    fltMesh.position.set(fltPos.x, 0, fltPos.z);
+    pcwGrp.add(fltMesh);
+    clickables.push({ mesh: fltMesh, tag: 'B1F_FIT10601', type: 'Fpl_Sensor', title: 'Fpl_FIT · B1F_FIT10601 (FLT-601)' });
 
-    // S7-1217C PLC Control Cabinet inside Floor-1 PCW Room
+    const pumpBuild = buildCohrPump();
+    pumpBuild.group.position.set(p601Pos.x, 0, p601Pos.z);
+    pcwGrp.add(pumpBuild.group);
+    clickables.push({ mesh: pumpBuild.group, tag: 'B1F_P601', type: 'Fpl_VFD', title: 'Fpl_VFD · B1F_P601 (PCW Pump)' });
+
+    const a601Mesh = buildCohrAirSeparator();
+    a601Mesh.position.set(a601Pos.x, 0, a601Pos.z);
+    pcwGrp.add(a601Mesh);
+    clickables.push({ mesh: a601Mesh, tag: 'B1F_PIT10601', type: 'Fpl_Sensor', title: 'Fpl_PIT · B1F_PIT10601 (A-601)' });
+
+    const tk601Mesh = buildCohrTank();
+    tk601Mesh.position.set(tk601Pos.x, 0, tk601Pos.z);
+    pcwGrp.add(tk601Mesh);
+    clickables.push({ mesh: tk601Mesh, tag: 'B1F_PIT10601', type: 'Fpl_Sensor', title: 'Fpl_PIT · B1F_PIT10601 (TK-601 1000L)' });
+
+    // PLC S7-1217C Control Panel Cabinet (Indoor Machine Room back wall)
     const plcCab = new THREE.Mesh(
-      new THREE.BoxGeometry(0.9, 1.9, 0.55),
-      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35, metalness: 0.4 })
+      new THREE.BoxGeometry(0.95, 1.85, 0.52),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35, metalness: 0.45 })
     );
-    plcCab.position.set(-8.6, 0.95, -3.4);
+    plcCab.position.set(-8.6, 0.93, -3.5);
+    plcCab.castShadow = true;
     pcwGrp.add(plcCab);
-
-    // TCV-10602 Modulating Valve Actuator on CHW inlet to E-601
-    const tcvMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.18, 0.18, 0.42, 16),
-      new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.45 })
+    const plcScreen = new THREE.Mesh(
+      new THREE.BoxGeometry(0.46, 0.32, 0.04),
+      new THREE.MeshBasicMaterial({ color: 0x0ea5e9 })
     );
-    tcvMesh.position.set(-7.6, 0.65, 2.2);
-    pcwGrp.add(tcvMesh);
-    registerClick(tcvMesh, 'Fpl_CVAL', 'B1F_TCV10602', 'Fpl_CVAL · B1F_TCV10602');
+    plcScreen.position.set(-8.6, 1.38, -3.23);
+    pcwGrp.add(plcScreen);
 
-    // Orthogonal 3D PCW Cyan Supply & Dark Teal Return Piping
-    const pcwSupplyPts: [number, number, number][] = [
-      [-7.6, 1.85, 1.2], [-7.6, 2.8, 1.2], [7.8, 2.8, 1.2], [7.8, 2.8, -1.8],
-    ];
-    addPipePath(pcwGrp, pcwSupplyPts, 0.085, 0x00cfe8);
+    // Existing Manhole Floor Grate (Drain target for XV-10601)
+    const manhole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.42, 0.42, 0.08, 18),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7, metalness: 0.6 })
+    );
+    manhole.position.set(-5.8, 0.05, 4.25);
+    pcwGrp.add(manhole);
 
-    const pcwReturnPts: [number, number, number][] = [
-      [7.8, 2.35, -1.8], [7.8, 2.35, 0.6], [-2.2, 2.35, 0.6], [-2.2, 0.55, 0.6], [-4.0, 0.48, 0.6], [-5.8, 0.56, 0.6], [-7.6, 0.56, 0.6],
-    ];
-    addPipePath(pcwGrp, pcwReturnPts, 0.085, 0x009999);
-    // Tank stub
-    addPipePath(pcwGrp, [[-1.8, 0.55, -2.2], [-2.2, 0.55, 0.6]], 0.07, 0x009999);
+    // 2B. 3D Motorized / Control Valves on exact pipe centerlines
+    const vlTcv = buildCohrValve3D(true);
+    vlTcv.group.position.set(heChwX, 2.55, -1.12);
+    vlTcv.group.rotation.z = Math.PI / 2;
+    pcwGrp.add(vlTcv.group);
+    clickables.push({ mesh: vlTcv.group, tag: 'B1F_TCV10602', type: 'Fpl_CVAL', title: 'Fpl_CVAL · B1F_TCV10602' });
+
+    const vlXv01 = buildCohrValve3D(false);
+    vlXv01.group.position.set(-5.8, 0.48, 3.65);
+    vlXv01.group.rotation.y = Math.PI / 2;
+    pcwGrp.add(vlXv01.group);
+    clickables.push({ mesh: vlXv01.group, tag: 'B1F_XV10601', type: 'Fpl_XVAL', title: 'Fpl_XVAL · B1F_XV10601 (Drain)' });
+
+    const vlXv02 = buildCohrValve3D(false);
+    vlXv02.group.position.set(-3.3, 1.65, 2.8);
+    pcwGrp.add(vlXv02.group);
+    clickables.push({ mesh: vlXv02.group, tag: 'B1F_XV10602', type: 'Fpl_XVAL', title: 'Fpl_XVAL · B1F_XV10602 (RO Makeup)' });
+
+    const vlXv03 = buildCohrValve3D(false);
+    vlXv03.group.position.set(hePcwX, 1.7, Z_SPLIT);
+    vlXv03.group.rotation.z = Math.PI / 2;
+    pcwGrp.add(vlXv03.group);
+    clickables.push({ mesh: vlXv03.group, tag: 'B1F_XV10603', type: 'Fpl_XVAL', title: 'Fpl_XVAL · B1F_XV10603 (Min-Flow Bypass)' });
+
+    const vlXv04 = buildCohrValve3D(false);
+    vlXv04.group.position.set(hePcwX, 1.7, Z_SPLIT + 0.85);
+    vlXv04.group.rotation.z = Math.PI / 2;
+    pcwGrp.add(vlXv04.group);
+    clickables.push({ mesh: vlXv04.group, tag: 'B1F_XV10604', type: 'Fpl_XVAL', title: 'Fpl_XVAL · B1F_XV10604 (Manual Bypass)' });
+
+    // 2C. EXACT PORT-TO-PORT 90° ORTHOGONAL PIPING + DIRECTIONAL FLOW BEADS!
+    const isP601Run = () => getPlant().equipment['B1F_P601'].status === 'RUNNING';
+    const isTcvOpen = () => getPlant().valves['B1F_TCV10602'].positionPct > 2;
+    const isXv01 = () => getPlant().valves['B1F_XV10601'].openFB;
+    const isXv02 = () => getPlant().valves['B1F_XV10602'].openFB;
+    const isXv03 = () => getPlant().valves['B1F_XV10603'].openFB;
+    const isXv04 = () => getPlant().valves['B1F_XV10604'].openFB;
+
+    // CHW Supply (Dark Teal #009999): Plant Wall -> E-601 LEFT-BOTTOM Port (-2.74, 0.56, -1.48)
+    addPipeWithFlow(
+      pcwGrp, flowTracks,
+      [[-0.6, 3.4, -0.78], [heChwX, 3.4, -0.78], [heChwX, Y_HE_LOW, -0.78], [heChwX, Y_HE_LOW, heFaceZ]],
+      0.085, 0x009999, 0x67e8f9, 5, isTcvOpen
+    );
+    // CHW Return (Bright Cyan #00cfe8): E-601 LEFT-TOP Port (-2.74, 1.72, -1.48) -> TCV-10602 -> Plant Wall
+    addPipeWithFlow(
+      pcwGrp, flowTracks,
+      [[heChwX, Y_HE_HIGH, heFaceZ], [heChwX, Y_HE_HIGH, -1.12], [heChwX, 3.7, -1.12], [-0.6, 3.7, -1.12]],
+      0.085, 0x00cfe8, 0xe0f2fe, 5, isTcvOpen
+    );
+
+    // PCW Suction Bus (Dark Teal #009999): TK-601 + A-601 -> Outer Suction Bus (-8.45) -> P-601 Rear Suction (-7.82, 0.48)
+    addPipeWithFlow(
+      pcwGrp, flowTracks,
+      [[tk601Pos.x, Y_PUMP, tk601Pos.z], [a601Pos.x, Y_PUMP, a601Pos.z], [X_SUCT_BUS, Y_PUMP, a601Pos.z], [X_SUCT_BUS, Y_PUMP, p601Pos.z], [p601Pos.x - 0.62, Y_PUMP, p601Pos.z]],
+      0.095, 0x009999, 0x5eead4, 7, isP601Run
+    );
+    // RO Makeup Water (Sky Blue #38bdf8): DI Room -> XV-10602 -> Suction Bus beside TK-601
+    addPipeWithFlow(
+      pcwGrp, flowTracks,
+      [[-0.6, 1.65, 2.8], [-3.8, 1.65, 2.8], [-3.8, Y_PUMP, 2.8], [tk601Pos.x, Y_PUMP, 2.8]],
+      0.075, 0x38bdf8, 0xe0f2fe, 4, isXv02
+    );
+    // Drain Relief Line: Suction Header -> XV-10601 -> Existing Manhole
+    addPipeWithFlow(
+      pcwGrp, flowTracks,
+      [[-5.8, Y_PUMP, 2.8], [-5.8, Y_PUMP, 4.25], [-5.8, 0.08, 4.25]],
+      0.075, 0x0d9488, 0xfde047, 3, isXv01
+    );
+
+    // P-601 Front Discharge (+X = -6.58, Y=0.48) -> FLT-601 Upper-Left Inlet (-4.82, 1.42)
+    addPipeWithFlow(
+      pcwGrp, flowTracks,
+      [[p601Pos.x + 0.62, Y_PUMP, p601Pos.z], [-5.25, Y_PUMP, p601Pos.z], [-5.25, 1.42, fltPos.z], [fltPos.x - 0.42, 1.42, fltPos.z]],
+      0.09, 0x009999, 0x5eead4, 4, isP601Run
+    );
+    // FLT-601 Lower-Right Outlet (-3.98, 0.56) -> E-601 RIGHT-BOTTOM PCW Warm Inlet (-2.06, 0.56, -1.48)
+    addPipeWithFlow(
+      pcwGrp, flowTracks,
+      [[fltPos.x + 0.42, Y_HE_LOW, fltPos.z], [fltPos.x + 0.42, Y_HE_LOW, -0.35], [hePcwX, Y_HE_LOW, -0.35], [hePcwX, Y_HE_LOW, heFaceZ]],
+      0.09, 0x009999, 0x5eead4, 5, isP601Run
+    );
+
+    // E-601 RIGHT-TOP PCW Cold Supply Outlet (-2.06, 1.72, -1.48) -> TT-10602 -> FIT-10601 -> Split Tee (-2.06, 3.05, +1.65)
+    addPipeWithFlow(
+      pcwGrp, flowTracks,
+      [[hePcwX, Y_HE_HIGH, heFaceZ], [hePcwX, Y_HE_HIGH, -0.55], [hePcwX, Y_SPLIT, -0.55], [hePcwX, Y_SPLIT, Z_SPLIT]],
+      0.095, 0x00cfe8, 0xe0f2fe, 6, isP601Run
+    );
+    // Branch 1 AFTER FIT-10601: Supply Header into Floor-1 Production Cleanroom / CMP Room
+    addPipeWithFlow(
+      pcwGrp, flowTracks,
+      [[hePcwX, Y_SPLIT, Z_SPLIT], [6.8, Y_SPLIT, Z_SPLIT]],
+      0.095, 0x00cfe8, 0xe0f2fe, 7, isP601Run
+    );
+    // Branch 2 AFTER FIT-10601: Parallel Bypass XV-10603 & XV-10604 (Cyan ABOVE, Teal BELOW!)
+    addPipeWithFlow(
+      pcwGrp, flowTracks,
+      [[hePcwX, Y_SPLIT, Z_SPLIT], [hePcwX, 1.7, Z_SPLIT]],
+      0.075, 0x00cfe8, 0xe0f2fe, 2, () => isP601Run() && isXv03()
+    );
+    addPipeWithFlow(
+      pcwGrp, flowTracks,
+      [[hePcwX, 2.45, Z_SPLIT], [hePcwX, 2.45, Z_SPLIT + 0.85], [hePcwX, 1.7, Z_SPLIT + 0.85]],
+      0.075, 0x00cfe8, 0xe0f2fe, 2, () => isP601Run() && isXv04()
+    );
+    addPipeWithFlow(
+      pcwGrp, flowTracks,
+      [[hePcwX, 1.7, Z_SPLIT], [hePcwX, Y_PUMP, Z_SPLIT], [hePcwX, Y_PUMP, 3.55]],
+      0.075, 0x009999, 0x5eead4, 2, () => isP601Run() && isXv03()
+    );
+    addPipeWithFlow(
+      pcwGrp, flowTracks,
+      [[hePcwX, 1.7, Z_SPLIT + 0.85], [hePcwX, Y_PUMP, Z_SPLIT + 0.85], [hePcwX, Y_PUMP, 3.55]],
+      0.075, 0x009999, 0x5eead4, 2, () => isP601Run() && isXv04()
+    );
+
+    // Main PCW Return Header (Dark Teal #009999): Production Rooms -> Corridor Z=3.55 -> Merges Bypass -> A-601!
+    addPipeWithFlow(
+      pcwGrp, flowTracks,
+      [[6.8, 2.55, 3.55], [hePcwX, 2.55, 3.55], [hePcwX, Y_PUMP, 3.55], [a601Pos.x, Y_PUMP, 3.55], [a601Pos.x, Y_PUMP, a601Pos.z]],
+      0.095, 0x009999, 0x5eead4, 9, isP601Run
+    );
 
     // =========================================================================
-    // GROUP 2: FLOOR-1 OVERHEAD CEILING EXHAUST DUCT (Y = 4.5 m) + F-11002A + FA-11002A
+    // 3. OVERHEAD CEILING EXHAUST SYSTEM (EL +4.2m -> F-11002A -> FA-11002A -> STACK)
     // =========================================================================
     const exhGrp = new THREE.Group();
     exhRef.current = exhGrp;
     scene.add(exhGrp);
 
-    const ductMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.38, metalness: 0.35 });
-    // Main Ceiling Rectangular Exhaust Duct running along ceiling above Floor-1 rooms
-    const mainDuct = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.62, 0.68), ductMat);
-    mainDuct.position.set(-1.4, 4.9, -1.2);
+    const isFaRun = () => getPlant().equipment['B1F_FA11002A'].status === 'RUNNING';
+    const ductMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35, metalness: 0.45 });
+
+    // Overhead 1600×850 Red Exhaust Main Duct at EL +4.85m
+    const mainDuct = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.56, 0.72), ductMat);
+    mainDuct.position.set(0.2, 4.85, -1.2);
     mainDuct.castShadow = true;
     exhGrp.add(mainDuct);
 
-    // 4 Vertical Riser Ducts pulling exhaust up from Floor-1 Production Rooms into Ceiling Duct
-    for (const rx of [-6.0, -2.5, 1.0, 3.4]) {
-      const riser = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 3.6, 14), ductMat);
-      riser.position.set(rx, 3.1, -1.2);
-      exhGrp.add(riser);
+    // 4 Branch Extraction Risers climbing from Production Rooms into Overhead Ceiling Duct
+    for (const bx of [-3.4, -0.4, 2.3, 4.8]) {
+      addPipeWithFlow(
+        exhGrp, flowTracks,
+        [[bx, 1.5, -1.2], [bx, 4.85, -1.2]],
+        0.13, 0xdc2626, 0xfef08a, 3, isFaRun
+      );
     }
-
-    // Inline Carbon Filter Box F-11002A on Ceiling Duct
-    const filterBox = new THREE.Mesh(
-      new THREE.BoxGeometry(1.6, 1.15, 1.25),
-      new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.4, metalness: 0.6 })
+    // Flow track along main ceiling duct -> F-11002A -> FA-11002A -> Outdoor Roof Stack
+    addPipeWithFlow(
+      exhGrp, flowTracks,
+      [[-4.6, 4.85, -1.2], [5.8, 4.85, -1.2]],
+      0.05, 0xdc2626, 0xfef08a, 8, isFaRun
     );
-    filterBox.position.set(4.8, 5.1, -1.2);
+
+    // Activated Carbon Filter Housing F-11002A (73,116 m³/h, 700 Pa)
+    const filterBox = new THREE.Mesh(
+      new THREE.BoxGeometry(1.65, 1.25, 1.2),
+      new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.35, metalness: 0.65 })
+    );
+    filterBox.position.set(4.1, 4.95, -1.2);
     filterBox.castShadow = true;
     exhGrp.add(filterBox);
-    registerClick(filterBox, 'Fpl_Sensor', 'B1F_PIT11003', 'Fpl_PIT_Pa · B1F_PIT11003 (Carbon Filter / Duct)');
 
-    // Ceiling Steel Mounting Skid + Authentic COHR2401 Exhaust Fan FA-11002A!
-    const fanObj = buildCohrExhaustFan();
-    fanObj.group.position.set(7.1, 4.3, -1.2);
-    exhGrp.add(fanObj.group);
-    registerClick(fanObj.group, 'Fpl_VFD', 'B1F_FA11002A', 'Fpl_VFD · B1F_FA11002A (Ceiling Exhaust Fan)');
+    // Ceiling Exhaust Centrifugal Blower FA-11002A on EL +4.25m Steel Platform
+    const fanBuild = buildCohrExhaustFan();
+    fanBuild.group.position.set(6.7, 4.25, -1.2);
+    exhGrp.add(fanBuild.group);
+    clickables.push({ mesh: fanBuild.group, tag: 'B1F_FA11002A', type: 'Fpl_VFD', title: 'Fpl_VFD · B1F_FA11002A' });
 
-    // Roof Exhaust Discharge Stack rising vertically out of FA-11002A
-    const stack = new THREE.Mesh(new THREE.BoxGeometry(0.62, 2.2, 0.68), ductMat);
-    stack.position.set(6.82, 7.6, -0.98);
-    exhGrp.add(stack);
+    // Roof Exhaust Discharge Stack
+    addPipeWithFlow(
+      exhGrp, flowTracks,
+      [[6.42, 6.45, -0.98], [6.42, 8.7, -0.98]],
+      0.34, 0x991b1b, 0xfef08a, 3, isFaRun
+    );
 
-    // Animated 3D Flow Particles (Cyan for PCW Supply, Amber-Red for Ceiling EXH)
-    const pcwDrops: THREE.Mesh[] = [];
-    const dropGeo = new THREE.SphereGeometry(0.11, 8, 8);
-    const dropMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-    for (let i = 0; i < 12; i++) {
-      const d = new THREE.Mesh(dropGeo, dropMat);
-      pcwGrp.add(d);
-      pcwDrops.push(d);
-    }
-    const exhDrops: THREE.Mesh[] = [];
-    const exhDropMat = new THREE.MeshBasicMaterial({ color: 0xfca5a5 });
-    for (let i = 0; i < 12; i++) {
-      const d = new THREE.Mesh(dropGeo, exhDropMat);
-      exhGrp.add(d);
-      exhDrops.push(d);
-    }
-
-    // Live 3D Floating Sprite Labels
-    const lblP601 = makeSpriteLabel('P-601 (VFD)', '38.5 Hz', '#22c55e');
-    lblP601.sprite.position.set(-4.0, 3.0, 0.6);
+    // =========================================================================
+    // 4. LIVE FLOATING 3D TELEMETRY LABELS
+    // =========================================================================
+    const lblP601 = makeSpriteLabel('P-601 (PCW VFD)', '45.0 Hz · AUTO', '#22c55e');
+    lblP601.sprite.position.set(p601Pos.x, 2.85, p601Pos.z);
     pcwGrp.add(lblP601.sprite);
 
-    const lblPhe = makeSpriteLabel('E-601 · TT-10601', '22.0 °C', '#38bdf8');
-    lblPhe.sprite.position.set(-7.6, 2.85, 0.6);
-    pcwGrp.add(lblPhe.sprite);
+    const lblE601 = makeSpriteLabel('E-601 PHE · TCV', 'TT2 13.2°C · 58%', '#38bdf8');
+    lblE601.sprite.position.set(e601Pos.x, 3.05, e601Pos.z);
+    pcwGrp.add(lblE601.sprite);
 
-    const lblFa = makeSpriteLabel('FA-11002A (CEILING)', '36.0 Hz', '#22c55e');
-    lblFa.sprite.position.set(7.1, 6.8, -1.2);
+    const lblFlt = makeSpriteLabel('FLT-601 · FIT10601', '23.8 m³/h', '#00cfe8');
+    lblFlt.sprite.position.set(fltPos.x, 2.65, fltPos.z);
+    pcwGrp.add(lblFlt.sprite);
+
+    const lblTk = makeSpriteLabel('TK-601 · PIT10601', '2.15 bar', '#5eead4');
+    lblTk.sprite.position.set(tk601Pos.x, 2.85, tk601Pos.z);
+    pcwGrp.add(lblTk.sprite);
+
+    const lblFa = makeSpriteLabel('FA-11002A (CEILING)', '36.5 Hz · -800 Pa', '#f87171');
+    lblFa.sprite.position.set(6.7, 7.2, -1.2);
     exhGrp.add(lblFa.sprite);
 
-    const lblPit = makeSpriteLabel('F-11002A · PIT-11003', '-350 Pa', '#f87171');
-    lblPit.sprite.position.set(4.8, 6.45, -1.2);
-    exhGrp.add(lblPit.sprite);
+    const lblFltC = makeSpriteLabel('F-11002A CARBON', 'Clog 18%', '#fbbf24');
+    lblFltC.sprite.position.set(4.1, 6.1, -1.2);
+    exhGrp.add(lblFltC.sprite);
 
-    // Raycaster for Click/Tap -> WinCC Faceplate
+    // Raycaster Click / Double-Click Selection
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
-    let downPos = { x: 0, y: 0 };
-    const onPointerDown = (e: PointerEvent) => {
-      downPos = { x: e.clientX, y: e.clientY };
+    let downX = 0;
+    let downY = 0;
+
+    const onPointerDown = (ev: PointerEvent) => {
+      downX = ev.clientX;
+      downY = ev.clientY;
     };
-    const onPointerUp = (e: PointerEvent) => {
-      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+    const onPointerUp = (ev: PointerEvent) => {
+      if (Math.hypot(ev.clientX - downX, ev.clientY - downY) > 6) return;
       const rect = renderer.domElement.getBoundingClientRect();
-      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const targets = clickables.map((c) => c.mesh);
-      const hits = raycaster.intersectObjects(targets, true);
-      if (hits.length > 0) {
-        let cur: THREE.Object3D | null = hits[0].object;
-        while (cur) {
-          const found = clickables.find((c) => c.mesh === cur);
-          if (found) {
-            openFaceplate(found.type, found.tag, found.title);
-            break;
-          }
-          cur = cur.parent;
+      for (const c of clickables) {
+        if (raycaster.intersectObject(c.mesh, true).length > 0) {
+          setSelectedTag(c.tag);
+          openFaceplate(c.type, c.tag, c.title);
+          return;
         }
       }
     };
     renderer.domElement.addEventListener('pointerdown', onPointerDown);
     renderer.domElement.addEventListener('pointerup', onPointerUp);
 
-    // Resize Observer
     const onResize = () => {
       if (!el) return;
       camera.aspect = el.clientWidth / Math.max(1, el.clientHeight);
@@ -640,72 +962,103 @@ export const Gjs3DScreen: React.FC = () => {
     };
     window.addEventListener('resize', onResize);
 
-    // Animation Loop (syncs directly with live Zustand plant state)
-    let rafId = 0;
-    let flowT = 0;
-    const animate = () => {
-      rafId = window.requestAnimationFrame(animate);
-      const st = useGjsStore.getState().plant;
-      const p601 = st.equipment['B1F_P601'];
-      const fa = st.equipment['B1F_FA11002A'];
-      const tt1 = st.sensors['B1F_TT10601'];
-      const pit = st.sensors['B1F_PIT11003'];
+    const tmpVec = new THREE.Vector3();
+    let raf = 0;
+    let lastT = performance.now();
+    let flowClock = 0;
+    let labelAccum = 0;
 
-      flowT += 0.012;
+    const animate = (now: number) => {
+      raf = requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
 
-      // Update P-601 collar color & PCW flow particles
-      const pCol = p601.faulted ? 0xef4444 : p601.status === 'RUNNING' ? 0x22c55e : 0x64748b;
-      p601Obj.statusMat.color.setHex(pCol);
-      p601Obj.statusMat.emissive.setHex(pCol);
-
-      const pRun = p601.status === 'RUNNING';
-      pcwDrops.forEach((d, idx) => {
-        d.visible = pRun;
-        if (!pRun) return;
-        const u = (flowT * (p601.frequencyHz / 35) + idx / pcwDrops.length) % 1;
-        d.position.set(-7.6 + u * 15.4, 2.8, 1.2);
-      });
-
-      // Spin FA-11002A coaxial 6-blade impeller & update ceiling exhaust particles
-      const faCol = fa.faulted ? 0xef4444 : fa.status === 'RUNNING' ? 0x22c55e : 0x64748b;
-      fanObj.statusMat.color.setHex(faCol);
-      fanObj.statusMat.emissive.setHex(faCol);
-      if (fa.status === 'RUNNING' && !fa.faulted) {
-        fanObj.rotor.rotation.x += 0.06 + (fa.frequencyHz / 50) * 0.22;
-      }
-
-      const faRun = fa.status === 'RUNNING';
-      exhDrops.forEach((d, idx) => {
-        d.visible = faRun;
-        if (!faRun) return;
-        const u = (flowT * (fa.frequencyHz / 32) + idx / exhDrops.length) % 1;
-        d.position.set(-7.0 + u * 13.8, 4.9, -1.2);
-      });
-
-      // Update floating 3D sprite labels every ~15 frames
-      if (Math.floor(flowT * 60) % 15 === 0) {
-        lblP601.update('P-601 (1F INDOOR)', p601.faulted ? 'FAULT' : `${p601.frequencyHz.toFixed(1)} Hz`, p601.faulted ? '#ef4444' : '#22c55e');
-        lblPhe.update('E-601 · TT-10601', `${tt1.pv.toFixed(1)} °C`, '#38bdf8');
-        lblFa.update('FA-11002A (CEILING)', fa.faulted ? 'FAULT' : `${fa.frequencyHz.toFixed(1)} Hz`, fa.faulted ? '#ef4444' : '#22c55e');
-        lblPit.update('F-11002A · PIT-11003', `${pit.pv.toFixed(0)} Pa`, '#f87171');
-      }
-
-      // Smooth camera preset lerp
       if (camTargetRef.current) {
         camera.position.lerp(camTargetRef.current.pos, 0.09);
         controls.target.lerp(camTargetRef.current.look, 0.09);
-        if (camera.position.distanceTo(camTargetRef.current.pos) < 0.08) {
-          camTargetRef.current = null;
+        if (camera.position.distanceTo(camTargetRef.current.pos) < 0.08) camTargetRef.current = null;
+      }
+
+      const st = getPlant();
+      const fa = st.equipment['B1F_FA11002A'];
+      const p601 = st.equipment['B1F_P601'];
+
+      if (fa.status === 'RUNNING') {
+        fanBuild.rotor.rotation.x += dt * (fa.frequencyHz / 50) * 14;
+      }
+
+      // Animate 3D flow beads strictly along true physical directions!
+      flowClock += dt * 1.35;
+      const showFlow = flowEnabledRef.current;
+      for (const tr of flowTracks) {
+        const active = showFlow && tr.checkFlow();
+        const spacing = tr.totalLen / tr.beads.length;
+        for (let i = 0; i < tr.beads.length; i++) {
+          const bead = tr.beads[i];
+          bead.visible = active;
+          if (active) {
+            sampleTrack(tr, flowClock + i * spacing, tmpVec);
+            bead.position.copy(tmpVec);
+          }
         }
+      }
+
+      labelAccum += dt;
+      if (labelAccum >= 0.4) {
+        labelAccum = 0;
+        const pCol = p601.faulted ? 0xef4444 : p601.status === 'RUNNING' ? 0x22c55e : 0x64748b;
+        pumpBuild.statusMat.color.setHex(pCol);
+        pumpBuild.statusMat.emissive.setHex(pCol);
+
+        const fCol = fa.faulted ? 0xef4444 : fa.status === 'RUNNING' ? 0x22c55e : 0x64748b;
+        fanBuild.statusMat.color.setHex(fCol);
+        fanBuild.statusMat.emissive.setHex(fCol);
+
+        // Live 3D Valve Actuator Colors
+        const syncValveMat = (mat: THREE.MeshStandardMaterial, tag: string) => {
+          const v = st.valves[tag];
+          if (!v) return;
+          const hex = v.faulted ? 0xef4444 : v.positionPct > 10 ? 0x22c55e : 0x64748b;
+          mat.color.setHex(hex);
+          mat.emissive.setHex(hex);
+        };
+        syncValveMat(vlTcv.actMat, 'B1F_TCV10602');
+        syncValveMat(vlXv01.actMat, 'B1F_XV10601');
+        syncValveMat(vlXv02.actMat, 'B1F_XV10602');
+        syncValveMat(vlXv03.actMat, 'B1F_XV10603');
+        syncValveMat(vlXv04.actMat, 'B1F_XV10604');
+
+        lblP601.update(
+          'P-601 (PCW VFD)',
+          p601.faulted ? 'FAULTED' : `${p601.frequencyHz.toFixed(1)} Hz · ${p601.mode}`,
+          p601.faulted ? '#ef4444' : p601.status === 'RUNNING' ? '#22c55e' : '#94a3b8'
+        );
+        lblE601.update(
+          'E-601 · TCV-10602',
+          `TT2 ${st.sensors['B1F_TT10602'].pv.toFixed(1)}°C · ${st.valves['B1F_TCV10602'].positionPct.toFixed(0)}%`,
+          '#38bdf8'
+        );
+        lblFlt.update(
+          'FLT-601 · FIT10601',
+          `${st.sensors['B1F_FIT10601'].pv.toFixed(1)} m³/h · DPT ${st.sensors['B1F_DPT10601'].pv.toFixed(1)}`,
+          '#00cfe8'
+        );
+        lblTk.update('TK-601 · PIT10601', `${st.sensors['B1F_PIT10601'].pv.toFixed(2)} bar`, '#5eead4');
+        lblFa.update(
+          'FA-11002A (CEILING)',
+          fa.faulted ? 'FAULTED' : `${fa.frequencyHz.toFixed(1)} Hz · ${st.sensors['B1F_PIT11003'].pv.toFixed(0)} Pa`,
+          fa.faulted ? '#ef4444' : fa.status === 'RUNNING' ? '#22c55e' : '#94a3b8'
+        );
+        lblFltC.update('F-11002A CARBON', `Clog ${st.sandbox.carbonFilterClogPct}%`, st.sandbox.carbonFilterClogPct > 50 ? '#ef4444' : '#fbbf24');
       }
 
       controls.update();
       renderer.render(scene, camera);
     };
-    animate();
+    raf = requestAnimationFrame(animate);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      cancelAnimationFrame(raf);
       window.removeEventListener('resize', onResize);
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
@@ -713,69 +1066,471 @@ export const Gjs3DScreen: React.FC = () => {
       renderer.dispose();
       if (renderer.domElement.parentNode === el) el.removeChild(renderer.domElement);
     };
-  }, [openFaceplate]);
+  }, [openFaceplate, setSelectedTag]);
+
+  const activeSop = SOP_MANUALS.find((s) => s.id === activeSopId) ?? null;
+  const currentChallengeDef = activeChallenge
+    ? TRAINING_CHALLENGES.find((c) => c.id === activeChallenge.challengeId) ?? null
+    : null;
 
   return (
-    <div className="p-2.5 md:p-3 space-y-2 pb-20 md:pb-3 h-full flex flex-col font-mono text-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-xs md:text-sm font-bold text-white">
-            GJS2501 3D Digital Twin — Floor 1 Indoor PCW Skid + Overhead Ceiling EXH (`FA-11002A`)
-          </h1>
-          <p className="text-[10.5px] text-slate-400">
-            COHR2401 3D Equipment Models · Drag to Orbit · Scroll/Pinch to Zoom · Click any 3D machine to open WinCC Faceplate
-          </p>
+    <div className="p-2.5 md:p-3 flex flex-col gap-2.5 h-full min-h-[620px] pb-20 md:pb-3">
+      {/* Top 3D & OTS Control Bar */}
+      <div className="bg-[#101c30] border border-[#243b61] rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-cyan-300 font-black flex items-center gap-1 mr-1">
+            <Camera className="w-3.5 h-3.5" /> VIEW:
+          </span>
+          {(
+            [
+              ['full', 'Full 1F'],
+              ['pcw', 'PCW Skid'],
+              ['exh', 'Ceiling EXH'],
+              ['top', 'Top Plan'],
+            ] as [Gjs3DCamPreset, string][]
+          ).map(([id, lbl]) => (
+            <button
+              key={id}
+              onClick={() => requestCamPreset(id)}
+              className={`px-2 py-1 rounded border font-bold cursor-pointer ${
+                camPreset === id
+                  ? 'bg-cyan-400 border-white text-slate-950 font-black'
+                  : 'bg-[#162642] border-[#2c456e] text-slate-200 hover:border-cyan-400'
+              }`}
+            >
+              {lbl}
+            </button>
+          ))}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          {(
-            [
-              ['full', 'Full Floor 1'],
-              ['pcw', 'PCW Machine Rm'],
-              ['exh', 'Ceiling EXH Duct'],
-              ['top', 'Top Plan'],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              onClick={() => applyPreset(id)}
-              className={`px-2 py-1 rounded border text-[10.5px] font-bold flex items-center gap-1 cursor-pointer ${
-                camPreset === id
-                  ? 'bg-cyan-600 border-cyan-300 text-white'
-                  : 'bg-[#0f1a2d] border-[#223552] text-slate-300 hover:text-white'
-              }`}
-            >
-              <Camera className="w-3 h-3" /> {label}
-            </button>
-          ))}
+          <span className="text-slate-400 font-bold flex items-center gap-1">
+            <Layers className="w-3.5 h-3.5" /> LAYERS:
+          </span>
           <button
-            onClick={() => applyPreset('full')}
-            className="p-1.5 rounded bg-[#0f1a2d] border border-[#223552] text-slate-300 hover:text-white cursor-pointer"
-            title="Reset Camera"
+            onClick={() => setShowPcw((v) => !v)}
+            className={`px-2 py-1 rounded border font-bold cursor-pointer ${
+              showPcw ? 'bg-teal-500/25 border-teal-400 text-teal-200' : 'bg-slate-900 border-slate-700 text-slate-500 line-through'
+            }`}
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            1F PCW
+          </button>
+          <button
+            onClick={() => setShowExh((v) => !v)}
+            className={`px-2 py-1 rounded border font-bold cursor-pointer ${
+              showExh ? 'bg-rose-500/25 border-rose-400 text-rose-200' : 'bg-slate-900 border-slate-700 text-slate-500 line-through'
+            }`}
+          >
+            Ceiling EXH
+          </button>
+          <button
+            onClick={() => setShowShell((v) => !v)}
+            className={`px-2 py-1 rounded border font-bold cursor-pointer flex items-center gap-1 ${
+              showShell ? 'bg-sky-500/25 border-sky-400 text-sky-200' : 'bg-slate-900 border-slate-700 text-slate-500 line-through'
+            }`}
+          >
+            <Eye className="w-3 h-3" /> Building
+          </button>
+          <button
+            onClick={() => setFlowEnabled((v) => !v)}
+            className={`px-2 py-1 rounded border font-bold cursor-pointer ${
+              flowEnabled ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200' : 'bg-slate-900 border-slate-700 text-slate-500'
+            }`}
+          >
+            Flow {flowEnabled ? 'ON' : 'OFF'}
           </button>
         </div>
       </div>
 
-      {/* Layer Visibility Bar */}
-      <div className="flex flex-wrap items-center gap-2 text-[10.5px] bg-[#0f1a2d] border border-[#223552] rounded px-2.5 py-1.5">
-        <span className="text-slate-400 font-bold flex items-center gap-1"><Layers className="w-3.5 h-3.5" /> Layers:</span>
-        <button onClick={() => setShowShell(!showShell)} className={`px-2 py-0.5 rounded border font-bold cursor-pointer flex items-center gap-1 ${showShell ? 'bg-slate-700 border-slate-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-500'}`}>
-          <Eye className="w-3 h-3" /> Building Shell (1F + Ceiling)
-        </button>
-        <button onClick={() => setShowPcw(!showPcw)} className={`px-2 py-0.5 rounded border font-bold cursor-pointer flex items-center gap-1 ${showPcw ? 'bg-cyan-900 border-cyan-400 text-cyan-100' : 'bg-slate-900 border-slate-700 text-slate-500'}`}>
-          <Eye className="w-3 h-3" /> PCW Indoor Skid
-        </button>
-        <button onClick={() => setShowExh(!showExh)} className={`px-2 py-0.5 rounded border font-bold cursor-pointer flex items-center gap-1 ${showExh ? 'bg-rose-900 border-rose-400 text-rose-100' : 'bg-slate-900 border-slate-700 text-slate-500'}`}>
-          <Eye className="w-3 h-3" /> Ceiling EXH Duct &amp; FA-11002A
-        </button>
-      </div>
+      {/* Main Split Studio: Left 3D Viewport (67%) + Right 3-Tab COHR2401 SOP/Challenges Panel (33%) */}
+      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 overflow-y-auto lg:overflow-hidden">
+        {/* LEFT: 3D Scene + Legend Strip */}
+        <div className="lg:col-span-8 flex flex-col gap-2 min-h-[380px] lg:min-h-0">
+          <div className="relative flex-1 min-h-[340px] rounded-lg overflow-hidden border-2 border-[#243b61] bg-[#0b1320]">
+            <div ref={mountRef} className="w-full h-full" />
+            <div className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded bg-slate-950/85 border border-slate-700 text-[10px] font-mono text-slate-300 pointer-events-none">
+              Drag: Rotate · Scroll: Zoom · Click any 3D Pump / PHE / Valve / Fan to open WinCC Faceplate
+            </div>
+          </div>
 
-      <div
-        ref={mountRef}
-        className="flex-1 min-h-[420px] md:min-h-[520px] rounded-md border-2 border-[#263f63] overflow-hidden relative shadow-2xl"
-      />
+          <div className="bg-[#101c30] border border-[#243b61] rounded-lg px-3 py-1.5 shrink-0 flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px]">
+            <div className="flex flex-wrap items-center gap-3 text-slate-300">
+              <span className="font-bold text-white">3D PORT LEGEND:</span>
+              <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#00cfe8]" />PCWS / CHWR</span>
+              <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#009999]" />PCWR / CHWS</span>
+              <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#38bdf8]" />RO Makeup</span>
+              <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#dc2626]" />Ceiling EXH</span>
+            </div>
+            {selectedTag && (
+              <span className="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400 text-cyan-200 font-bold">
+                Selected: {selectedTag}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* RIGHT: Exact COHR2401 3-Tab Panel (Explore / SOP Manuals / Timed Challenges) */}
+        <div className="lg:col-span-4 bg-[#101c30] border border-[#243b61] rounded-lg flex flex-col min-h-[380px] lg:min-h-0 overflow-hidden">
+          <div className="grid grid-cols-3 border-b border-[#243b61] bg-[#0c1627] font-mono text-[11px] font-bold shrink-0">
+            <button
+              onClick={() => setPanelTab('explore')}
+              className={`py-2.5 flex items-center justify-center gap-1 cursor-pointer border-b-2 transition ${
+                panelTab === 'explore'
+                  ? 'border-cyan-400 text-cyan-300 bg-[#13243f]'
+                  : 'border-transparent text-slate-400 hover:text-white'
+              }`}
+            >
+              <Compass className="w-3.5 h-3.5" /> Explore
+            </button>
+            <button
+              onClick={() => setPanelTab('sop')}
+              className={`py-2.5 flex items-center justify-center gap-1 cursor-pointer border-b-2 transition ${
+                panelTab === 'sop'
+                  ? 'border-sky-400 text-sky-300 bg-[#13243f]'
+                  : 'border-transparent text-slate-400 hover:text-white'
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5" /> SOP ({SOP_MANUALS.length})
+            </button>
+            <button
+              onClick={() => setPanelTab('challenge')}
+              className={`py-2.5 flex items-center justify-center gap-1 cursor-pointer border-b-2 transition ${
+                panelTab === 'challenge'
+                  ? 'border-amber-400 text-amber-300 bg-[#13243f]'
+                  : 'border-transparent text-slate-400 hover:text-white'
+              }`}
+            >
+              <Award className="w-3.5 h-3.5" /> Challenges ({TRAINING_CHALLENGES.length})
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-3 space-y-3 text-xs">
+            {/* TAB 1: EXPLORE LIVE TELEMETRY */}
+            {panelTab === 'explore' && (
+              <>
+                <div className="p-2.5 rounded-md bg-[#0b1424] border border-[#243b61] space-y-2">
+                  <div className="font-mono font-black text-cyan-300 text-xs">
+                    GJS2501 Floor 1 — Indoor PCW + Ceiling EXH
+                  </div>
+                  <div className="text-[11px] text-slate-300 leading-relaxed">
+                    Mô hình 3D khớp 100% cổng vào/ra của bản vẽ <strong className="text-white">GJS2501-P&amp;ID-PCW-001</strong>,{' '}
+                    <strong className="text-white">GJS2501-P&amp;ID-GEX-001</strong> &amp; thiết kế PCW Nhà 5 COHR2401.
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      onClick={() => setActiveScreen('gjs_pcw')}
+                      className="py-1.5 px-2 rounded bg-teal-400 hover:bg-teal-300 text-slate-950 font-mono font-black text-[11px] flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" /> Open 2D PCW
+                    </button>
+                    <button
+                      onClick={() => setActiveScreen('gjs_exh')}
+                      className="py-1.5 px-2 rounded bg-rose-400 hover:bg-rose-300 text-slate-950 font-mono font-black text-[11px] flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" /> Open 2D EXH
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="text-[10.5px] font-mono font-bold uppercase tracking-wider text-slate-400">
+                    Live Floor-1 Telemetry (6 Sensors)
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {Object.values(plant.sensors).map((s) => {
+                      const lvl = s.alarms.activeLevel;
+                      const badge =
+                        lvl === 'HHA' || lvl === 'LLA' || lvl === 'FAULT'
+                          ? 'border-rose-500 bg-rose-950/60 text-rose-200'
+                          : lvl === 'HA' || lvl === 'LA'
+                          ? 'border-amber-400 bg-amber-950/50 text-amber-200'
+                          : 'border-emerald-700/70 bg-[#0d192b] text-emerald-300';
+                      return (
+                        <button
+                          key={s.tag}
+                          onClick={() => openFaceplate('Fpl_Sensor', s.tag, `Fpl_Sensor · ${s.tag}`)}
+                          className={`p-2 rounded border font-mono text-left cursor-pointer hover:brightness-110 ${badge}`}
+                        >
+                          <div className="text-[10px] text-slate-400 truncate">{s.tag}</div>
+                          <div className="text-sm font-black">
+                            {s.pv.toFixed(s.decimals)} <span className="text-[10px] font-semibold">{s.unit}</span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* TAB 2: INTERACTIVE SOP MANUALS */}
+            {panelTab === 'sop' && (
+              <>
+                {!activeSop ? (
+                  <div className="space-y-2">
+                    <div className="p-2 rounded bg-sky-950/40 border border-sky-500/40 text-[11px] text-sky-200">
+                      Bộ {SOP_MANUALS.length} quy trình SOP biên soạn trực tiếp từ P&amp;ID GJS2501 &amp; logic PLC TIA Portal V18 (chuẩn COHR2401).
+                    </div>
+                    {SOP_MANUALS.map((sop) => {
+                      const doneSteps = sop.steps.filter((st) => st.checkDone(plant)).length;
+                      return (
+                        <div
+                          key={sop.id}
+                          className="p-2.5 rounded-lg bg-[#0c1627] border border-[#243b61] hover:border-sky-400 transition space-y-1.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-mono font-black text-[10px]">
+                              {sop.code} · {sop.system}
+                            </span>
+                            <span className="text-[10px] font-mono text-emerald-300 font-bold">
+                              {doneSteps}/{sop.steps.length} Done
+                            </span>
+                          </div>
+                          <div className="font-bold text-white text-xs">{sop.title}</div>
+                          <div className="text-[11px] text-slate-400 leading-snug">{sop.objective}</div>
+                          <button
+                            onClick={() => startSop(sop.id)}
+                            className="w-full py-1.5 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 font-mono font-black text-[11px] flex items-center justify-center gap-1 cursor-pointer"
+                          >
+                            <Play className="w-3 h-3" /> Start Step-by-Step Guide
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-mono font-black text-[11px]">
+                        {activeSop.code}
+                      </span>
+                      <button
+                        onClick={stopSop}
+                        className="text-[11px] font-mono text-slate-300 hover:text-white underline cursor-pointer"
+                      >
+                        ← SOP List
+                      </button>
+                    </div>
+                    <div className="font-bold text-white text-sm">{activeSop.title}</div>
+                    <div className="text-[10.5px] font-mono text-slate-400">Source: {activeSop.sourceRef}</div>
+
+                    <div className="space-y-2">
+                      {activeSop.steps.map((step, idx) => {
+                        const isDone = step.checkDone(plant);
+                        const isCurrent = idx === activeSopStepIndex;
+                        return (
+                          <div
+                            key={step.id}
+                            onClick={() => {
+                              setSopStepIndex(idx);
+                              requestCamPreset(step.camPreset);
+                            }}
+                            className={`p-2.5 rounded-lg border cursor-pointer transition space-y-1.5 ${
+                              isCurrent
+                                ? 'bg-[#152847] border-sky-400'
+                                : isDone
+                                ? 'bg-emerald-950/25 border-emerald-700/60'
+                                : 'bg-[#0c1627] border-[#243b61]'
+                            }`}
+                          >
+                            <div className="flex items-start gap-2">
+                              {isDone ? (
+                                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                              ) : (
+                                <Circle className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
+                              )}
+                              <div className="font-bold text-slate-100 text-[11.5px]">
+                                Step {idx + 1}: {step.title}
+                              </div>
+                            </div>
+                            <p className="text-[11px] text-slate-300 leading-relaxed pl-6">{step.instruction}</p>
+                            {step.safetyNote && (
+                              <div className="ml-6 p-1.5 rounded bg-amber-950/40 border border-amber-500/40 text-[10.5px] text-amber-200 flex items-start gap-1.5">
+                                <ShieldAlert className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+                                <span>{step.safetyNote}</span>
+                              </div>
+                            )}
+                            <div className="pl-6 pt-1">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSopStepIndex(idx);
+                                  if (step.targetTag && step.targetFaceplateType) {
+                                    locateAndNavigate({
+                                      screen: step.targetScreen,
+                                      tag: step.targetTag,
+                                      label: step.title,
+                                      faceplateType: step.targetFaceplateType,
+                                      faceplateTitle: `${step.targetFaceplateType} · ${step.targetTag}`,
+                                    });
+                                  } else {
+                                    setActiveScreen(step.targetScreen);
+                                  }
+                                }}
+                                className="px-2.5 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/70 text-cyan-200 font-mono font-bold text-[10.5px] inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <ExternalLink className="w-3 h-3" /> Open 2D SCADA
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* TAB 3: TIMED OTS CHALLENGES */}
+            {panelTab === 'challenge' && (
+              <>
+                {currentChallengeDef && activeChallenge ? (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono font-black text-[11px]">
+                        {currentChallengeDef.code} · {currentChallengeDef.system}
+                      </span>
+                      <button
+                        onClick={stopChallenge}
+                        className="text-[11px] font-mono text-slate-300 hover:text-white underline cursor-pointer"
+                      >
+                        ← Challenge List
+                      </button>
+                    </div>
+
+                    {(() => {
+                      const elapsed =
+                        (activeChallenge.finishedAtSimTimeSec ?? plant.simTimeSec) -
+                        activeChallenge.startedSimTimeSec;
+                      const remaining = Math.max(0, activeChallenge.durationSec - elapsed);
+                      return (
+                        <div
+                          className={`p-3 rounded-lg border font-mono text-center space-y-1 ${
+                            activeChallenge.status === 'PASSED'
+                              ? 'bg-emerald-950/70 border-emerald-400 text-emerald-200'
+                              : activeChallenge.status === 'FAILED'
+                              ? 'bg-rose-950/70 border-rose-400 text-rose-200'
+                              : 'bg-[#0c1627] border-cyan-500 text-cyan-200'
+                          }`}
+                        >
+                          <div className="flex items-center justify-center gap-2 text-base font-black">
+                            {activeChallenge.status === 'PASSED' ? (
+                              <>
+                                <Award className="w-5 h-5 text-emerald-400" /> RESULT: PASSED
+                              </>
+                            ) : activeChallenge.status === 'FAILED' ? (
+                              <>
+                                <XCircle className="w-5 h-5 text-rose-400" /> RESULT: FAILED
+                              </>
+                            ) : (
+                              <>
+                                <Clock className="w-5 h-5 text-cyan-300" /> TIME LEFT: {formatCountdown(remaining)}
+                              </>
+                            )}
+                          </div>
+                          <div className="text-[10.5px] text-slate-300">
+                            {activeChallenge.status === 'RUNNING'
+                              ? 'Mở màn hình 2D PCW/EXH hoặc Sandbox để xử lý sự cố và Ack Alarm!'
+                              : `Completed in ${Math.round(elapsed)}s simulation time`}
+                          </div>
+                        </div>
+                      );
+                    })()}
+
+                    <div className="p-2.5 rounded-lg bg-rose-950/35 border border-rose-500/50 space-y-1">
+                      <div className="font-mono font-black text-rose-300 text-[11px] flex items-center gap-1.5">
+                        <AlertTriangle className="w-3.5 h-3.5" /> FAULT SCENARIO:
+                      </div>
+                      <p className="text-[11px] text-slate-200 leading-relaxed">{currentChallengeDef.scenarioDesc}</p>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="text-[10.5px] font-mono font-bold uppercase text-slate-400">
+                        Auto-Grading Criteria (3 Live Tags)
+                      </div>
+                      {currentChallengeDef.criteria.map((cr) => {
+                        const ok = cr.check(plant);
+                        return (
+                          <div
+                            key={cr.id}
+                            className={`p-2 rounded border font-mono text-[11px] flex items-center gap-2 ${
+                              ok
+                                ? 'bg-emerald-950/45 border-emerald-500 text-emerald-200 font-bold'
+                                : 'bg-[#0c1627] border-slate-700 text-slate-300'
+                            }`}
+                          >
+                            {ok ? (
+                              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                            ) : (
+                              <Circle className="w-4 h-4 text-slate-500 shrink-0" />
+                            )}
+                            <span>{cr.label}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <details className="p-2 rounded bg-[#0c1627] border border-slate-700 text-[11px] text-slate-300">
+                      <summary className="cursor-pointer font-mono font-bold text-amber-300">View SOP Hint</summary>
+                      <p className="mt-1.5 leading-relaxed text-slate-200">{currentChallengeDef.expectedAction}</p>
+                    </details>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        onClick={() =>
+                          locateAndNavigate({
+                            screen: currentChallengeDef.scadaScreen,
+                            tag: currentChallengeDef.focusTag,
+                            label: currentChallengeDef.title,
+                            faceplateType: currentChallengeDef.focusFaceplateType,
+                            faceplateTitle: `${currentChallengeDef.focusFaceplateType} · ${currentChallengeDef.focusTag}`,
+                          })
+                        }
+                        className="py-2 rounded bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-mono font-black text-[11px] flex items-center justify-center gap-1 cursor-pointer"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" /> Open SCADA
+                      </button>
+                      <button
+                        onClick={() => startChallenge(currentChallengeDef.id)}
+                        className="py-2 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-mono font-bold text-[11px] flex items-center justify-center gap-1 cursor-pointer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" /> Restart
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="p-2 rounded bg-amber-950/35 border border-amber-500/40 text-[11px] text-amber-100">
+                      Mỗi bài thử thách OTS kéo dài <strong>4 phút</strong> (hỗ trợ tua nhanh 5x/10x trên TopBar), tự bơm sự cố thực vào hệ PCW/EXH và chấm <strong>PASSED / FAILED</strong> theo 3 tiêu chí Tag.
+                    </div>
+                    {TRAINING_CHALLENGES.map((ch) => (
+                      <div
+                        key={ch.id}
+                        className="p-2.5 rounded-lg bg-[#0c1627] border border-[#243b61] hover:border-amber-400 transition space-y-1.5"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono font-black text-[10px]">
+                            {ch.code} · {ch.system}
+                          </span>
+                          <span className="text-[10px] font-mono text-slate-400">4 min · 3 criteria</span>
+                        </div>
+                        <div className="font-bold text-white text-xs">{ch.title}</div>
+                        <div className="text-[11px] text-slate-400 line-clamp-2">{ch.scenarioDesc}</div>
+                        <button
+                          onClick={() => startChallenge(ch.id)}
+                          className="w-full py-1.5 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 font-mono font-black text-[11px] flex items-center justify-center gap-1 cursor-pointer"
+                        >
+                          <Play className="w-3 h-3" /> Start Challenge
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

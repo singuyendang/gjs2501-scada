@@ -30,18 +30,19 @@ export const GjsExhScreen: React.FC = () => {
   const isRun = fa.status === 'RUNNING';
   const isLocal = fa.remote === false;
   const col = statusColor(fa.status);
-  const filterDpPa = Math.round(45 + plant.sandbox.carbonFilterClogPct * 2.4 * (fa.frequencyHz / 50));
+  // GJS2501-P&ID-GEX-001: F-11002A design ΔP 700 Pa @ 73,116 m³/h
+  const filterDpPa = Math.round(140 + plant.sandbox.carbonFilterClogPct * 6.8 * (fa.frequencyHz / 50));
 
   return (
     <div className="p-2.5 md:p-3 space-y-2.5 pb-20 md:pb-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-xs md:text-sm font-bold text-white font-mono">
-            GJS2501 Floor 1 (Overhead Ceiling Duct) · Process Exhaust System (`Scr_GJS_EXH.Pdl`)
+            GJS2501 Floor 1 (Overhead Ceiling Duct) · General Exhaust System (`Scr_GJS_EXH.Pdl` · P&amp;ID-GEX-001 Rev 02)
           </h1>
           <p className="text-[10.5px] md:text-[11px] font-mono text-slate-400">
-            Duct Static Press PIT-11003: {pit.pv.toFixed(0)} Pa (SP: {pid.sp.toFixed(0)} Pa) ·
-            Ceiling Fan FA-11002A: {fa.status} ({fa.frequencyHz.toFixed(1)} Hz · {fa.mode}) ·
+            Duct Static Press PIT-11003: {pit.pv.toFixed(0)} Pa (SP: {pid.sp.toFixed(0)} Pa · Range -2500..0 Pa) ·
+            Ceiling Fan FA-11002A (73,116 m³/h): {fa.status} ({fa.frequencyHz.toFixed(1)} Hz · {fa.mode}) ·
             Carbon Filter F-11002A ΔP: {filterDpPa} Pa
           </p>
         </div>
@@ -98,12 +99,12 @@ export const GjsExhScreen: React.FC = () => {
             ROOF STACK
           </text>
 
-          {/* 4 FLOOR-1 EXHAUST EXTRACTION ROOMS (Matching COHR2401 process room boxes) */}
+          {/* 4 FLOOR-1 EXHAUST EXTRACTION ROOMS (Exact GJS2501-P&ID-GEX-001 Rev 02 rooms & airflows!) */}
           {[
-            { x: 74, title: 'CMP ROOM', sub: 'Polishing Wet Bench', flow: '2,200 CMH' },
-            { x: 254, title: 'CLEAN & MACHINE RM', sub: 'Process Hood Tap', flow: '1,800 CMH' },
-            { x: 434, title: 'PLATING ROOM', sub: 'Fume Extraction', flow: '2,400 CMH' },
-            { x: 594, title: 'PCBA ROOM', sub: 'Solder Fume Hood', flow: '1,600 CMH' },
+            { x: 74, title: 'CMP ROOM (1600×850)', sub: 'Dicing · Wet Bench B · CMP A/B', flow: '4,260 m³/h' },
+            { x: 254, title: 'CLEAN & MACHINE RM', sub: 'Oven A/B · Wet Bench A · Scrubber', flow: '9,820 m³/h' },
+            { x: 434, title: 'PLATING ROOM (1250×700)', sub: 'Scrubbers Line A/B · Tank A', flow: '49,210 m³/h' },
+            { x: 594, title: 'PCBA ROOM (Ø450)', sub: 'Reflow A · Oven C/D · Bench D', flow: '9,826 m³/h' },
           ].map((rm) => (
             <g key={rm.title} transform={`translate(${rm.x}, 344)`}>
               <rect x={0} y={0} width={132} height={62} rx={3} fill="#f8fafc" stroke="#334155" strokeWidth={1.3} />

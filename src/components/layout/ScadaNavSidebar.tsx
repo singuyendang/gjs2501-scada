@@ -25,10 +25,10 @@ const GJS_NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    title: '3D Twin',
+    title: '3D & OTS',
     theme: 'blue',
     items: [
-      { id: 'gjs_3d_twin', label: '3D PLANT', scada: '3D Floor-1 PCW + Overhead Ceiling EXH' },
+      { id: 'gjs_3d_twin', label: '3D & SOP', scada: '3D Floor-1 PCW/EXH + Interactive SOP & Timed Challenges' },
     ],
   },
   {

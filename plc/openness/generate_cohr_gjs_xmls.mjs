@@ -103,12 +103,12 @@ ${membersXml}
 }
 
 const GJS_SENSORS = [
-  { tag: 'B1F_FIT10601', io: 'B1F_FIT10601_PV', min: 0.0, max: 30.0, hha: 28.0, ha: 24.0, la: 3.0, lla: 1.0, comment: 'PCW Supply Flow Meter FIT-10601 (m3/h)' },
-  { tag: 'B1F_TT10601',  io: 'B1F_TT10601_PV',  min: 0.0, max: 50.0, hha: 30.0, ha: 26.0, la: 16.0, lla: 12.0, comment: 'PCW Supply Temp TT-10601 (degC)' },
-  { tag: 'B1F_PIT10601', io: 'B1F_PIT10601_PV', min: 0.0, max: 10.0, hha: 5.5,  ha: 4.5,  la: 1.5, lla: 0.8, comment: 'PCW Supply Pressure PIT-10601 (bar)' },
-  { tag: 'B1F_TT10602',  io: 'B1F_TT10602_PV',  min: 0.0, max: 50.0, hha: 38.0, ha: 33.0, la: 18.0, lla: 14.0, comment: 'PCW Return Temp TT-10602 (degC)' },
-  { tag: 'B1F_DPT10601', io: 'B1F_DPT10601_PV', min: 0.0, max: 6.0,  hha: 4.5,  ha: 3.8,  la: 1.0, lla: 0.4, comment: 'PCW Diff Pressure DPT-10601 (bar)' },
-  { tag: 'B1F_PIT11003', io: 'B1F_PIT11003_PV', min: -1000.0, max: 1000.0, hha: -50.0, ha: -150.0, la: -600.0, lla: -750.0, comment: 'GEX Duct Static Pressure PIT-11003 (Pa)' },
+  { tag: 'B1F_FIT10601', io: 'B1F_FIT10601_PV', min: 0.0, max: 40.0, hha: 36.0, ha: 32.0, la: 4.0, lla: 1.5, comment: 'PCW Supply Flow Meter FIT-10601 (m3/h)' },
+  { tag: 'B1F_TT10601',  io: 'B1F_TT10601_PV',  min: 0.0, max: 60.0, hha: 38.0, ha: 34.0, la: 14.0, lla: 10.0, comment: 'PCW Return Header Temp TT-10601 (degC)' },
+  { tag: 'B1F_PIT10601', io: 'B1F_PIT10601_PV', min: 0.0, max: 10.0, hha: 4.5,  ha: 3.5,  la: 1.5, lla: 0.8, comment: 'PCW Suction Header Pressure PIT-10601 (bar)' },
+  { tag: 'B1F_TT10602',  io: 'B1F_TT10602_PV',  min: 0.0, max: 60.0, hha: 30.0, ha: 25.0, la: 10.0, lla: 8.0, comment: 'PCW PHE Outlet Supply Temp TT-10602 (degC)' },
+  { tag: 'B1F_DPT10601', io: 'B1F_DPT10601_PV', min: 0.0, max: 6.0,  hha: 5.6,  ha: 5.2,  la: 1.5, lla: 0.8, comment: 'PCW Diff Pressure DPT-10601 (bar, SP 4.5)' },
+  { tag: 'B1F_PIT11003', io: 'B1F_PIT11003_PV', min: -2500.0, max: 0.0, hha: -100.0, ha: -250.0, la: -1600.0, lla: -2000.0, comment: 'GEX Duct Static Pressure PIT-11003 (Pa)' },
 ];
 
 const analogMembers = GJS_SENSORS.map(s => `    <Member Name="${s.tag}" Datatype="&quot;Sensor&quot;" Remanence="NonRetain" Accessibility="Public">
@@ -186,9 +186,9 @@ const spMember = `    <Member Name="PID" Datatype="Array[1..10] of Real" Remanen
         <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
         <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
       </AttributeList>
-      <Subelement Path="1"><Comment><MultiLanguageText Lang="en-US">B1F_P601_PID</MultiLanguageText></Comment><StartValue>2.5</StartValue></Subelement>
-      <Subelement Path="2"><Comment><MultiLanguageText Lang="en-US">B1F_TCV10602_PID</MultiLanguageText></Comment><StartValue>22.0</StartValue></Subelement>
-      <Subelement Path="3"><Comment><MultiLanguageText Lang="en-US">B1F_FA11002A_PID</MultiLanguageText></Comment><StartValue>-350.0</StartValue></Subelement>
+      <Subelement Path="1"><Comment><MultiLanguageText Lang="en-US">B1F_P601_PID (DPT10601)</MultiLanguageText></Comment><StartValue>4.5</StartValue></Subelement>
+      <Subelement Path="2"><Comment><MultiLanguageText Lang="en-US">B1F_TCV10602_PID (TT10602)</MultiLanguageText></Comment><StartValue>13.0</StartValue></Subelement>
+      <Subelement Path="3"><Comment><MultiLanguageText Lang="en-US">B1F_FA11002A_PID (PIT11003)</MultiLanguageText></Comment><StartValue>-800.0</StartValue></Subelement>
     </Member>`;
 writeXml('DB_Global/SetPoint.xml', makeGlobalDb('SetPoint', 4, spMember));
 
@@ -486,11 +486,11 @@ writeXml('2_Sequence/FC_EXH.xml', makeFc('FC_EXH', 31, 'LAD', fcExhUnits));
 
 const fcPcwUnits = [
   {
-    title: 'PCW Main Header Valve XV-10602 Auto Open',
-    comment: 'Open XV-10602 automatically when PCW pump P-601 is in AUTO mode',
+    title: 'PCW Pump P-601 Auto Start Sequence',
+    comment: 'Start P-601 automatically when pump is in AUTO mode (matching COHR2401 B5 FC_PCW)',
     body: `  <Parts>
     <Access Scope="GlobalVariable" UId="21"><Symbol><Component Name="B1F_P601" /><Component Name="Mode" /></Symbol></Access>
-    <Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="B1F_XV10602" /><Component Name="A_Open" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="B1F_P601" /><Component Name="A_Start" /></Symbol></Access>
     <Part Name="Contact" UId="23" />
     <Part Name="Coil" UId="24" />
   </Parts>
@@ -502,37 +502,11 @@ const fcPcwUnits = [
   </Wires>`,
   },
   {
-    title: 'PCW Pump P-601 Auto Start (with Discharge Flow Path Permissive)',
-    comment: 'Start P-601 in AUTO when main header XV-10602 or bypass XV-10601 is open',
-    body: `  <Parts>
-    <Access Scope="GlobalVariable" UId="21"><Symbol><Component Name="B1F_P601" /><Component Name="Mode" /></Symbol></Access>
-    <Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="B1F_XV10602_OPN" /></Symbol></Access>
-    <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="B1F_XV10601_OPN" /></Symbol></Access>
-    <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="B1F_P601" /><Component Name="A_Start" /></Symbol></Access>
-    <Part Name="Contact" UId="25" />
-    <Part Name="Contact" UId="26" />
-    <Part Name="Contact" UId="27" />
-    <Part Name="O" UId="28"><TemplateValue Name="Card" Type="Cardinality">2</TemplateValue></Part>
-    <Part Name="Coil" UId="29" />
-  </Parts>
-  <Wires>
-    <Wire UId="30"><Powerrail /><NameCon UId="25" Name="in" /></Wire>
-    <Wire UId="31"><IdentCon UId="21" /><NameCon UId="25" Name="operand" /></Wire>
-    <Wire UId="32"><NameCon UId="25" Name="out" /><NameCon UId="26" Name="in" /><NameCon UId="27" Name="in" /></Wire>
-    <Wire UId="33"><IdentCon UId="22" /><NameCon UId="26" Name="operand" /></Wire>
-    <Wire UId="34"><NameCon UId="26" Name="out" /><NameCon UId="28" Name="in1" /></Wire>
-    <Wire UId="35"><IdentCon UId="23" /><NameCon UId="27" Name="operand" /></Wire>
-    <Wire UId="36"><NameCon UId="27" Name="out" /><NameCon UId="28" Name="in2" /></Wire>
-    <Wire UId="37"><NameCon UId="28" Name="out" /><NameCon UId="29" Name="in" /></Wire>
-    <Wire UId="38"><IdentCon UId="24" /><NameCon UId="29" Name="operand" /></Wire>
-  </Wires>`,
-  },
-  {
-    title: 'PCW Over-Pressure Bypass XV-10601 Auto Open (PIT-10601 > 4.5 bar)',
-    comment: 'Open bypass valve XV-10601 if PCW supply pressure exceeds 4.5 bar',
+    title: 'PCW Drain Relief XV-10601 Auto Open (I-10603: PIT-10601 > 3.5 bar)',
+    comment: 'Open drain relief valve XV-10601 to manhole if PCW suction pressure PIT-10601 exceeds 3.5 bar',
     body: `  <Parts>
     <Access Scope="GlobalVariable" UId="21"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT10601" /><Component Name="PV" /></Symbol></Access>
-    <Access Scope="LiteralConstant" UId="22"><Constant><ConstantType>Real</ConstantType><ConstantValue>4.5</ConstantValue></Constant></Access>
+    <Access Scope="LiteralConstant" UId="22"><Constant><ConstantType>Real</ConstantType><ConstantValue>3.5</ConstantValue></Constant></Access>
     <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="B1F_XV10601" /><Component Name="A_Open" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="B1F_XV10601" /><Component Name="A_Close" /></Symbol></Access>
     <Part Name="Gt" UId="25"><TemplateValue Name="SrcType" Type="Type">Real</TemplateValue></Part>
@@ -549,14 +523,102 @@ const fcPcwUnits = [
   </Wires>`,
   },
   {
-    title: 'PCW Over-Pressure Bypass XV-10601 Auto Close (PIT-10601 < 3.8 bar)',
-    comment: 'Close bypass valve XV-10601 when PCW supply pressure returns below 3.8 bar',
+    title: 'PCW Drain Relief XV-10601 Auto Close (PIT-10601 < 2.8 bar)',
+    comment: 'Close drain relief valve XV-10601 when PCW suction pressure returns below 2.8 bar',
     body: `  <Parts>
     <Access Scope="GlobalVariable" UId="21"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT10601" /><Component Name="PV" /></Symbol></Access>
-    <Access Scope="LiteralConstant" UId="22"><Constant><ConstantType>Real</ConstantType><ConstantValue>3.8</ConstantValue></Constant></Access>
+    <Access Scope="LiteralConstant" UId="22"><Constant><ConstantType>Real</ConstantType><ConstantValue>2.8</ConstantValue></Constant></Access>
     <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="B1F_XV10601" /><Component Name="A_Open" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="B1F_XV10601" /><Component Name="A_Close" /></Symbol></Access>
     <Part Name="Lt" UId="25"><TemplateValue Name="SrcType" Type="Type">Real</TemplateValue></Part>
+    <Part Name="RCoil" UId="26" />
+    <Part Name="SCoil" UId="27" />
+  </Parts>
+  <Wires>
+    <Wire UId="28"><Powerrail /><NameCon UId="25" Name="pre" /></Wire>
+    <Wire UId="29"><IdentCon UId="21" /><NameCon UId="25" Name="in1" /></Wire>
+    <Wire UId="30"><IdentCon UId="22" /><NameCon UId="25" Name="in2" /></Wire>
+    <Wire UId="31"><NameCon UId="25" Name="out" /><NameCon UId="26" Name="in" /><NameCon UId="27" Name="in" /></Wire>
+    <Wire UId="32"><IdentCon UId="23" /><NameCon UId="26" Name="operand" /></Wire>
+    <Wire UId="33"><IdentCon UId="24" /><NameCon UId="27" Name="operand" /></Wire>
+  </Wires>`,
+  },
+  {
+    title: 'PCW RO Makeup XV-10602 Auto Open (I-10602: PIT-10601 < 1.5 bar)',
+    comment: 'Open RO makeup water valve XV-10602 from DI Room if PCW suction pressure drops below 1.5 bar',
+    body: `  <Parts>
+    <Access Scope="GlobalVariable" UId="21"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT10601" /><Component Name="PV" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="22"><Constant><ConstantType>Real</ConstantType><ConstantValue>1.5</ConstantValue></Constant></Access>
+    <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="B1F_XV10602" /><Component Name="A_Open" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="B1F_XV10602" /><Component Name="A_Close" /></Symbol></Access>
+    <Part Name="Lt" UId="25"><TemplateValue Name="SrcType" Type="Type">Real</TemplateValue></Part>
+    <Part Name="SCoil" UId="26" />
+    <Part Name="RCoil" UId="27" />
+  </Parts>
+  <Wires>
+    <Wire UId="28"><Powerrail /><NameCon UId="25" Name="pre" /></Wire>
+    <Wire UId="29"><IdentCon UId="21" /><NameCon UId="25" Name="in1" /></Wire>
+    <Wire UId="30"><IdentCon UId="22" /><NameCon UId="25" Name="in2" /></Wire>
+    <Wire UId="31"><NameCon UId="25" Name="out" /><NameCon UId="26" Name="in" /><NameCon UId="27" Name="in" /></Wire>
+    <Wire UId="32"><IdentCon UId="23" /><NameCon UId="26" Name="operand" /></Wire>
+    <Wire UId="33"><IdentCon UId="24" /><NameCon UId="27" Name="operand" /></Wire>
+  </Wires>`,
+  },
+  {
+    title: 'PCW RO Makeup XV-10602 Auto Close (PIT-10601 > 2.2 bar)',
+    comment: 'Close RO makeup water valve XV-10602 once PCW suction pressure recovers above 2.2 bar',
+    body: `  <Parts>
+    <Access Scope="GlobalVariable" UId="21"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT10601" /><Component Name="PV" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="22"><Constant><ConstantType>Real</ConstantType><ConstantValue>2.2</ConstantValue></Constant></Access>
+    <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="B1F_XV10602" /><Component Name="A_Open" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="B1F_XV10602" /><Component Name="A_Close" /></Symbol></Access>
+    <Part Name="Gt" UId="25"><TemplateValue Name="SrcType" Type="Type">Real</TemplateValue></Part>
+    <Part Name="RCoil" UId="26" />
+    <Part Name="SCoil" UId="27" />
+  </Parts>
+  <Wires>
+    <Wire UId="28"><Powerrail /><NameCon UId="25" Name="pre" /></Wire>
+    <Wire UId="29"><IdentCon UId="21" /><NameCon UId="25" Name="in1" /></Wire>
+    <Wire UId="30"><IdentCon UId="22" /><NameCon UId="25" Name="in2" /></Wire>
+    <Wire UId="31"><NameCon UId="25" Name="out" /><NameCon UId="26" Name="in" /><NameCon UId="27" Name="in" /></Wire>
+    <Wire UId="32"><IdentCon UId="23" /><NameCon UId="26" Name="operand" /></Wire>
+    <Wire UId="33"><IdentCon UId="24" /><NameCon UId="27" Name="operand" /></Wire>
+  </Wires>`,
+  },
+  {
+    title: 'PCW Min-Flow Bypass XV-10603 Auto Open (I-10604: FIT-10601 < 4.0 m3/h)',
+    comment: 'Open supply-to-return bypass valve XV-10603 when P-601 is running and flow drops below 4.0 m3/h',
+    body: `  <Parts>
+    <Access Scope="GlobalVariable" UId="21"><Symbol><Component Name="B1F_P601_RUN" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_FIT10601" /><Component Name="PV" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="23"><Constant><ConstantType>Real</ConstantType><ConstantValue>4.0</ConstantValue></Constant></Access>
+    <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="B1F_XV10603" /><Component Name="A_Open" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="25"><Symbol><Component Name="B1F_XV10603" /><Component Name="A_Close" /></Symbol></Access>
+    <Part Name="Contact" UId="26" />
+    <Part Name="Lt" UId="27"><TemplateValue Name="SrcType" Type="Type">Real</TemplateValue></Part>
+    <Part Name="SCoil" UId="28" />
+    <Part Name="RCoil" UId="29" />
+  </Parts>
+  <Wires>
+    <Wire UId="30"><Powerrail /><NameCon UId="26" Name="in" /></Wire>
+    <Wire UId="31"><IdentCon UId="21" /><NameCon UId="26" Name="operand" /></Wire>
+    <Wire UId="32"><NameCon UId="26" Name="out" /><NameCon UId="27" Name="pre" /></Wire>
+    <Wire UId="33"><IdentCon UId="22" /><NameCon UId="27" Name="in1" /></Wire>
+    <Wire UId="34"><IdentCon UId="23" /><NameCon UId="27" Name="in2" /></Wire>
+    <Wire UId="35"><NameCon UId="27" Name="out" /><NameCon UId="28" Name="in" /><NameCon UId="29" Name="in" /></Wire>
+    <Wire UId="36"><IdentCon UId="24" /><NameCon UId="28" Name="operand" /></Wire>
+    <Wire UId="37"><IdentCon UId="25" /><NameCon UId="29" Name="operand" /></Wire>
+  </Wires>`,
+  },
+  {
+    title: 'PCW Min-Flow Bypass XV-10603 Auto Close (FIT-10601 > 8.0 m3/h)',
+    comment: 'Close supply-to-return bypass valve XV-10603 once flow exceeds 8.0 m3/h',
+    body: `  <Parts>
+    <Access Scope="GlobalVariable" UId="21"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_FIT10601" /><Component Name="PV" /></Symbol></Access>
+    <Access Scope="LiteralConstant" UId="22"><Constant><ConstantType>Real</ConstantType><ConstantValue>8.0</ConstantValue></Constant></Access>
+    <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="B1F_XV10603" /><Component Name="A_Open" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="B1F_XV10603" /><Component Name="A_Close" /></Symbol></Access>
+    <Part Name="Gt" UId="25"><TemplateValue Name="SrcType" Type="Type">Real</TemplateValue></Part>
     <Part Name="RCoil" UId="26" />
     <Part Name="SCoil" UId="27" />
   </Parts>
@@ -831,10 +893,10 @@ writeXml('1_OB Call/MOTORS.xml', makeOb('MOTORS', 32, 'CyclicInterrupt', 'FBD', 
 
 // 6d. XVAL [OB33] (LAD, CyclicInterrupt)
 const xvals = [
-  { tag: 'B1F_XV10601', desc: 'PCW Bypass Relief Valve XV-10601', manualOnly: false },
-  { tag: 'B1F_XV10602', desc: 'PCW Main Supply Header Valve XV-10602', manualOnly: false },
-  { tag: 'B1F_XV10603', desc: 'PCW Return Isolation Valve XV-10603 (Manual Only)', manualOnly: true },
-  { tag: 'B1F_XV10604', desc: 'PCW Makeup / Drain Isolation Valve XV-10604 (Manual Only)', manualOnly: true },
+  { tag: 'B1F_XV10601', desc: 'PCW Drain Relief Valve XV-10601 (PIT-10601 High -> Manhole)', manualOnly: false },
+  { tag: 'B1F_XV10602', desc: 'PCW RO Makeup Water Valve XV-10602 (PIT-10601 Low <- DI Room)', manualOnly: false },
+  { tag: 'B1F_XV10603', desc: 'PCW Supply-Return Min-Flow Bypass Valve XV-10603 (FIT-10601 Low)', manualOnly: false },
+  { tag: 'B1F_XV10604', desc: 'PCW Supply-Return Parallel Bypass Valve XV-10604 (Manual Only)', manualOnly: true },
 ];
 const xvalUnits = xvals.map(v => ({
   title: v.tag,
@@ -1058,10 +1120,10 @@ function makeVfdPidUnit(cfg) {
 
 const valvePidUnit = {
   title: 'B1F_TCV10602_PID',
-  comment: 'PCW Supply Temp PID (TT-10601 -> TCV-10602)',
+  comment: 'PCW PHE Outlet Supply Temp PID (TT-10602 -> TCV-10602)',
   body: `  <Parts>
     <Access Scope="GlobalVariable" UId="21"><Symbol><Component Name="B1F_TCV10602" /><Component Name="Mode" /></Symbol></Access>
-    <Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="PV" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10602" /><Component Name="PV" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="B1F_TCV10602_PID" /><Component Name="Output" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="B1F_TCV10602" /><Component Name="A_SP" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="25"><Symbol><Component Name="B1F_TCV10602_PID" /><Component Name="Setpoint" /></Symbol></Access>

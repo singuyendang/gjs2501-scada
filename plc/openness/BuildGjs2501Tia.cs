@@ -7,6 +7,7 @@ using Siemens.Engineering;
 using Siemens.Engineering.Compiler;
 using Siemens.Engineering.HW;
 using Siemens.Engineering.HW.Features;
+using Siemens.Engineering.Security;
 using Siemens.Engineering.SW;
 using Siemens.Engineering.SW.Blocks;
 using Siemens.Engineering.SW.Tags;
@@ -81,6 +82,145 @@ namespace BuildGjs2501Tia
                 DeviceItem cpuItem = plcDevice.DeviceItems.First(i => i.GetService<SoftwareContainer>() != null);
                 PlcSoftware plc = (PlcSoftware)cpuItem.GetService<SoftwareContainer>().Software;
                 Console.WriteLine("Found PLC: " + plcDevice.Name + " / " + cpuItem.Name + " (" + cpuItem.TypeIdentifier + ")");
+
+                bool fixOpcUaMode = args.Any(a => a.Equals("--fix-opcua", StringComparison.OrdinalIgnoreCase));
+                if (fixOpcUaMode)
+                {
+                    Console.WriteLine("\n=== SURGICAL MODE: FIX OPC UA SECURITY POLICY & SYNC P&ID BLOCKS ===");
+                    DeviceItem opcUaSub = cpuItem.DeviceItems.FirstOrDefault(s => s.Name.IndexOf("OPC UA", StringComparison.OrdinalIgnoreCase) >= 0);
+                    if (opcUaSub != null)
+                    {
+                        foreach (var info in opcUaSub.GetAttributeInfos())
+                        {
+                            if (info.Name.IndexOf("Security", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                info.Name.IndexOf("Cert", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                info.Name.IndexOf("Policy", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                info.Name.IndexOf("OpcUa", StringComparison.OrdinalIgnoreCase) >= 0)
+                            {
+                                var typesStr = info.SupportedTypes != null ? string.Join(",", info.SupportedTypes.Select(t => t.FullName)) : "";
+                                Console.WriteLine(string.Format("  [OPCUA] {0} ({1}, RW={2}) = {3}", info.Name, typesStr, info.AccessMode, SafeGet(opcUaSub, info.Name)));
+                            }
+                        }
+
+                        // Set OpcUaSecurityPolicies = 1 ("No security" ONLY) so no server certificate is required!
+                        var polInfo = opcUaSub.GetAttributeInfos().FirstOrDefault(i => i.Name == "OpcUaSecurityPolicies");
+                        if (polInfo != null && polInfo.SupportedTypes != null)
+                        {
+                            bool setOk = false;
+                            foreach (var st in polInfo.SupportedTypes)
+                            {
+                                try
+                                {
+                                    object val = st.IsEnum ? Enum.ToObject(st, 1) : Convert.ChangeType(1, st);
+                                    opcUaSub.SetAttribute("OpcUaSecurityPolicies", val);
+                                    Console.WriteLine("  SUCCESS: Set OpcUaSecurityPolicies = " + val + " (" + st.FullName + ")");
+                                    setOk = true;
+                                    break;
+                                }
+                                catch (Exception ex)
+                                {
+                                    Console.WriteLine("  [Try type " + st.FullName + " failed] " + ex.Message);
+                                }
+                            }
+                            if (!setOk)
+                            {
+                                // Fallback: try raw enum/int values
+                                foreach (object cand in new object[] { (uint)1, (int)1, (ulong)1, (long)1, "None", "NoSecurity" })
+                                {
+                                    try
+                                    {
+                                        opcUaSub.SetAttribute("OpcUaSecurityPolicies", cand);
+                                        Console.WriteLine("  SUCCESS fallback OpcUaSecurityPolicies = " + cand);
+                                        setOk = true;
+                                        break;
+                                    }
+                                    catch { }
+                                }
+                            }
+                            Console.WriteLine("  Verified OpcUaSecurityPolicies = " + SafeGet(opcUaSub, "OpcUaSecurityPolicies"));
+                        }
+
+                        // Create & assign self-signed OPC UA Server Certificate via LocalCertificateManager (eliminates HW compile error!)
+                        try
+                        {
+                            var certMgr = cpuItem.GetService<LocalCertificateManager>();
+                            if (certMgr != null)
+                            {
+                                var store = certMgr.LocalCertificateStore;
+                                Certificate serverCert = null;
+                                foreach (var c in store.Certificates)
+                                {
+                                    Console.WriteLine("  Found existing cert: " + SafeGet(c, "SubjectCommonName") + " / Usage=" + SafeGet(c, "Usage"));
+                                    string u = SafeGet(c, "Usage");
+                                    if (u.IndexOf("OpcUaServer", StringComparison.OrdinalIgnoreCase) >= 0)
+                                    {
+                                        serverCert = c;
+                                        break;
+                                    }
+                                }
+                                if (serverCert == null)
+                                {
+                                    var tpl = store.GetCertificateTemplate(CertificateUsage.OpcUaServer);
+                                    Console.WriteLine("  Creating self-signed OPC UA Server Certificate: CN=" + tpl.SubjectCommonName);
+                                    serverCert = store.Certificates.Create(tpl);
+                                    Console.WriteLine("  Created cert OK!");
+                                }
+                                opcUaSub.SetAttribute("OpcUaServerCertificate", serverCert);
+                                Console.WriteLine("  SUCCESS: Assigned OpcUaServerCertificate = " + SafeGet(opcUaSub, "OpcUaServerCertificate"));
+                            }
+                            else
+                            {
+                                Console.WriteLine("  [WARN] cpuItem.GetService<LocalCertificateManager>() returned null");
+                            }
+                        }
+                        catch (Exception certEx)
+                        {
+                            Console.WriteLine("  [WARN] Certificate creation/assign error: " + certEx.Message);
+                        }
+                    }
+
+                    // Sync ONLY the updated P&ID-aligned blocks (preserve everything else & user HW edits!)
+                    string pidXmlPath = Path.Combine(xmlRoot, "1_OB Call", "PID.xml");
+                    if (File.Exists(pidXmlPath))
+                    {
+                        string pidXml = File.ReadAllText(pidXmlPath);
+                        pidXml = System.Text.RegularExpressions.Regex.Replace(
+                            pidXml,
+                            @"Part Name=""PID_Compact"" Version=""[0-9.]+""",
+                            "Part Name=\"PID_Compact\" Version=\"2.3\"");
+                        File.WriteAllText(pidXmlPath, pidXml);
+                    }
+                    var gDbGl = GetOrCreateGroup(plc.BlockGroup, "DB_Global");
+                    var gSeq = GetOrCreateGroup(plc.BlockGroup, "2_Sequence");
+                    var gOB = GetOrCreateGroup(plc.BlockGroup, "1_OB Call");
+
+                    foreach (var rel in new[] { "DB_Global/AnalogDB.xml", "DB_Global/SetPoint.xml" })
+                    {
+                        gDbGl.Blocks.Import(new FileInfo(Path.Combine(xmlRoot, rel)), ImportOptions.Override);
+                        Console.WriteLine("  Synced: " + rel);
+                    }
+                    gSeq.Blocks.Import(new FileInfo(Path.Combine(xmlRoot, "2_Sequence/FC_PCW.xml")), ImportOptions.Override);
+                    Console.WriteLine("  Synced: 2_Sequence/FC_PCW.xml");
+                    foreach (var rel in new[] { "1_OB Call/SENSORS.xml", "1_OB Call/XVAL.xml", "1_OB Call/PID.xml" })
+                    {
+                        gOB.Blocks.Import(new FileInfo(Path.Combine(xmlRoot, rel)), ImportOptions.Override);
+                        Console.WriteLine("  Synced: " + rel);
+                    }
+
+                    Console.WriteLine("\n=== COMPILING HARDWARE ===");
+                    var hwR = plcDevice.GetService<ICompilable>().Compile();
+                    Console.WriteLine(string.Format("HW_COMPILE: State={0} Errors={1} Warnings={2}", hwR.State, hwR.ErrorCount, hwR.WarningCount));
+                    PrintMessages(hwR.Messages, "  ");
+
+                    Console.WriteLine("\n=== COMPILING SOFTWARE ===");
+                    var swR = plc.GetService<ICompilable>().Compile();
+                    Console.WriteLine(string.Format("SW_COMPILE: State={0} Errors={1} Warnings={2}", swR.State, swR.ErrorCount, swR.WarningCount));
+                    PrintMessages(swR.Messages, "  ");
+
+                    project.Save();
+                    Console.WriteLine("\nSAVED PROJECT: " + project.Path.FullName);
+                    return (hwR.ErrorCount > 0 || swR.ErrorCount > 0) ? 2 : 0;
+                }
 
                 // ----------------------------------------------------------------
                 // 1. Inspect & Configure S7-1217C OPC UA Server, Security & System Memory

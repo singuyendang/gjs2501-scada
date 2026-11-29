@@ -152,7 +152,7 @@ export const Gjs1fOverviewScreen: React.FC = () => {
             h={54}
             label="XV-10602"
             valve={plant.valves['B1F_XV10602']}
-            onOpen={() => jumpPcw('B1F_XV10602', 'Main Supply Valve XV-10602', 'Fpl_XVAL')}
+            onOpen={() => jumpPcw('B1F_XV10602', 'RO Makeup Valve XV-10602', 'Fpl_XVAL')}
           />
           <FloorValveIconTile
             x={244}
@@ -161,7 +161,7 @@ export const Gjs1fOverviewScreen: React.FC = () => {
             h={50}
             label="XV-10601"
             valve={plant.valves['B1F_XV10601']}
-            onOpen={() => jumpPcw('B1F_XV10601', 'Bypass Relief Valve XV-10601', 'Fpl_XVAL')}
+            onOpen={() => jumpPcw('B1F_XV10601', 'Drain Relief Valve XV-10601', 'Fpl_XVAL')}
           />
           <FloorValveIconTile
             x={366}
@@ -170,7 +170,7 @@ export const Gjs1fOverviewScreen: React.FC = () => {
             h={50}
             label="XV-10603"
             valve={plant.valves['B1F_XV10603']}
-            onOpen={() => jumpPcw('B1F_XV10603', 'Manual Branch XV-10603', 'Fpl_XVAL')}
+            onOpen={() => jumpPcw('B1F_XV10603', 'Min-Flow Bypass XV-10603', 'Fpl_XVAL')}
           />
           <FloorValveIconTile
             x={366}
@@ -179,14 +179,14 @@ export const Gjs1fOverviewScreen: React.FC = () => {
             h={50}
             label="XV-10604"
             valve={plant.valves['B1F_XV10604']}
-            onOpen={() => jumpPcw('B1F_XV10604', 'Manual Branch XV-10604', 'Fpl_XVAL')}
+            onOpen={() => jumpPcw('B1F_XV10604', 'Parallel Bypass XV-10604', 'Fpl_XVAL')}
           />
 
           {/* PCW Sensors */}
           <FloorSensorIconTile x={94} y={248} w={118} label="FIT-10601" sensor={plant.sensors['B1F_FIT10601']} onOpen={() => jumpPcw('B1F_FIT10601', 'Supply Flow', 'Fpl_Sensor')} />
-          <FloorSensorIconTile x={228} y={248} w={118} label="PIT-10601" sensor={plant.sensors['B1F_PIT10601']} onOpen={() => jumpPcw('B1F_PIT10601', 'Supply Press', 'Fpl_Sensor')} />
-          <FloorSensorIconTile x={94} y={306} w={118} label="TT-10601" sensor={plant.sensors['B1F_TT10601']} onOpen={() => jumpPcw('B1F_TT10601', 'Supply Temp', 'Fpl_Sensor')} />
-          <FloorSensorIconTile x={228} y={306} w={118} label="TT-10602" sensor={plant.sensors['B1F_TT10602']} onOpen={() => jumpPcw('B1F_TT10602', 'Return Temp', 'Fpl_Sensor')} />
+          <FloorSensorIconTile x={228} y={248} w={118} label="PIT-10601" sensor={plant.sensors['B1F_PIT10601']} onOpen={() => jumpPcw('B1F_PIT10601', 'Suction Press', 'Fpl_Sensor')} />
+          <FloorSensorIconTile x={94} y={306} w={118} label="TT-10602" sensor={plant.sensors['B1F_TT10602']} onOpen={() => jumpPcw('B1F_TT10602', 'Supply Temp (PHE Out)', 'Fpl_Sensor')} />
+          <FloorSensorIconTile x={228} y={306} w={118} label="TT-10601" sensor={plant.sensors['B1F_TT10601']} onOpen={() => jumpPcw('B1F_TT10601', 'Return Temp (PCWR)', 'Fpl_Sensor')} />
           <FloorSensorIconTile x={94} y={364} w={118} label="DPT-10601" sensor={plant.sensors['B1F_DPT10601']} onOpen={() => jumpPcw('B1F_DPT10601', 'Diff Press', 'Fpl_Sensor')} />
 
           {/* Static Skid Equipment Callouts (E-601, FLT-601, A-601, TK-601) */}
