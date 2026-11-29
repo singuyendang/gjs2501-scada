@@ -60,14 +60,14 @@ Sau khi duyệt `SYSTEM_SPEC.md`, gửi prompt:
 
 ---
 
-## Bước 4: Tạo `.bat` tự khởi chạy PLCSIM Advanced + OPC UA Gateway + PostgreSQL/TimescaleDB & Test Live
+## Bước 4: Tạo `.bat` tự khởi chạy PLC ảo + Gateway (S7 / OPC UA) + PostgreSQL/TimescaleDB & Test Live
 
 > ```text
-> /goal Hãy xây dựng hạ tầng chạy thật nội bộ cho <TEN_DU_AN> giống chuẩn COHR2401:
+> /goal Hãy xây dựng hạ tầng chạy thật nội bộ cho <TEN_DU_AN> theo đúng dòng CPU trong BOQ:
 > 1. Tạo database PostgreSQL 17 + TimescaleDB riêng (<ten_du_an>_scada) kèm hypertable telemetry_samples, continuous aggregates 1m/1h, plc_tag_map, alarm_events và audit_logs.
-> 2. Tạo script PowerShell quản lý S7-PLCSIM Advanced V5.0 (TCP/IP mode, tự cấp IP ảo trên Siemens PLCSIM Virtual Ethernet Adapter, tự dọn file *.dmp) và file .bat khởi chạy 1-click (START_<TEN_DU_AN>_STACK.bat + PREP_TIA_DOWNLOAD.bat).
-> 3. Nếu BOQ dùng S7-1200 (không hỗ trợ PLCSIM Advanced), giữ nguyên trạm S7-1200 0 lỗi cho tủ thật và tạo thêm trạm đôi S7-1500 (_SIM) có cùng IP, OPC UA NodeId và toàn bộ khối chương trình để chạy test trực tiếp trên PLCSIM Advanced.
-> 4. Nâng cấp server OPC UA Gateway kết nối TimescaleDB + lệnh ghi 2 chiều + HIL %I và test thực tế từ PLC ảo → Gateway → TimescaleDB → Web SCADA.
+> 2. Nếu BOQ dùng S7-1200 (CPU 1217C/1215C/1214C): giữ duy nhất 1 trạm S7-1200 (0 lỗi HW/SW), bật Simulation Support + FullAccess + PUT/GET, chuyển toàn bộ Global DB & FB sang MemoryLayout=Standard (Non-Optimized), xuất bảng byte-offset cho nodes7, tạo cấu hình NetToPLCSim (127.0.0.1:102 -> IP PLC Rack 0 Slot 1), Dual-Protocol Gateway (PLC_PROTOCOL=s7 cho S7-PLCSIM V18 + NetToPLCSim, đổi sang opcua khi lắp tủ PLC thật) và bộ file .bat (PREP_TIA_DOWNLOAD.bat + START_<TEN_DU_AN>_STACK.bat).
+> 3. Nếu BOQ dùng S7-1500: tạo script PowerShell quản lý S7-PLCSIM Advanced V5.0 (TCP/IP mode trên Siemens PLCSIM Virtual Ethernet Adapter, tự dọn *.dmp) + OPC UA Gateway (:4840) + HIL %I bridge và file .bat 1-click.
+> 4. Nâng cấp Gateway kết nối TimescaleDB + lệnh ghi 2 chiều + unit/integration test xác thực ghi/đọc TimescaleDB và test kết nối từ PLC ảo → Gateway → TimescaleDB → Web SCADA.
 > ```
 
 ---
