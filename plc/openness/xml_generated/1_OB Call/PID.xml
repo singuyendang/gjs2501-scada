@@ -82,7 +82,7 @@
     <Part Name="Contact" UId="41" />
     <Part Name="Contact" UId="42" />
     <Part Name="O" UId="43"><TemplateValue Name="Card" Type="Cardinality">2</TemplateValue></Part>
-    <Part Name="PID_Compact" Version="2.3" UId="44">
+    <Part Name="PID_Compact" Version="2.4" UId="44">
       <Instance Scope="GlobalVariable" UId="45"><Component Name="B1F_P601_PID" /></Instance>
     </Part>
     <Part Name="Normalize" UId="46" DisabledENO="true"><TemplateValue Name="SrcType" Type="Type">Real</TemplateValue><TemplateValue Name="DestType" Type="Type">Real</TemplateValue></Part>
@@ -154,7 +154,7 @@
           <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
   <Parts>
     <Access Scope="GlobalVariable" UId="21"><Symbol><Component Name="B1F_TCV10602" /><Component Name="Mode" /></Symbol></Access>
-    <Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="PV" /></Symbol></Access>
+    <Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10602" /><Component Name="PV" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="B1F_TCV10602_PID" /><Component Name="Output" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="B1F_TCV10602" /><Component Name="A_SP" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="25"><Symbol><Component Name="B1F_TCV10602_PID" /><Component Name="Setpoint" /></Symbol></Access>
@@ -167,7 +167,7 @@
       </Symbol>
     </Access>
     <Part Name="Contact" UId="27" />
-    <Part Name="PID_Compact" Version="2.3" UId="28">
+    <Part Name="PID_Compact" Version="2.4" UId="28">
       <Instance Scope="GlobalVariable" UId="29"><Component Name="B1F_TCV10602_PID" /></Instance>
     </Part>
     <Part Name="Move" UId="30" DisabledENO="true"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part>
@@ -207,7 +207,7 @@
           <ProgrammingLanguage>LAD</ProgrammingLanguage>
         </AttributeList>
         <ObjectList>
-          <MultilingualText ID="9" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="A" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Supply Temp PID (TT-10601 -&gt; TCV-10602)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="9" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="A" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW PHE Outlet Supply Temp PID (TT-10602 -&gt; TCV-10602)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
           <MultilingualText ID="B" CompositionName="Title"><ObjectList><MultilingualTextItem ID="C" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_TCV10602_PID</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
         </ObjectList>
       </SW.Blocks.CompileUnit>
@@ -245,7 +245,7 @@
     <Part Name="Contact" UId="41" />
     <Part Name="Contact" UId="42" />
     <Part Name="O" UId="43"><TemplateValue Name="Card" Type="Cardinality">2</TemplateValue></Part>
-    <Part Name="PID_Compact" Version="2.3" UId="44">
+    <Part Name="PID_Compact" Version="2.4" UId="44">
       <Instance Scope="GlobalVariable" UId="45"><Component Name="B1F_FA11002A_PID" /></Instance>
     </Part>
     <Part Name="Normalize" UId="46" DisabledENO="true"><TemplateValue Name="SrcType" Type="Type">Real</TemplateValue><TemplateValue Name="DestType" Type="Type">Real</TemplateValue></Part>

@@ -373,7 +373,37 @@ export const useGjsStore = create<GjsStore>((set, get) => ({
 
   clearEquipmentFault: (tag) => get().setEquipmentFault(tag, false),
 
-  commandValve: (tag, patch) =>
+  commandValve: (tag, patch) => {
+    const cur = get().plant.valves[tag];
+    if (cur) {
+      if (patch.mode !== undefined && !cur.manualOnly) {
+        void sendPlcCommand({
+          nodeId: `ns=3;s="${tag}"."Mode"`,
+          value: patch.mode === 'AUTO',
+          dataType: 'Boolean',
+          tag,
+          field: 'Mode',
+        });
+      }
+      if (patch.cmdOpen !== undefined) {
+        void sendPlcCommand({
+          nodeId: `ns=3;s="${tag}"."${patch.cmdOpen ? 'M_Open' : 'M_Close'}"`,
+          value: true,
+          dataType: 'Boolean',
+          tag,
+          field: patch.cmdOpen ? 'M_Open' : 'M_Close',
+        });
+      }
+      if (patch.targetPct !== undefined && cur.kind === 'CVAL') {
+        void sendPlcCommand({
+          nodeId: `ns=3;s="${tag}"."M_SP"`,
+          value: Number(clamp(patch.targetPct, 0, 100).toFixed(1)),
+          dataType: 'Float',
+          tag,
+          field: 'M_SP',
+        });
+      }
+    }
     set((s) => {
       const v = s.plant.valves[tag];
       if (!v) return s;
@@ -414,9 +444,21 @@ export const useGjsStore = create<GjsStore>((set, get) => ({
           : `Target → ${nextTarget.toFixed(0)}%`
       );
       return { plant: nextPlant };
-    }),
+    });
+  },
 
-  updatePid: (pidTag, patch) =>
+  updatePid: (pidTag, patch) => {
+    const curPid = get().plant.pids[pidTag];
+    if (curPid && patch.sp !== undefined) {
+      const nextSp = clamp(patch.sp, curPid.minSP, curPid.maxSP);
+      void sendPlcCommand({
+        nodeId: `ns=3;s="${pidTag}"."Setpoint"`,
+        value: Number(nextSp.toFixed(2)),
+        dataType: 'Float',
+        tag: pidTag,
+        field: 'Setpoint',
+      });
+    }
     set((s) => {
       const p = s.plant.pids[pidTag];
       if (!p) return s;
@@ -440,7 +482,8 @@ export const useGjsStore = create<GjsStore>((set, get) => ({
         patch.reset ? 'Reset PID Integrator' : `Updated PID SP=${updated.sp} (${updated.unit})`
       );
       return { plant: nextPlant };
-    }),
+    });
+  },
 
   updateSensorAlarmLimits: (tag, patch) =>
     set((s) => {

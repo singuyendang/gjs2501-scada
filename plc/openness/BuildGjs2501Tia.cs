@@ -5,6 +5,9 @@ using System.Linq;
 using System.Reflection;
 using Siemens.Engineering;
 using Siemens.Engineering.Compiler;
+using Siemens.Engineering.Connection;
+using Siemens.Engineering.Download;
+using Siemens.Engineering.Download.Configurations;
 using Siemens.Engineering.HW;
 using Siemens.Engineering.HW.Features;
 using Siemens.Engineering.Security;
@@ -83,11 +86,342 @@ namespace BuildGjs2501Tia
                 PlcSoftware plc = (PlcSoftware)cpuItem.GetService<SoftwareContainer>().Software;
                 Console.WriteLine("Found PLC: " + plcDevice.Name + " / " + cpuItem.Name + " (" + cpuItem.TypeIdentifier + ")");
 
+                bool only1200PutGet = args.Any(a => a.Equals("--only-s71200-putget", StringComparison.OrdinalIgnoreCase));
+                if (only1200PutGet)
+                {
+                    Console.WriteLine("\n=== CONFIGURING SINGLE-STATION CPU 1217C (S7-PLCSIM + NetToPLCSim + OPC UA) ===");
+                    // 1. Delete GJS2501_SIM_Station (GJS_PLC_SIM) if present
+                    var simStations = project.Devices.Where(d => d.Name.Equals("GJS2501_SIM_Station", StringComparison.OrdinalIgnoreCase)).ToList();
+                    foreach (var sd in simStations)
+                    {
+                        Console.WriteLine("  Deleting temporary station: " + sd.Name);
+                        sd.Delete();
+                    }
+                    Console.WriteLine("  Remaining devices in project: " + string.Join(", ", project.Devices.Select(d => d.Name)));
+
+                    // 2. Enable "Support simulation during block compilation" on Project
+                    try { project.SetAttribute("IsSimulationDuringBlockCompilationEnabled", true); Console.WriteLine("  Project.IsSimulationDuringBlockCompilationEnabled = True"); }
+                    catch (Exception ex) { Console.WriteLine("  SimFlag note: " + ex.Message); }
+
+                    // 3. Enable FullAccess + PUT/GET on CPU 1217C
+                    var alp12 = cpuItem.GetService<PlcAccessLevelProvider>();
+                    if (alp12 != null)
+                    {
+                        alp12.PlcProtectionAccessLevel = PlcProtectionAccessLevel.FullAccess;
+                        Console.WriteLine("  CPU 1217C PlcProtectionAccessLevel = FullAccess");
+                    }
+                    foreach (var ai in cpuItem.GetAttributeInfos())
+                    {
+                        if (ai.Name.IndexOf("Put", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            ai.Name.IndexOf("Get", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            ai.Name.IndexOf("Permit", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            ai.Name.IndexOf("Protection", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            ai.Name.IndexOf("Access", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            object curVal = null;
+                            try { curVal = cpuItem.GetAttribute(ai.Name); } catch { }
+                            Console.WriteLine("  CPU attr: " + ai.Name + " = " + curVal);
+                            if (ai.Name.IndexOf("PutGet", StringComparison.OrdinalIgnoreCase) >= 0)
+                            {
+                                TrySetAttr(cpuItem, ai.Name, true);
+                            }
+                        }
+                    }
+                    // Also check child DeviceItems of CPU for PutGet (e.g., Security/Protection)
+                    foreach (var subItem in cpuItem.DeviceItems)
+                    {
+                        foreach (var ai in subItem.GetAttributeInfos())
+                        {
+                            if (ai.Name.IndexOf("PutGet", StringComparison.OrdinalIgnoreCase) >= 0)
+                            {
+                                Console.WriteLine("  SubItem " + subItem.Name + " attr: " + ai.Name + " = " + subItem.GetAttribute(ai.Name));
+                                TrySetAttr(subItem, ai.Name, true);
+                            }
+                        }
+                    }
+
+                    // 4. Disable "Optimized block access" (MemoryLayout = Standard) on SCADA FBs & Global DBs for NetToPLCSim S7 GET/PUT
+                    Action<PlcBlockUserGroup> setNonOptimized = null;
+                    setNonOptimized = (PlcBlockUserGroup grp) =>
+                    {
+                        foreach (var b in grp.Blocks)
+                        {
+                            string bName = b.Name;
+                            if (b is FB || b is GlobalDB)
+                            {
+                                try
+                                {
+                                    var curLay = b.GetAttribute("MemoryLayout");
+                                    if (curLay != null && curLay.ToString() != "Standard")
+                                    {
+                                        b.SetAttribute("MemoryLayout", MemoryLayout.Standard);
+                                        Console.WriteLine("  MemoryLayout=Standard -> " + bName + " (" + b.GetType().Name + ")");
+                                    }
+                                }
+                                catch (Exception ex)
+                                {
+                                    Console.WriteLine("  MemoryLayout skip " + bName + ": " + ex.Message);
+                                }
+                            }
+                        }
+                        foreach (var sub in grp.Groups) setNonOptimized(sub);
+                    };
+                    foreach (var g in plc.BlockGroup.Groups) setNonOptimized(g);
+                    foreach (var b in plc.BlockGroup.Blocks)
+                    {
+                        if (b is FB || b is GlobalDB)
+                        {
+                            try
+                            {
+                                var curLay = b.GetAttribute("MemoryLayout");
+                                if (curLay != null && curLay.ToString() != "Standard")
+                                {
+                                    b.SetAttribute("MemoryLayout", MemoryLayout.Standard);
+                                    Console.WriteLine("  MemoryLayout=Standard -> " + b.Name);
+                                }
+                            }
+                            catch { }
+                        }
+                    }
+
+                    // 5. Compile HW + SW and verify 0 errors
+                    var cHw12 = cpuItem.GetService<ICompilable>().Compile();
+                    Console.WriteLine("  CPU 1217C HW Compile: State=" + cHw12.State + " Errors=" + cHw12.ErrorCount + " Warnings=" + cHw12.WarningCount);
+                    foreach (var m in cHw12.Messages) Console.WriteLine("    [HW " + m.State + "] " + m.Description);
+                    var cSw12 = plc.GetService<ICompilable>().Compile();
+                    Console.WriteLine("  CPU 1217C SW Compile: State=" + cSw12.State + " Errors=" + cSw12.ErrorCount + " Warnings=" + cSw12.WarningCount);
+                    foreach (var m in cSw12.Messages) Console.WriteLine("    [SW " + m.State + "] " + m.Description);
+
+                    // 6. Export DB XMLs to dump exact S7 byte offsets for NetToPLCSim (nodes7)
+                    string s7DumpDir = Path.Combine(baseDir, "openness", "s7_db_offsets");
+                    if (Directory.Exists(s7DumpDir)) Directory.Delete(s7DumpDir, true);
+                    Directory.CreateDirectory(s7DumpDir);
+                    Action<PlcBlockUserGroup> dumpDbs = null;
+                    dumpDbs = (PlcBlockUserGroup grp) =>
+                    {
+                        foreach (var b in grp.Blocks)
+                        {
+                            if (b is DataBlock)
+                            {
+                                var db = (DataBlock)b;
+                                object lay = null;
+                                try { lay = db.GetAttribute("MemoryLayout"); } catch { }
+                                Console.WriteLine("  DB[" + db.Number + "] " + db.Name + " (" + db.GetType().Name + ", Layout=" + lay + ")");
+                                try
+                                {
+                                    string outFile = Path.Combine(s7DumpDir, "DB" + db.Number + "_" + db.Name + ".xml");
+                                    db.Export(new FileInfo(outFile), ExportOptions.WithDefaults | ExportOptions.WithReadOnly);
+                                }
+                                catch (Exception ex) { Console.WriteLine("    Export note: " + ex.Message); }
+                            }
+                        }
+                        foreach (var sub in grp.Groups) dumpDbs(sub);
+                    };
+                    foreach (var g in plc.BlockGroup.Groups) dumpDbs(g);
+
+                    project.Save();
+                    Console.WriteLine("  Saved GJS2501.ap18 cleanly (SINGLE-STATION CPU 1217C).");
+                    return (cHw12.ErrorCount > 0 || cSw12.ErrorCount > 0) ? 2 : 0;
+                }
+
+                bool downloadSim = args.Any(a => a.Equals("--download-sim", StringComparison.OrdinalIgnoreCase));
+                if (downloadSim)
+                {
+                    Console.WriteLine("\n=== DOWNLOADING GJS_PLC_SIM TO PLCSIM ADVANCED (192.168.10.21) ===");
+                    var simDev = project.Devices.First(d => d.Name == "GJS2501_SIM_Station");
+                    var simCpu = simDev.DeviceItems.First(i => i.GetService<SoftwareContainer>() != null);
+                    var simPlcDl = (PlcSoftware)simCpu.GetService<SoftwareContainer>().Software;
+
+                    // Enable "Support simulation during block compilation" on Project (REQUIRED for PLCSIM Advanced!)
+                    try
+                    {
+                        var curSim = project.GetAttribute("IsSimulationDuringBlockCompilationEnabled");
+                        Console.WriteLine("  Project.IsSimulationDuringBlockCompilationEnabled before: " + curSim);
+                        if (!Equals(curSim, true))
+                        {
+                            project.SetAttribute("IsSimulationDuringBlockCompilationEnabled", true);
+                            Console.WriteLine("  Enabled Project.IsSimulationDuringBlockCompilationEnabled = true. Recompiling GJS_PLC_SIM...");
+                            var cHw = simCpu.GetService<ICompilable>().Compile();
+                            var cSw = simPlcDl.GetService<ICompilable>().Compile();
+                            Console.WriteLine("  Recompile HW: " + cHw.State + " (" + cHw.ErrorCount + " err) | SW: " + cSw.State + " (" + cSw.ErrorCount + " err)");
+                            project.Save();
+                        }
+                    }
+                    catch (Exception simEx)
+                    {
+                        Console.WriteLine("  Simulation attr note: " + simEx.Message);
+                        foreach (var ai in project.GetAttributeInfos())
+                            if (ai.Name.IndexOf("Sim", StringComparison.OrdinalIgnoreCase) >= 0)
+                                Console.WriteLine("    Project attr: " + ai.Name);
+                    }
+                    Func<string, System.Security.SecureString> makeSec = (string raw) =>
+                    {
+                        var ss = new System.Security.SecureString();
+                        foreach (char c in raw) ss.AppendChar(c);
+                        ss.MakeReadOnly();
+                        return ss;
+                    };
+                    string simSecret = "Gjs2501!Sim";
+                    bool resetSecret = args.Any(a => a.Equals("--reset-secret", StringComparison.OrdinalIgnoreCase));
+                    var mscDl = simCpu.GetService<PlcMasterSecretConfigurator>();
+                    if (mscDl != null && (resetSecret || mscDl.MasterSecretConfiguration.ToString() != "WithPassword"))
+                    {
+                        Console.WriteLine("  MasterSecretConfiguration before: " + mscDl.MasterSecretConfiguration);
+                        try
+                        {
+                            mscDl.Reset();
+                            mscDl.Protect(makeSec(simSecret));
+                            Console.WriteLine("  Reset & Protected MasterSecret with lab password (Gjs2501!Sim).");
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine("  MasterSecret reset/protect note: " + ex.Message);
+                        }
+                        var compHw = simCpu.GetService<ICompilable>().Compile();
+                        Console.WriteLine("  HW Compile: " + compHw.State + " Errors=" + compHw.ErrorCount);
+                        if (compHw.ErrorCount > 0)
+                        {
+                            // Re-create OPC UA Server cert if Reset cleared private key
+                            var lcm = simCpu.GetService<LocalCertificateManager>();
+                            if (lcm != null)
+                            {
+                                var st = lcm.LocalCertificateStore;
+                                var tpl = st.GetCertificateTemplate(CertificateUsage.OpcUaServer);
+                                var cert = st.Certificates.Create(tpl);
+                                var opcSub2 = simCpu.DeviceItems.FirstOrDefault(s => s.Name.IndexOf("OPC UA", StringComparison.OrdinalIgnoreCase) >= 0);
+                                if (opcSub2 != null) TrySetAttr(opcSub2, "OpcUaServerCertificate", cert);
+                                compHw = simCpu.GetService<ICompilable>().Compile();
+                                Console.WriteLine("  HW Re-Compile after cert: " + compHw.State + " Errors=" + compHw.ErrorCount);
+                            }
+                        }
+                        project.Save();
+                    }
+                    var dp = simCpu.GetService<DownloadProvider>();
+                    if (dp == null) throw new InvalidOperationException("DownloadProvider not available on GJS_PLC_SIM");
+
+                    var cfg = dp.Configuration;
+                    cfg.EnableLegacyCommunication = false;
+                    var mode = cfg.Modes.Find("PN/IE");
+                    Console.WriteLine("  Available PC Interfaces under PN/IE:");
+                    ConfigurationPcInterface chosenPc = null;
+                    foreach (var p in mode.PcInterfaces)
+                    {
+                        Console.WriteLine("    - [" + p.Number + "] " + p.Name);
+                        if (p.Name.IndexOf("PLCSIM Virtual", StringComparison.OrdinalIgnoreCase) >= 0)
+                            chosenPc = p;
+                    }
+                    if (chosenPc == null)
+                        chosenPc = mode.PcInterfaces.First(p => p.Name.IndexOf("PLCSIM", StringComparison.OrdinalIgnoreCase) >= 0);
+                    Console.WriteLine("  Selected PC Interface: " + chosenPc.Name);
+
+                    ConfigurationTargetInterface targetIf = chosenPc.TargetInterfaces[0];
+                    Console.WriteLine("  Target Interface: " + targetIf.Name);
+                    IConfiguration targetCfg = targetIf;
+                    foreach (var sub in chosenPc.Subnets)
+                    {
+                        Console.WriteLine("    Subnet: " + sub.Name);
+                    }
+                    var addr = targetIf.Addresses.Create("192.168.10.21");
+                    Console.WriteLine("  Target Address: " + addr.Address);
+
+                    DownloadConfigurationDelegate preDl = (DownloadConfiguration dc) =>
+                    {
+                        Console.WriteLine("  [PreDL] " + dc.GetType().Name + ": " + dc.Message);
+                        var sm = dc as StopModules;
+                        var osd = dc as OverwriteSystemData;
+                        var cbd = dc as ConsistentBlocksDownload;
+                        var dtc = dc as DifferentTargetConfiguration;
+                        var dpw = dc as DownloadPasswordConfiguration;
+                        if (sm != null) sm.CurrentSelection = StopModulesSelections.StopAll;
+                        else if (osd != null) osd.CurrentSelection = OverwriteSystemDataSelections.Overwrite;
+                        else if (cbd != null) cbd.CurrentSelection = ConsistentBlocksDownloadSelections.ConsistentDownload;
+                        else if (dtc != null) dtc.CurrentSelection = DifferentTargetConfigurationSelections.AcceptAll;
+                        else if (dpw != null)
+                        {
+                            Console.WriteLine("    -> Providing lab SecureString to " + dc.GetType().Name);
+                            dpw.SetPassword(makeSec(simSecret));
+                        }
+                        else
+                        {
+                            // Generic fallback for any enum CurrentSelection (e.g., TlsVerification, CheckBeforeDownload, etc.)
+                            var prop = dc.GetType().GetProperty("CurrentSelection");
+                            if (prop != null && prop.CanWrite && prop.PropertyType.IsEnum)
+                            {
+                                var vals = Enum.GetValues(prop.PropertyType);
+                                Console.WriteLine("    -> Enum " + prop.PropertyType.Name + " options: " + string.Join(", ", vals.Cast<object>().Select(v => v.ToString())));
+                                object chosen = vals.GetValue(0);
+                                foreach (var v in vals)
+                                {
+                                    var s = v.ToString();
+                                    if (s.IndexOf("Accept", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                        s.IndexOf("Continue", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                        s.IndexOf("Trust", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                        s.IndexOf("Overwrite", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                        s.IndexOf("Consistent", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                        s.IndexOf("Download", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                        s.IndexOf("StopAll", StringComparison.OrdinalIgnoreCase) >= 0)
+                                    {
+                                        chosen = v;
+                                        break;
+                                    }
+                                }
+                                Console.WriteLine("    -> Auto-selecting " + prop.PropertyType.Name + "." + chosen);
+                                prop.SetValue(dc, chosen);
+                            }
+                        }
+                    };
+                    DownloadConfigurationDelegate postDl = (DownloadConfiguration dc) =>
+                    {
+                        Console.WriteLine("  [PostDL] " + dc.GetType().Name + ": " + dc.Message);
+                        var st = dc as StartModules;
+                        if (st != null) st.CurrentSelection = StartModulesSelections.StartModule;
+                    };
+
+                    var res = dp.Download(targetCfg, addr, preDl, postDl, DownloadOptions.Hardware | DownloadOptions.Software);
+                    Console.WriteLine("  DOWNLOAD RESULT: State=" + res.State + " Errors=" + res.ErrorCount + " Warnings=" + res.WarningCount);
+                    Action<DownloadResultMessageComposition, string> dumpDl = null;
+                    dumpDl = (DownloadResultMessageComposition msgs, string indent) =>
+                    {
+                        if (msgs == null) return;
+                        foreach (var m in msgs)
+                        {
+                            Console.WriteLine(indent + "[" + m.State + "] " + m.Message);
+                            if (m.Messages != null && m.Messages.Count > 0) dumpDl(m.Messages, indent + "  ");
+                        }
+                    };
+                    dumpDl(res.Messages, "    ");
+                    return res.ErrorCount > 0 ? 2 : 0;
+                }
+
                 bool fixSimHw = args.Any(a => a.Equals("--fix-sim-hw", StringComparison.OrdinalIgnoreCase));
                 if (fixSimHw)
                 {
                     var simDev = project.Devices.First(d => d.Name == "GJS2501_SIM_Station");
                     var simCpu = simDev.DeviceItems.First(i => i.GetService<SoftwareContainer>() != null);
+                    var simPlcDl = (PlcSoftware)simCpu.GetService<SoftwareContainer>().Software;
+
+                    // Enable "Support simulation during block compilation" on Project (REQUIRED for PLCSIM Advanced!)
+                    try
+                    {
+                        var curSim = project.GetAttribute("IsSimulationDuringBlockCompilationEnabled");
+                        Console.WriteLine("  Project.IsSimulationDuringBlockCompilationEnabled before: " + curSim);
+                        if (!Equals(curSim, true))
+                        {
+                            project.SetAttribute("IsSimulationDuringBlockCompilationEnabled", true);
+                            Console.WriteLine("  Enabled Project.IsSimulationDuringBlockCompilationEnabled = true. Recompiling GJS_PLC_SIM...");
+                            var cHw = simCpu.GetService<ICompilable>().Compile();
+                            var cSw = simPlcDl.GetService<ICompilable>().Compile();
+                            Console.WriteLine("  Recompile HW: " + cHw.State + " (" + cHw.ErrorCount + " err) | SW: " + cSw.State + " (" + cSw.ErrorCount + " err)");
+                            project.Save();
+                        }
+                    }
+                    catch (Exception simEx)
+                    {
+                        Console.WriteLine("  Simulation attr note: " + simEx.Message);
+                        foreach (var ai in project.GetAttributeInfos())
+                            if (ai.Name.IndexOf("Sim", StringComparison.OrdinalIgnoreCase) >= 0)
+                                Console.WriteLine("    Project attr: " + ai.Name);
+                    }
                     var simPlc = (PlcSoftware)simCpu.GetService<SoftwareContainer>().Software;
                     TrySetAttr(simCpu, "SystemMemoryByte", true);
                     TrySetAttr(simCpu, "ClockMemoryByte", true);

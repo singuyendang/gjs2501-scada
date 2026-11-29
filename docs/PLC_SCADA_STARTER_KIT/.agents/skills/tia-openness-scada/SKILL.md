@@ -46,3 +46,13 @@ description: Verified Siemens TIA Portal V18 Openness (S7-1200/S7-1500), OPC UA 
 - **Mobile Portrait + Landscape (`useViewportMode`)**: Use `h-[100dvh]`, reactive `resize + orientationchange` hook (`isLandscapePhone`: `height <= 540 && width < 1024`), single-row scrollable TopBar, slim `68px` left nav rail in landscape (bottom bar in portrait), right-docked scrollable faceplate in landscape, and `ResizeObserver` on Three.js canvas!
 - Verify every OTS Timed Challenge with automated 2-way tests (`no-fix => FAIL`, `applyReferenceFix => PASS`) in `node --test tests/simulation.test.ts`.
 - Run `npm test`, `npm run lint` (`tsc --noEmit`), and `npm run build` before every GitHub push & Vercel deployment.
+
+
+## 7. S7-1200 Virtual PLC Testing (S7-PLCSIM V18 + NetToPLCSim + TimescaleDB + `.bat`)
+- **Single-Station S7-1200 Rule**: `S7-PLCSIM Advanced V5.0` does NOT support S7-1200 CPUs. Keep the project single-station (`CPU 1217C DC/DC/DC`) and simulate with **S7-PLCSIM V18 + NetToPLCSim** (ISO-on-TCP RFC1006 port `102`, Rack `0`, Slot `1`).
+- **3 Mandatory TIA Settings for NetToPLCSim (`nodes7`)**:
+  1. `Project.IsSimulationDuringBlockCompilationEnabled = true`.
+  2. `PlcAccessLevelProvider.PlcProtectionAccessLevel = FullAccess` + GUI checkbox **`Permit access with PUT/GET communication from remote partner`**.
+  3. Set `MemoryLayout = Standard` (Non-Optimized block access) on Global DBs and FBs; export XML with `ExportOptions.WithDefaults | ExportOptions.WithReadOnly` to read exact bit/byte offsets for `nodes7`.
+- **Dual-Protocol Gateway (`PLC_PROTOCOL=s7` / `opcua`) + TimescaleDB**: Default to `PLC_PROTOCOL=s7` (`127.0.0.1:102` via NetToPLCSim) for S7-PLCSIM testing; switch to `PLC_PROTOCOL=opcua` (`opc.tcp://192.168.10.21:4840`) on physical CPU 1217C hardware. Always link PostgreSQL 17 + TimescaleDB (`telemetry_samples`, `plc_tag_map`, `audit_logs`) and provide 1-click `.bat` stack launchers (`PREP_TIA_DOWNLOAD.bat`, `START_GJS2501_STACK.bat`).
+- **COHR2401 2D/3D Valve & Mobile Landscape Standard**: Use COHR2401 Johnson Controls VPMA (`TCV`) and Brass Ball (`XV`) 3D models, COHR2401 flanged+actuator+footer 2D valve icons (`WinccValveSymbol` & `FloorValveIconTile`), `useViewportMode` (`resize` + `orientationchange`), `h-[100dvh]`, slim left nav rail on landscape mobile, and `ResizeObserver` on 3D Canvas.

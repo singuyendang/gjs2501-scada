@@ -31,13 +31,16 @@ export class TimescaleHistorian {
       this.flushTimer = setInterval(() => {
         this.flush().catch((e) => console.error('[GJS2501 TimescaleDB] Flush error:', e.message));
       }, flushMs);
+      if (this.flushTimer.unref) this.flushTimer.unref();
+      return true;
     } catch (err) {
       this.connected = false;
       console.error('[GJS2501 TimescaleDB] Connection failed:', err.message);
+      return false;
     }
   }
 
-  async syncTagRegistry(entries) {
+  async syncTagRegistry(entries, protocol = (process.env.PLC_PROTOCOL || 'S7').toUpperCase()) {
     if (!this.connected || !entries?.length) return 0;
     try {
       const webTags = entries.map((e) => e.webTag);
@@ -49,16 +52,17 @@ export class TimescaleHistorian {
       const notes = entries.map((e) => e.notes || '');
       await this.pool.query(
         `INSERT INTO plc_tag_map (web_tag, web_field, building, subsystem, plc_protocol, plc_address, data_type, direction, notes, updated_at)
-         SELECT t, f, 'GJS1F', s, 'OPCUA', a, d, r, n, NOW()
+         SELECT t, f, 'GJS1F', s, $8, a, d, r, n, NOW()
          FROM UNNEST($1::text[], $2::text[], $3::text[], $4::text[], $5::text[], $6::text[], $7::text[]) AS u(t, f, s, a, d, r, n)
          ON CONFLICT (web_tag, web_field) DO UPDATE SET
            subsystem = EXCLUDED.subsystem,
+           plc_protocol = EXCLUDED.plc_protocol,
            plc_address = EXCLUDED.plc_address,
            data_type = EXCLUDED.data_type,
            direction = EXCLUDED.direction,
            notes = EXCLUDED.notes,
            updated_at = NOW()`,
-        [webTags, webFields, subs, addrs, dts, dirs, notes]
+        [webTags, webFields, subs, addrs, dts, dirs, notes, protocol]
       );
       return entries.length;
     } catch (err) {
@@ -134,5 +138,13 @@ export class TimescaleHistorian {
       sampleCount: sRes.rows[0]?.cnt ?? 0,
       tagCount: tRes.rows[0]?.cnt ?? 0,
     };
+  }
+
+  async close() {
+    if (this.flushTimer) {
+      clearInterval(this.flushTimer);
+      this.flushTimer = null;
+    }
+    await this.pool.end();
   }
 }

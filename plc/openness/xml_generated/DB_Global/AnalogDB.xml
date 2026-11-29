@@ -48,10 +48,10 @@
           <Member Name="LA" Datatype="Bool" />
           <Member Name="LLA" Datatype="Bool" />
           <Member Name="Faulted" Datatype="Bool" />
-          <Member Name="HHA_SP" Datatype="Real"><StartValue>28.0</StartValue></Member>
-          <Member Name="HA_SP" Datatype="Real"><StartValue>24.0</StartValue></Member>
-          <Member Name="LA_SP" Datatype="Real"><StartValue>3.0</StartValue></Member>
-          <Member Name="LLA_SP" Datatype="Real"><StartValue>1.0</StartValue></Member>
+          <Member Name="HHA_SP" Datatype="Real"><StartValue>36.0</StartValue></Member>
+          <Member Name="HA_SP" Datatype="Real"><StartValue>32.0</StartValue></Member>
+          <Member Name="LA_SP" Datatype="Real"><StartValue>4.0</StartValue></Member>
+          <Member Name="LLA_SP" Datatype="Real"><StartValue>1.5</StartValue></Member>
           <Member Name="PV" Datatype="Real" />
         </Section>
       </Sections>
@@ -63,7 +63,7 @@
         <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
         <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
       </AttributeList>
-      <Comment><MultiLanguageText Lang="en-US">PCW Supply Temp TT-10601 (degC)</MultiLanguageText></Comment>
+      <Comment><MultiLanguageText Lang="en-US">PCW Return Header Temp TT-10601 (degC)</MultiLanguageText></Comment>
       <Sections>
         <Section Name="None">
           <Member Name="HHA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
@@ -75,10 +75,10 @@
           <Member Name="LA" Datatype="Bool" />
           <Member Name="LLA" Datatype="Bool" />
           <Member Name="Faulted" Datatype="Bool" />
-          <Member Name="HHA_SP" Datatype="Real"><StartValue>30.0</StartValue></Member>
-          <Member Name="HA_SP" Datatype="Real"><StartValue>26.0</StartValue></Member>
-          <Member Name="LA_SP" Datatype="Real"><StartValue>16.0</StartValue></Member>
-          <Member Name="LLA_SP" Datatype="Real"><StartValue>12.0</StartValue></Member>
+          <Member Name="HHA_SP" Datatype="Real"><StartValue>38.0</StartValue></Member>
+          <Member Name="HA_SP" Datatype="Real"><StartValue>34.0</StartValue></Member>
+          <Member Name="LA_SP" Datatype="Real"><StartValue>14.0</StartValue></Member>
+          <Member Name="LLA_SP" Datatype="Real"><StartValue>10.0</StartValue></Member>
           <Member Name="PV" Datatype="Real" />
         </Section>
       </Sections>
@@ -90,7 +90,7 @@
         <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
         <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
       </AttributeList>
-      <Comment><MultiLanguageText Lang="en-US">PCW Supply Pressure PIT-10601 (bar)</MultiLanguageText></Comment>
+      <Comment><MultiLanguageText Lang="en-US">PCW Suction Header Pressure PIT-10601 (bar)</MultiLanguageText></Comment>
       <Sections>
         <Section Name="None">
           <Member Name="HHA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
@@ -102,8 +102,8 @@
           <Member Name="LA" Datatype="Bool" />
           <Member Name="LLA" Datatype="Bool" />
           <Member Name="Faulted" Datatype="Bool" />
-          <Member Name="HHA_SP" Datatype="Real"><StartValue>5.5</StartValue></Member>
-          <Member Name="HA_SP" Datatype="Real"><StartValue>4.5</StartValue></Member>
+          <Member Name="HHA_SP" Datatype="Real"><StartValue>4.5</StartValue></Member>
+          <Member Name="HA_SP" Datatype="Real"><StartValue>3.5</StartValue></Member>
           <Member Name="LA_SP" Datatype="Real"><StartValue>1.5</StartValue></Member>
           <Member Name="LLA_SP" Datatype="Real"><StartValue>0.8</StartValue></Member>
           <Member Name="PV" Datatype="Real" />
@@ -117,7 +117,7 @@
         <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
         <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
       </AttributeList>
-      <Comment><MultiLanguageText Lang="en-US">PCW Return Temp TT-10602 (degC)</MultiLanguageText></Comment>
+      <Comment><MultiLanguageText Lang="en-US">PCW PHE Outlet Supply Temp TT-10602 (degC)</MultiLanguageText></Comment>
       <Sections>
         <Section Name="None">
           <Member Name="HHA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
@@ -129,10 +129,10 @@
           <Member Name="LA" Datatype="Bool" />
           <Member Name="LLA" Datatype="Bool" />
           <Member Name="Faulted" Datatype="Bool" />
-          <Member Name="HHA_SP" Datatype="Real"><StartValue>38.0</StartValue></Member>
-          <Member Name="HA_SP" Datatype="Real"><StartValue>33.0</StartValue></Member>
-          <Member Name="LA_SP" Datatype="Real"><StartValue>18.0</StartValue></Member>
-          <Member Name="LLA_SP" Datatype="Real"><StartValue>14.0</StartValue></Member>
+          <Member Name="HHA_SP" Datatype="Real"><StartValue>30.0</StartValue></Member>
+          <Member Name="HA_SP" Datatype="Real"><StartValue>25.0</StartValue></Member>
+          <Member Name="LA_SP" Datatype="Real"><StartValue>10.0</StartValue></Member>
+          <Member Name="LLA_SP" Datatype="Real"><StartValue>8.0</StartValue></Member>
           <Member Name="PV" Datatype="Real" />
         </Section>
       </Sections>
@@ -144,7 +144,7 @@
         <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
         <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
       </AttributeList>
-      <Comment><MultiLanguageText Lang="en-US">PCW Diff Pressure DPT-10601 (bar)</MultiLanguageText></Comment>
+      <Comment><MultiLanguageText Lang="en-US">PCW Diff Pressure DPT-10601 (bar, SP 4.5)</MultiLanguageText></Comment>
       <Sections>
         <Section Name="None">
           <Member Name="HHA_EN" Datatype="Bool"><StartValue>true</StartValue></Member>
@@ -156,10 +156,10 @@
           <Member Name="LA" Datatype="Bool" />
           <Member Name="LLA" Datatype="Bool" />
           <Member Name="Faulted" Datatype="Bool" />
-          <Member Name="HHA_SP" Datatype="Real"><StartValue>4.5</StartValue></Member>
-          <Member Name="HA_SP" Datatype="Real"><StartValue>3.8</StartValue></Member>
-          <Member Name="LA_SP" Datatype="Real"><StartValue>1.0</StartValue></Member>
-          <Member Name="LLA_SP" Datatype="Real"><StartValue>0.4</StartValue></Member>
+          <Member Name="HHA_SP" Datatype="Real"><StartValue>5.6</StartValue></Member>
+          <Member Name="HA_SP" Datatype="Real"><StartValue>5.2</StartValue></Member>
+          <Member Name="LA_SP" Datatype="Real"><StartValue>1.5</StartValue></Member>
+          <Member Name="LLA_SP" Datatype="Real"><StartValue>0.8</StartValue></Member>
           <Member Name="PV" Datatype="Real" />
         </Section>
       </Sections>
@@ -183,10 +183,10 @@
           <Member Name="LA" Datatype="Bool" />
           <Member Name="LLA" Datatype="Bool" />
           <Member Name="Faulted" Datatype="Bool" />
-          <Member Name="HHA_SP" Datatype="Real"><StartValue>-50.0</StartValue></Member>
-          <Member Name="HA_SP" Datatype="Real"><StartValue>-150.0</StartValue></Member>
-          <Member Name="LA_SP" Datatype="Real"><StartValue>-600.0</StartValue></Member>
-          <Member Name="LLA_SP" Datatype="Real"><StartValue>-750.0</StartValue></Member>
+          <Member Name="HHA_SP" Datatype="Real"><StartValue>-100.0</StartValue></Member>
+          <Member Name="HA_SP" Datatype="Real"><StartValue>-250.0</StartValue></Member>
+          <Member Name="LA_SP" Datatype="Real"><StartValue>-1600.0</StartValue></Member>
+          <Member Name="LLA_SP" Datatype="Real"><StartValue>-2000.0</StartValue></Member>
           <Member Name="PV" Datatype="Real" />
         </Section>
       </Sections>

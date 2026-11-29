@@ -36,9 +36,9 @@
         <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
         <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
       </AttributeList>
-      <Subelement Path="1"><Comment><MultiLanguageText Lang="en-US">B1F_P601_PID</MultiLanguageText></Comment><StartValue>2.5</StartValue></Subelement>
-      <Subelement Path="2"><Comment><MultiLanguageText Lang="en-US">B1F_TCV10602_PID</MultiLanguageText></Comment><StartValue>22.0</StartValue></Subelement>
-      <Subelement Path="3"><Comment><MultiLanguageText Lang="en-US">B1F_FA11002A_PID</MultiLanguageText></Comment><StartValue>-350.0</StartValue></Subelement>
+      <Subelement Path="1"><Comment><MultiLanguageText Lang="en-US">B1F_P601_PID (DPT10601)</MultiLanguageText></Comment><StartValue>4.5</StartValue></Subelement>
+      <Subelement Path="2"><Comment><MultiLanguageText Lang="en-US">B1F_TCV10602_PID (TT10602)</MultiLanguageText></Comment><StartValue>13.0</StartValue></Subelement>
+      <Subelement Path="3"><Comment><MultiLanguageText Lang="en-US">B1F_FA11002A_PID (PIT11003)</MultiLanguageText></Comment><StartValue>-800.0</StartValue></Subelement>
     </Member>
   </Section>
 </Sections></Interface>

@@ -8,3 +8,8 @@ plc/GJS2501/Logs/
 plc/GJS2501/IM/
 *.log
 .DS_Store
+
+plc/GJS2501.backup/
+plc/GJS2501/System/~*
+server/tools/nettoplcsim/*.exe
+server/tools/nettoplcsim/*.dll

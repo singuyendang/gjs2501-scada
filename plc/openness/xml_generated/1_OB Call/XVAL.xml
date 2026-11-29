@@ -109,7 +109,7 @@
           <ProgrammingLanguage>LAD</ProgrammingLanguage>
         </AttributeList>
         <ObjectList>
-          <MultilingualText ID="4" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="5" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Bypass Relief Valve XV-10601</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="4" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="5" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Drain Relief Valve XV-10601 (PIT-10601 High -&gt; Manhole)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
           <MultilingualText ID="6" CompositionName="Title"><ObjectList><MultilingualTextItem ID="7" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_XV10601</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
         </ObjectList>
       </SW.Blocks.CompileUnit>
@@ -177,7 +177,7 @@
           <ProgrammingLanguage>LAD</ProgrammingLanguage>
         </AttributeList>
         <ObjectList>
-          <MultilingualText ID="9" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="A" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Main Supply Header Valve XV-10602</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="9" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="A" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW RO Makeup Water Valve XV-10602 (PIT-10601 Low &lt;- DI Room)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
           <MultilingualText ID="B" CompositionName="Title"><ObjectList><MultilingualTextItem ID="C" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_XV10602</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
         </ObjectList>
       </SW.Blocks.CompileUnit>
@@ -185,7 +185,6 @@
         <AttributeList>
           <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
   <Parts>
-    <Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="AlwaysFALSE" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="AlwaysTRUE" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="24"><Symbol><Component Name="B1F_XV10603_CLS" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="25"><Symbol><Component Name="B1F_XV10603_OPN" /></Symbol></Access>
@@ -223,7 +222,7 @@
   <Wires>
     <Wire UId="44"><Powerrail /><NameCon UId="32" Name="en" /></Wire>
     <Wire UId="48"><IdentCon UId="23" /><NameCon UId="32" Name="Enable" /></Wire>
-    <Wire UId="49"><IdentCon UId="22" /><NameCon UId="32" Name="Mode" /></Wire>
+    <Wire UId="49"><OpenCon UId="34" /><NameCon UId="32" Name="Mode" /></Wire>
     <Wire UId="50"><OpenCon UId="35" /><NameCon UId="32" Name="A_Open" /></Wire>
     <Wire UId="51"><OpenCon UId="36" /><NameCon UId="32" Name="A_Close" /></Wire>
     <Wire UId="52"><OpenCon UId="37" /><NameCon UId="32" Name="M_Open" /></Wire>
@@ -246,7 +245,7 @@
           <ProgrammingLanguage>LAD</ProgrammingLanguage>
         </AttributeList>
         <ObjectList>
-          <MultilingualText ID="E" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="F" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Return Isolation Valve XV-10603 (Manual Only)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="E" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="F" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Supply-Return Min-Flow Bypass Valve XV-10603 (FIT-10601 Low)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
           <MultilingualText ID="10" CompositionName="Title"><ObjectList><MultilingualTextItem ID="11" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_XV10603</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
         </ObjectList>
       </SW.Blocks.CompileUnit>
@@ -315,7 +314,7 @@
           <ProgrammingLanguage>LAD</ProgrammingLanguage>
         </AttributeList>
         <ObjectList>
-          <MultilingualText ID="13" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="14" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Makeup / Drain Isolation Valve XV-10604 (Manual Only)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="13" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="14" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Supply-Return Parallel Bypass Valve XV-10604 (Manual Only)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
           <MultilingualText ID="15" CompositionName="Title"><ObjectList><MultilingualTextItem ID="16" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_XV10604</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
         </ObjectList>
       </SW.Blocks.CompileUnit>

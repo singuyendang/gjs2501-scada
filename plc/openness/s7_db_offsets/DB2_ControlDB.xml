@@ -1,0 +1,696 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V18" />
+  <DocumentInfo>
+    <Created>2026-11-29T06:49:15.4740443Z</Created>
+    <ExportSetting>WithDefaults, WithReadOnly</ExportSetting>
+    <InstalledProducts>
+      <Product>
+        <DisplayName>Totally Integrated Automation Portal</DisplayName>
+        <DisplayVersion>V18</DisplayVersion>
+      </Product>
+      <OptionPackage>
+        <DisplayName>TIA Portal Openness</DisplayName>
+        <DisplayVersion>V18</DisplayVersion>
+      </OptionPackage>
+      <OptionPackage>
+        <DisplayName>TIA Portal Version Control Interface</DisplayName>
+        <DisplayVersion>V18</DisplayVersion>
+      </OptionPackage>
+      <Product>
+        <DisplayName>STEP 7 Professional</DisplayName>
+        <DisplayVersion>V18</DisplayVersion>
+      </Product>
+      <OptionPackage>
+        <DisplayName>STEP 7 Safety</DisplayName>
+        <DisplayVersion>V18</DisplayVersion>
+      </OptionPackage>
+      <Product>
+        <DisplayName>WinCC Professional</DisplayName>
+        <DisplayVersion>V18</DisplayVersion>
+      </Product>
+    </InstalledProducts>
+  </DocumentInfo>
+  <SW.Blocks.GlobalDB ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <CodeModifiedDate ReadOnly="true">2026-11-29T06:47:08.7358305Z</CodeModifiedDate>
+      <CompileDate ReadOnly="true">2026-11-29T06:47:11.2795553Z</CompileDate>
+      <CreationDate ReadOnly="true">2026-11-29T03:58:28.563998Z</CreationDate>
+      <DBAccessibleFromOPCUA>true</DBAccessibleFromOPCUA>
+      <DBAccessibleFromWebserver ReadOnly="true">true</DBAccessibleFromWebserver>
+      <HeaderAuthor>GJS2501</HeaderAuthor>
+      <HeaderFamily>COHR_STD</HeaderFamily>
+      <HeaderName />
+      <HeaderVersion>1.0</HeaderVersion>
+      <Interface><Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+  <Section Name="Static">
+    <Member Name="PCW" Datatype="&quot;Control&quot;" Remanence="NonRetain" Accessibility="Public">
+      <AttributeList>
+        <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">0</IntegerAttribute>
+        <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="UserVisible" Informative="true" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="UserReadOnly" Informative="true" SystemDefined="true">false</BooleanAttribute>
+        <BooleanAttribute Name="UserDeletable" Informative="true" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+      </AttributeList>
+      <Comment>
+        <MultiLanguageText Lang="en-US">Floor 1 PCW Sequence Control</MultiLanguageText>
+      </Comment>
+      <Sections>
+        <Section Name="None">
+          <Member Name="Command" Datatype="Struct">
+            <AttributeList>
+              <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">0</IntegerAttribute>
+            </AttributeList>
+            <Member Name="Enable" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">0</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Auto" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">1</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Man" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">2</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Start" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">3</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Stop" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">4</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Hold" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">5</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Restart" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">6</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Reset" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">7</IntegerAttribute>
+              </AttributeList>
+            </Member>
+          </Member>
+          <Member Name="Condition" Datatype="Struct">
+            <AttributeList>
+              <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">16</IntegerAttribute>
+            </AttributeList>
+            <Member Name="Interlock" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">0</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Perm_STT" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">1</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Perm_STP" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">2</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Faulted" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">3</IntegerAttribute>
+              </AttributeList>
+            </Member>
+          </Member>
+          <Member Name="StepControl" Datatype="Struct">
+            <AttributeList>
+              <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">32</IntegerAttribute>
+            </AttributeList>
+            <Member Name="Step1_EN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">0</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step1_DN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">1</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step2_EN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">2</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step2_DN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">3</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step3_EN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">4</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step3_DN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">5</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step4_EN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">6</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step4_DN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">7</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step5_EN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">8</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step5_DN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">9</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step6_EN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">10</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step6_DN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">11</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step7_EN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">12</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step7_DN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">13</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step8_EN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">14</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step8_DN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">15</IntegerAttribute>
+              </AttributeList>
+            </Member>
+          </Member>
+          <Member Name="Setpoint" Datatype="Struct">
+            <AttributeList>
+              <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">48</IntegerAttribute>
+            </AttributeList>
+            <Member Name="SPInt1" Datatype="Int">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">0</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPInt2" Datatype="Int">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">16</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPInt3" Datatype="Int">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">32</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPInt4" Datatype="Int">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">48</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPDint1" Datatype="DInt">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">64</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPDint2" Datatype="DInt">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">96</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPDint3" Datatype="DInt">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">128</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPDint4" Datatype="DInt">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">160</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPReal1" Datatype="Real">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">192</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPReal2" Datatype="Real">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">224</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPReal3" Datatype="Real">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">256</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPReal4" Datatype="Real">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">288</IntegerAttribute>
+              </AttributeList>
+            </Member>
+          </Member>
+          <Member Name="Temp" Datatype="Struct">
+            <AttributeList>
+              <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">368</IntegerAttribute>
+            </AttributeList>
+            <Member Name="TempInt1" Datatype="Int">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">0</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempInt2" Datatype="Int">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">16</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempInt3" Datatype="Int">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">32</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempInt4" Datatype="Int">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">48</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempDint1" Datatype="DInt">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">64</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempDint2" Datatype="DInt">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">96</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempDint3" Datatype="DInt">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">128</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempDint4" Datatype="DInt">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">160</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempReal1" Datatype="Real">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">192</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempReal2" Datatype="Real">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">224</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempReal3" Datatype="Real">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">256</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempReal4" Datatype="Real">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">288</IntegerAttribute>
+              </AttributeList>
+            </Member>
+          </Member>
+        </Section>
+      </Sections>
+    </Member>
+    <Member Name="EXH" Datatype="&quot;Control&quot;" Remanence="NonRetain" Accessibility="Public">
+      <AttributeList>
+        <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">688</IntegerAttribute>
+        <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="UserVisible" Informative="true" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="UserReadOnly" Informative="true" SystemDefined="true">false</BooleanAttribute>
+        <BooleanAttribute Name="UserDeletable" Informative="true" SystemDefined="true">true</BooleanAttribute>
+        <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+      </AttributeList>
+      <Comment>
+        <MultiLanguageText Lang="en-US">Floor 1 GEX Exhaust Sequence Control</MultiLanguageText>
+      </Comment>
+      <Sections>
+        <Section Name="None">
+          <Member Name="Command" Datatype="Struct">
+            <AttributeList>
+              <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">0</IntegerAttribute>
+            </AttributeList>
+            <Member Name="Enable" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">0</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Auto" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">1</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Man" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">2</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Start" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">3</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Stop" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">4</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Hold" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">5</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Restart" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">6</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Reset" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">7</IntegerAttribute>
+              </AttributeList>
+            </Member>
+          </Member>
+          <Member Name="Condition" Datatype="Struct">
+            <AttributeList>
+              <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">16</IntegerAttribute>
+            </AttributeList>
+            <Member Name="Interlock" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">0</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Perm_STT" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">1</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Perm_STP" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">2</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Faulted" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">3</IntegerAttribute>
+              </AttributeList>
+            </Member>
+          </Member>
+          <Member Name="StepControl" Datatype="Struct">
+            <AttributeList>
+              <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">32</IntegerAttribute>
+            </AttributeList>
+            <Member Name="Step1_EN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">0</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step1_DN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">1</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step2_EN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">2</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step2_DN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">3</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step3_EN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">4</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step3_DN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">5</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step4_EN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">6</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step4_DN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">7</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step5_EN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">8</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step5_DN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">9</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step6_EN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">10</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step6_DN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">11</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step7_EN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">12</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step7_DN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">13</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step8_EN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">14</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Step8_DN" Datatype="Bool">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">15</IntegerAttribute>
+              </AttributeList>
+            </Member>
+          </Member>
+          <Member Name="Setpoint" Datatype="Struct">
+            <AttributeList>
+              <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">48</IntegerAttribute>
+            </AttributeList>
+            <Member Name="SPInt1" Datatype="Int">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">0</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPInt2" Datatype="Int">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">16</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPInt3" Datatype="Int">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">32</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPInt4" Datatype="Int">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">48</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPDint1" Datatype="DInt">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">64</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPDint2" Datatype="DInt">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">96</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPDint3" Datatype="DInt">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">128</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPDint4" Datatype="DInt">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">160</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPReal1" Datatype="Real">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">192</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPReal2" Datatype="Real">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">224</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPReal3" Datatype="Real">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">256</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="SPReal4" Datatype="Real">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">288</IntegerAttribute>
+              </AttributeList>
+            </Member>
+          </Member>
+          <Member Name="Temp" Datatype="Struct">
+            <AttributeList>
+              <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">368</IntegerAttribute>
+            </AttributeList>
+            <Member Name="TempInt1" Datatype="Int">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">0</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempInt2" Datatype="Int">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">16</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempInt3" Datatype="Int">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">32</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempInt4" Datatype="Int">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">48</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempDint1" Datatype="DInt">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">64</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempDint2" Datatype="DInt">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">96</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempDint3" Datatype="DInt">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">128</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempDint4" Datatype="DInt">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">160</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempReal1" Datatype="Real">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">192</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempReal2" Datatype="Real">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">224</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempReal3" Datatype="Real">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">256</IntegerAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempReal4" Datatype="Real">
+              <AttributeList>
+                <IntegerAttribute Name="Offset" Informative="true" SystemDefined="true">288</IntegerAttribute>
+              </AttributeList>
+            </Member>
+          </Member>
+        </Section>
+      </Sections>
+    </Member>
+  </Section>
+</Sections></Interface>
+      <InterfaceModifiedDate ReadOnly="true">2026-11-29T06:47:08.7358305Z</InterfaceModifiedDate>
+      <IsConsistent ReadOnly="true">true</IsConsistent>
+      <IsKnowHowProtected ReadOnly="true">false</IsKnowHowProtected>
+      <IsOnlyStoredInLoadMemory>false</IsOnlyStoredInLoadMemory>
+      <IsPLCDB ReadOnly="true">false</IsPLCDB>
+      <IsWriteProtectedInAS>false</IsWriteProtectedInAS>
+      <MemoryLayout>Standard</MemoryLayout>
+      <ModifiedDate ReadOnly="true">2026-11-29T06:47:08.7358305Z</ModifiedDate>
+      <Name>ControlDB</Name>
+      <Namespace />
+      <Number>2</Number>
+      <ParameterModified ReadOnly="true">2026-11-29T06:47:08.7358305Z</ParameterModified>
+      <ProgrammingLanguage>DB</ProgrammingLanguage>
+      <StructureModified ReadOnly="true">2026-11-29T06:47:08.7358305Z</StructureModified>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment">
+        <ObjectList>
+          <MultilingualTextItem ID="2" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text />
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+      <MultilingualText ID="3" CompositionName="Title">
+        <ObjectList>
+          <MultilingualTextItem ID="4" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text>ControlDB</Text>
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+    </ObjectList>
+  </SW.Blocks.GlobalDB>
+</Document>

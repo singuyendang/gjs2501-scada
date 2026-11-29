@@ -58,7 +58,7 @@
     <Access Scope="GlobalVariable" UId="27"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_FIT10601" /><Component Name="HA_SP" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="28"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_FIT10601" /><Component Name="LA_SP" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="29"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_FIT10601" /><Component Name="LLA_SP" /></Symbol></Access>
-    <Access Scope="LiteralConstant" UId="30"><Constant><ConstantType>Real</ConstantType><ConstantValue>30.0</ConstantValue></Constant></Access>
+    <Access Scope="LiteralConstant" UId="30"><Constant><ConstantType>Real</ConstantType><ConstantValue>40.0</ConstantValue></Constant></Access>
     <Access Scope="LiteralConstant" UId="31"><Constant><ConstantType>Real</ConstantType><ConstantValue>0.0</ConstantValue></Constant></Access>
     <Access Scope="GlobalVariable" UId="32"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_FIT10601" /><Component Name="PV" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="33"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_FIT10601" /><Component Name="HHA" /></Symbol></Access>
@@ -134,7 +134,7 @@
     <Access Scope="GlobalVariable" UId="27"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="HA_SP" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="28"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="LA_SP" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="29"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="LLA_SP" /></Symbol></Access>
-    <Access Scope="LiteralConstant" UId="30"><Constant><ConstantType>Real</ConstantType><ConstantValue>50.0</ConstantValue></Constant></Access>
+    <Access Scope="LiteralConstant" UId="30"><Constant><ConstantType>Real</ConstantType><ConstantValue>60.0</ConstantValue></Constant></Access>
     <Access Scope="LiteralConstant" UId="31"><Constant><ConstantType>Real</ConstantType><ConstantValue>0.0</ConstantValue></Constant></Access>
     <Access Scope="GlobalVariable" UId="32"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="PV" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="33"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10601" /><Component Name="HHA" /></Symbol></Access>
@@ -193,7 +193,7 @@
           <ProgrammingLanguage>LAD</ProgrammingLanguage>
         </AttributeList>
         <ObjectList>
-          <MultilingualText ID="9" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="A" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Supply Temp TT-10601 (degC)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="9" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="A" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Return Header Temp TT-10601 (degC)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
           <MultilingualText ID="B" CompositionName="Title"><ObjectList><MultilingualTextItem ID="C" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_TT10601</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
         </ObjectList>
       </SW.Blocks.CompileUnit>
@@ -269,7 +269,7 @@
           <ProgrammingLanguage>LAD</ProgrammingLanguage>
         </AttributeList>
         <ObjectList>
-          <MultilingualText ID="E" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="F" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Supply Pressure PIT-10601 (bar)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="E" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="F" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Suction Header Pressure PIT-10601 (bar)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
           <MultilingualText ID="10" CompositionName="Title"><ObjectList><MultilingualTextItem ID="11" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_PIT10601</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
         </ObjectList>
       </SW.Blocks.CompileUnit>
@@ -286,7 +286,7 @@
     <Access Scope="GlobalVariable" UId="27"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10602" /><Component Name="HA_SP" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="28"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10602" /><Component Name="LA_SP" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="29"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10602" /><Component Name="LLA_SP" /></Symbol></Access>
-    <Access Scope="LiteralConstant" UId="30"><Constant><ConstantType>Real</ConstantType><ConstantValue>50.0</ConstantValue></Constant></Access>
+    <Access Scope="LiteralConstant" UId="30"><Constant><ConstantType>Real</ConstantType><ConstantValue>60.0</ConstantValue></Constant></Access>
     <Access Scope="LiteralConstant" UId="31"><Constant><ConstantType>Real</ConstantType><ConstantValue>0.0</ConstantValue></Constant></Access>
     <Access Scope="GlobalVariable" UId="32"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10602" /><Component Name="PV" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="33"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_TT10602" /><Component Name="HHA" /></Symbol></Access>
@@ -345,7 +345,7 @@
           <ProgrammingLanguage>LAD</ProgrammingLanguage>
         </AttributeList>
         <ObjectList>
-          <MultilingualText ID="13" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="14" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Return Temp TT-10602 (degC)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="13" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="14" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW PHE Outlet Supply Temp TT-10602 (degC)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
           <MultilingualText ID="15" CompositionName="Title"><ObjectList><MultilingualTextItem ID="16" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_TT10602</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
         </ObjectList>
       </SW.Blocks.CompileUnit>
@@ -421,7 +421,7 @@
           <ProgrammingLanguage>LAD</ProgrammingLanguage>
         </AttributeList>
         <ObjectList>
-          <MultilingualText ID="18" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="19" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Diff Pressure DPT-10601 (bar)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
+          <MultilingualText ID="18" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="19" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PCW Diff Pressure DPT-10601 (bar, SP 4.5)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
           <MultilingualText ID="1A" CompositionName="Title"><ObjectList><MultilingualTextItem ID="1B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>B1F_DPT10601</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText>
         </ObjectList>
       </SW.Blocks.CompileUnit>
@@ -438,8 +438,8 @@
     <Access Scope="GlobalVariable" UId="27"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT11003" /><Component Name="HA_SP" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="28"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT11003" /><Component Name="LA_SP" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="29"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT11003" /><Component Name="LLA_SP" /></Symbol></Access>
-    <Access Scope="LiteralConstant" UId="30"><Constant><ConstantType>Real</ConstantType><ConstantValue>1000.0</ConstantValue></Constant></Access>
-    <Access Scope="LiteralConstant" UId="31"><Constant><ConstantType>Real</ConstantType><ConstantValue>-1000.0</ConstantValue></Constant></Access>
+    <Access Scope="LiteralConstant" UId="30"><Constant><ConstantType>Real</ConstantType><ConstantValue>0.0</ConstantValue></Constant></Access>
+    <Access Scope="LiteralConstant" UId="31"><Constant><ConstantType>Real</ConstantType><ConstantValue>-2500.0</ConstantValue></Constant></Access>
     <Access Scope="GlobalVariable" UId="32"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT11003" /><Component Name="PV" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="33"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT11003" /><Component Name="HHA" /></Symbol></Access>
     <Access Scope="GlobalVariable" UId="34"><Symbol><Component Name="AnalogDB" /><Component Name="B1F_PIT11003" /><Component Name="HA" /></Symbol></Access>

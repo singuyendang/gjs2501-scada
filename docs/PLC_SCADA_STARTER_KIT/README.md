@@ -17,11 +17,19 @@ PLC_SCADA_STARTER_KIT/
 ├── docs/
 │   └── INPUT_CHECKLIST.md             ← Thả BOQ, IO List, P&ID PDF, Layout vào đây!
 ├── templates/
-│   └── plc/
-│       ├── udts/                      ← UDT chuẩn (RunTime, Sensor, Control)
-│       ├── FB_Equipment/              ← 4 FB chuẩn (FB_VFDv01, FB_CVALv01, FB_XVALv01, FB_ANALOGv01)
-│       ├── BuildTiaTemplate.cs        ← Tool C# TIA V18 Openness (tự tạo Cert OPC UA & compile 0 lỗi)
-│       └── generate_plc_xmls.template.mjs ← Script sinh XML LAD/FBD chuẩn COHR2401
+│   ├── plc/
+│   │   ├── udts/                      ← UDT chuẩn (RunTime, Sensor, Control)
+│   │   ├── FB_Equipment/              ← 4 FB chuẩn (FB_VFDv01, FB_CVALv01, FB_XVALv01, FB_ANALOGv01)
+│   │   ├── BuildTiaTemplate.cs        ← Tool C# TIA V18 Openness (tạo Cert OPC UA, Non-Optimized DB, compile 0 lỗi)
+│   │   └── generate_plc_xmls.template.mjs ← Script sinh XML LAD/FBD chuẩn COHR2401
+│   └── server/
+│       ├── START_STACK.bat            ← Khởi động 1 chạm: PostgreSQL 17 + NetToPLCSim + Gateway (:3002) + UI (:5174)
+│       ├── PREP_S7_PLCSIM_NETTOPLCSIM.bat ← Kiểm tra môi trường S7-PLCSIM V18 + NetToPLCSim + PUT/GET
+│       ├── s7_plcsim_helper.ps1       ← Script PowerShell tự kiểm tra & chạy NetToPLCSim (port 102)
+│       ├── gjs2501_s71200.ini         ← Cấu hình NetToPLCSim mẫu (127.0.0.1:102 -> 192.168.10.21 Rack 0 Slot 1)
+│       ├── index.mjs                  ← Dual-Protocol Gateway (S7 nodes7 + OPC UA + TimescaleDB Historian)
+│       ├── gjsS7Map.mjs               ← Bảng địa chỉ DB byte-offset Non-Optimized cho CPU 1217C
+│       └── timescale.mjs              ← Driver ghi hypertable telemetry_samples & audit_logs vào TimescaleDB
 ├── PROMPT_PLAYBOOK.md                 ← Bộ câu prompt copy-paste từng bước (từ A → Z)
 └── README.md                          ← Tài liệu này
 ```
