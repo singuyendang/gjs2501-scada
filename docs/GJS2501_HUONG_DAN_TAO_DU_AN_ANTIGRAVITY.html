@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GJS2501 — Cẩm nang Hướng dẫn Tạo Dự án PLC TIA V18 + Web SCADA + TimescaleDB bằng Google Antigravity</title>
+<style>
+  @page {
+    size: A4;
+    margin: 13mm 14mm 15mm 14mm;
+    @bottom-left {
+      content: "GJS2501 · Cẩm nang Thực chiến PLC TIA V18 + Web SCADA bằng Google Antigravity";
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 7.8pt;
+      color: #64748b;
+    }
+    @bottom-right {
+      content: "Trang " counter(page) " / " counter(pages);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 7.8pt;
+      font-weight: 600;
+      color: #334155;
+    }
+  }
+  @page :first {
+    margin: 0;
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", Arial, sans-serif;
+    font-size: 9.1pt;
+    line-height: 1.46;
+    color: #1e293b;
+    background: #ffffff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Cover Page */
+  .cover {
+    width: 100%;
+    min-height: 297mm;
+    height: 297mm;
+    background: linear-gradient(155deg, #0b192c 0%, #102a4c 52%, #0f172a 100%);
+    color: #f8fafc;
+    padding: 22mm 18mm 18mm 18mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    page-break-after: always;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover code {
+    background: rgba(56, 189, 248, 0.18);
+    color: #bae6fd;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 8.4pt;
+  }
+  .cover-accent {
+    position: absolute;
+    top: -45mm;
+    right: -45mm;
+    width: 140mm;
+    height: 140mm;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(14,165,233,0.28) 0%, rgba(14,165,233,0) 70%);
+  }
+  .cover-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    color: #7dd3fc;
+    font-size: 9pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .cover-title {
+    font-size: 27pt;
+    font-weight: 800;
+    line-height: 1.18;
+    margin: 14px 0 12px 0;
+    color: #ffffff;
+  }
+  .cover-sub {
+    font-size: 12.5pt;
+    line-height: 1.5;
+    color: #cbd5e1;
+    max-width: 160mm;
+    margin: 0 0 22px 0;
+  }
+  .cover-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 18px 0 24px 0;
+  }
+  .cover-kpi {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-left: 3px solid #38bdf8;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .cover-kpi .val {
+    font-size: 14pt;
+    font-weight: 800;
+    color: #38bdf8;
+    font-family: Consolas, monospace;
+  }
+  .cover-kpi .lbl {
+    font-size: 8.2pt;
+    color: #cbd5e1;
+    margin-top: 2px;
+  }
+  .cover-box {
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 9.2pt;
+    color: #e2e8f0;
+  }
+  .cover-box strong { color: #7dd3fc; }
+  .cover-footer {
+    border-top: 1px solid rgba(148, 163, 184, 0.25);
+    padding-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.8pt;
+    color: #94a3b8;
+  }
+
+  /* Headings & Sections */
+  h1 {
+    font-size: 15pt;
+    font-weight: 800;
+    color: #0f172a;
+    border-bottom: 2.2px solid #0284c7;
+    padding-bottom: 4px;
+    margin: 10px 0 8px 0;
+    page-break-after: avoid;
+  }
+  .chapter-tag {
+    display: inline-block;
+    font-size: 7.8pt;
+    font-weight: 800;
+    color: #ffffff;
+    background: #0284c7;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-right: 7px;
+    vertical-align: 2px;
+    letter-spacing: 0.05em;
+  }
+  h2 {
+    font-size: 11pt;
+    font-weight: 700;
+    color: #0369a1;
+    margin: 10px 0 5px 0;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 9.8pt;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 8px 0 3px 0;
+    page-break-after: avoid;
+  }
+  p { margin: 4px 0 6px 0; }
+  ul, ol { margin: 3px 0 6px 0; padding-left: 18px; }
+  li { margin-bottom: 2.5px; }
+
+  .page-break { page-break-before: always; }
+  .avoid-break { page-break-inside: avoid; }
+
+  /* Callouts */
+  .callout {
+    border-radius: 6px;
+    padding: 7px 10px;
+    margin: 5px 0 7px 0;
+    font-size: 8.8pt;
+    page-break-inside: avoid;
+  }
+  .callout-info { background: #f0f9ff; border-left: 4px solid #0284c7; color: #0c4a6e; }
+  .callout-warn { background: #fffbeb; border-left: 4px solid #d97706; color: #78350f; }
+  .callout-ok   { background: #f0fdf4; border-left: 4px solid #16a34a; color: #14532d; }
+  .callout-danger { background: #fef2f2; border-left: 4px solid #dc2626; color: #7f1d1d; }
+  .callout-title { font-weight: 800; margin-bottom: 3px; display: block; }
+
+  /* Prompt Cards */
+  .prompt-card {
+    border: 1.5px solid #0284c7;
+    border-radius: 8px;
+    margin: 8px 0 12px 0;
+    overflow: hidden;
+    page-break-inside: avoid;
+  }
+  .prompt-header {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 6px 12px;
+    font-size: 9pt;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .prompt-badge {
+    background: #0284c7;
+    color: #ffffff;
+    font-family: Consolas, monospace;
+    font-size: 8pt;
+    padding: 1px 7px;
+    border-radius: 4px;
+  }
+  .prompt-body {
+    background: #f8fafc;
+    padding: 9px 12px;
+    font-family: Consolas, "Cascadia Code", monospace;
+    font-size: 8.4pt;
+    line-height: 1.48;
+    color: #0f172a;
+    white-space: pre-wrap;
+  }
+
+  /* Code blocks */
+  code {
+    font-family: Consolas, "Cascadia Code", monospace;
+    font-size: 8.2pt;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  th code {
+    background: rgba(255, 255, 255, 0.16);
+    color: #f8fafc;
+    padding: 1px 4px;
+  }
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-family: Consolas, "Cascadia Code", monospace;
+    font-size: 7.5pt;
+    line-height: 1.42;
+    overflow: hidden;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 5px 0 8px 0;
+    page-break-inside: avoid;
+  }
+  pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 5px 0 8px 0;
+    font-size: 8.1pt;
+    page-break-inside: auto;
+  }
+  tr { page-break-inside: avoid; }
+  th {
+    background: #0f172a;
+    color: #ffffff;
+    font-weight: 700;
+    text-align: left;
+    padding: 5px 7px;
+    border: 1px solid #334155;
+  }
+  td {
+    padding: 4.2px 7px;
+    border: 1px solid #cbd5e1;
+    vertical-align: top;
+  }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+
+  /* TOC */
+  .toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0;
+  }
+  .toc-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 8px;
+    border-bottom: 1px dashed #cbd5e1;
+    font-size: 9.8pt;
+  }
+  .toc-item strong { color: #0369a1; }
+
+  /* Diagram container */
+  .diagram-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    padding: 10px;
+    margin: 8px 0 12px 0;
+    text-align: center;
+    page-break-inside: avoid;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .card {
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 9px 11px;
+    background: #ffffff;
+    page-break-inside: avoid;
+  }
+  .card-title {
+    font-weight: 800;
+    font-size: 9.4pt;
+    color: #0f172a;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 3px;
+  }
+  .badge-pass {
+    display: inline-block;
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-weight: 700;
+    font-size: 8pt;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== COVER PAGE ==================== -->
+<div class="cover">
+  <div class="cover-accent"></div>
+  <div>
+    <span class="cover-badge">Engineering Playbook · COHR2401 &amp; GJS2501 Standard</span>
+    <div class="cover-title">
+      Cẩm nang Xây dựng Dự án<br/>
+      PLC TIA Portal V18 &amp; Web SCADA<br/>
+      bằng Google Antigravity
+    </div>
+    <p class="cover-sub">
+      Hướng dẫn toàn diện từ A → Z dành cho kỹ sư tự động hóa và người hoàn toàn mới dùng Antigravity:
+      từ cài đặt môi trường, bộ thư mục mẫu <strong>PLC_SCADA_STARTER_KIT</strong>, nghệ thuật viết từng câu Prompt,
+      tự động lập trình <strong>Siemens S7-1217C</strong> qua TIA Openness, thiết kế Web SCADA 2D/3D/SOP/Challenges
+      trên PC &amp; Mobile, đến tự động hóa file <code>.bat</code> kết nối <strong>S7-PLCSIM V18 + NetToPLCSim + PostgreSQL 17 / TimescaleDB</strong> và xuất bản lên Vercel.
+    </p>
+
+    <div class="cover-kpi-grid">
+      <div class="cover-kpi">
+        <div class="val">CPU 1217C</div>
+        <div class="lbl">Đơn trạm chuẩn BOQ · 0 HW/SW Errors · 36 kênh IO</div>
+      </div>
+      <div class="cover-kpi">
+        <div class="val">43 / 43 · 19ms</div>
+        <div class="lbl">Kết nối Live S7-PLCSIM V18 + NetToPLCSim + TimescaleDB</div>
+      </div>
+      <div class="cover-kpi">
+        <div class="val">PC &amp; Mobile</div>
+        <div class="lbl">2D P&amp;ID · 3D Digital Twin · SOP · 4 OTS Challenges · Landscape</div>
+      </div>
+      <div class="cover-kpi">
+        <div class="val">6/6 + 2/2 PASS</div>
+        <div class="lbl">Unit Test mô phỏng 2 chiều &amp; Integration Test TimescaleDB</div>
+      </div>
+      <div class="cover-kpi">
+        <div class="val">1-Click .BAT</div>
+        <div class="lbl">Tự bật PostgreSQL 17, NetToPLCSim (:102), Gateway (:3002), UI (:5174)</div>
+      </div>
+      <div class="cover-kpi">
+        <div class="val">Starter Kit</div>
+        <div class="lbl">Đóng gói .agents/rules + skills + templates dùng ngay cho dự án mới</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cover-box">
+    <div><strong>Dự án mẫu thực chứng:</strong> GJS2501 — Hệ thống PCW (Process Cooling Water) &amp; EXH/GEX (General Exhaust) Tầng 1 · Grand Junction Semiconductor (SHTP, TP.HCM) · Nhà thầu Fuji CAC JSC.</div>
+    <div style="margin-top:6px;"><strong>Nguồn chuẩn hóa kế thừa:</strong> Dự án COHR2401 (Building 5 Silicon Carbide — TIA V18 LAD/FBD, WinCC 2D/3D, VPMA &amp; Brass Ball Valve, SOP/OTS, TimescaleDB).</div>
+    <div style="margin-top:6px;"><strong>Địa chỉ truy cập thực tế:</strong> Web Public <code>https://gjs2501-scada.vercel.app</code> · GitHub <code>github.com/singuyendang/gjs2501-scada</code> · LAN <code>http://192.168.1.10:5174</code>.</div>
+  </div>
+
+  <div class="cover-footer">
+    <div>Phiên bản nghiệm thu: <strong>Rev 2.0 (Final Accepted)</strong></div>
+    <div>Lưu trữ tại: <code>GJS2501/docs/</code> &amp; <code>PLC_SCADA_STARTER_KIT/</code></div>
+    <div>Tháng 12 / 2026</div>
+  </div>
+</div>
+
+<!-- ==================== TABLE OF CONTENTS ==================== -->
+<h1><span class="chapter-tag">MỤC LỤC</span>Lộ trình Thực hiện Dự án từ Con Số 0 đến Nghiệm Thu</h1>
+<p>
+  Tài liệu này được đúc kết từ toàn bộ quá trình xây dựng, kiểm thử, xử lý lỗi và nghiệm thu thực tế giữa Kỹ sư và <strong>Google Antigravity</strong> trên hai dự án <strong>COHR2401</strong> và <strong>GJS2501</strong>. Một người chưa từng sử dụng Antigravity chỉ cần đọc lần lượt 8 chương dưới đây và mở thư mục mẫu <code>PLC_SCADA_STARTER_KIT</code> là có thể tự tạo ra một dự án PLC + Web SCADA + Historian hoàn chỉnh.
+</p>
+<ul class="toc-list">
+  <li class="toc-item"><span><strong>Chương 1.</strong> Tổng quan Dự án GJS2501, Kiến trúc 4 Tầng &amp; Dữ liệu Kỹ thuật Thực tế (BOQ / IO / P&amp;ID)</span><span>Kiến trúc</span></li>
+  <li class="toc-item"><span><strong>Chương 2.</strong> Chuẩn bị Môi trường Windows 11, Google Antigravity, Plugin &amp; Spec-Kit</span><span>Cài đặt</span></li>
+  <li class="toc-item"><span><strong>Chương 3.</strong> Đóng gói &amp; Sử dụng Thư mục Mẫu <code>PLC_SCADA_STARTER_KIT</code> cho Dự án Mới</span><span>Starter Kit</span></li>
+  <li class="toc-item"><span><strong>Chương 4.</strong> Nghệ thuật Viết Prompt &amp; Bộ 6 Câu Prompt Copy-Paste Thực Chiến (Bước 1 → Bước 6)</span><span>Prompting</span></li>
+  <li class="toc-item"><span><strong>Chương 5.</strong> Lập trình Tự động PLC Siemens S7-1217C qua TIA V18 Openness (LAD/FBD, OPC UA, Non-Optimized DB)</span><span>PLC TIA V18</span></li>
+  <li class="toc-item"><span><strong>Chương 6.</strong> Tự động hóa File <code>.bat</code>, S7-PLCSIM V18 + NetToPLCSim, Dual-Protocol Gateway &amp; TimescaleDB</span><span>Live Stack</span></li>
+  <li class="toc-item"><span><strong>Chương 7.</strong> Quy trình Tự Rà Soát, Phát Hiện Điểm Cần Bổ Sung &amp; Nghiệm Thu (PC, Mobile, 2D/3D, SOP)</span><span>Nghiệm thu</span></li>
+  <li class="toc-item"><span><strong>Chương 8.</strong> Cẩm nang Xử lý 12 Lỗi Kinh Điển Đã Đưa Vào <code>/learn</code> (COHR2401 &amp; GJS2501)</span><span>Troubleshooting</span></li>
+</ul>
+
+<div class="callout callout-ok">
+  <span class="callout-title">Kết quả Nghiệm thu Thực tế của Dự án GJS2501</span>
+  Tất cả quy trình trong tài liệu này đã được xác thực thực tế: <strong>TIA Portal V18 CPU 1217C</strong> đạt <code>0 HW Errors / 0 SW Errors</code>; <strong>S7-PLCSIM V18 ↔ NetToPLCSim (:102) ↔ Gateway (:3002)</strong> đạt <code>connected: true</code>, đọc đủ <code>43/43</code> tag S7 (độ trễ <code>19ms</code>), ghi 2 chiều thành công và lưu live vào <strong>PostgreSQL 17 + TimescaleDB v2.32.1</strong>; Web SCADA đạt <code>6/6</code> unit test UI, <code>2/2</code> test Gateway/DB, tương thích PC &amp; Mobile (dọc + xoay ngang) và chạy công khai trên Vercel (HTTP 200).
+</div>
+
+<!-- ==================== CHAPTER 1 ==================== -->
+<h1 class="page-break"><span class="chapter-tag">CHƯƠNG 1</span>Tổng quan Dự án GJS2501 &amp; Kiến trúc 4 Tầng</h1>
+
+<h2>1.1. Phạm vi Công nghệ từ Hồ sơ Dự án GJS2501</h2>
+<p>
+  Dự án <strong>GJS2501</strong> (Grand Junction Semiconductor — Khu Công nghệ cao TP.HCM) gồm 2 hệ phụ trợ đặt tại <strong>Tầng 1 (Floor 1)</strong>, loại bỏ hoàn toàn màn hình HMI vật lý và thay bằng <strong>Web SCADA Responsive trên PC &amp; Mobile</strong> tích hợp 3D Digital Twin:
+</p>
+<ul>
+  <li><strong>Hệ PCW (Process Cooling Water — Đặt trong nhà Phòng máy Tầng 1):</strong> Bơm biến tần <code>P-601</code> (24 m³/h @ 40 mH₂O), bộ lọc <code>FLT-601</code> (100 µm + đồng hồ chênh áp <code>DPG-10501</code>), bộ trao đổi nhiệt tấm <code>E-601 (PHE, 458 kW, 30/13 °C)</code>, bộ tách khí <code>A-601</code>, bình giãn nở <code>TK-601 (1000L)</code>, van điều tiết nhiệt độ <code>TCV-10602</code> trên nhánh hồi CHW, và 4 van ON/OFF <code>XV-10601..10604</code> cấp nước làm mát tới các phòng sản xuất (Clean Room, Image Room, PCBA Room, Hallway, CMP Room).</li>
+  <li><strong>Hệ EXH / GEX (General Exhaust — Bố trí trên trần nhà dọc tuyến ống thải):</strong> Quạt hút biến tần <code>FA-11002A</code> (73,116 m³/h @ 1,700 Pa) và bộ lọc than hoạt tính <code>F-11002A</code> treo trần, hút khí thải từ 4 khu vực sản xuất (CMP, Clean/Machine, Plating, PCBA) ra ngoài trời và ổn định áp suất tĩnh <code>PIT-11003</code> ở <code>-800 Pa</code>.</li>
+</ul>
+
+<h2>1.2. Sơ đồ Kiến trúc Hệ thống 4 Tầng (Dual-Mode SIM &amp; PLC_LIVE)</h2>
+<div class="diagram-box">
+  <svg viewBox="0 0 760 225" width="100%" style="max-height: 215px;">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+      </marker>
+      <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a" />
+      </marker>
+    </defs>
+
+    <!-- Layer 1: PLC -->
+    <rect x="10" y="18" width="168" height="190" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.6"/>
+    <text x="94" y="37" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-weight="800">TẦNG 1: PLC S7-1217C</text>
+    <rect x="22" y="48" width="144" height="62" rx="5" fill="#1e293b" stroke="#64748b"/>
+    <text x="94" y="65" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="700">TIA Portal V18 (GJS2501.ap18)</text>
+    <text x="94" y="80" text-anchor="middle" fill="#cbd5e1" font-size="7.6">CPU 1217C DC/DC/DC (FW V4.6)</text>
+    <text x="94" y="93" text-anchor="middle" fill="#4ade80" font-size="7.5">18 DB Standard · 36 IO · 0 Errors</text>
+    <text x="94" y="104" text-anchor="middle" fill="#fde047" font-size="7.3">IP: 192.168.10.21 · PUT/GET ON</text>
+
+    <rect x="22" y="122" width="144" height="74" rx="5" fill="#172554" stroke="#3b82f6"/>
+    <text x="94" y="139" text-anchor="middle" fill="#93c5fd" font-size="8.2" font-weight="700">2 Chế độ Chạy PLC</text>
+    <text x="94" y="155" text-anchor="middle" fill="#e2e8f0" font-size="7.4">① Mô phỏng: S7-PLCSIM V18</text>
+    <text x="94" y="168" text-anchor="middle" fill="#e2e8f0" font-size="7.4">+ NetToPLCSim (:102, R0/S1)</text>
+    <text x="94" y="184" text-anchor="middle" fill="#4ade80" font-size="7.4">② Tủ thật: OPC UA (:4840)</text>
+
+    <!-- Layer 2: Gateway -->
+    <rect x="214" y="18" width="180" height="190" rx="8" fill="#0f172a" stroke="#16a34a" stroke-width="1.6"/>
+    <text x="304" y="37" text-anchor="middle" fill="#86efac" font-size="9.5" font-weight="800">TẦNG 2: GATEWAY (:3002)</text>
+    <rect x="226" y="48" width="156" height="66" rx="5" fill="#1e293b" stroke="#64748b"/>
+    <text x="304" y="65" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="700">Node.js Dual-Protocol Server</text>
+    <text x="304" y="79" text-anchor="middle" fill="#cbd5e1" font-size="7.5">PLC_PROTOCOL=s7 (nodes7)</text>
+    <text x="304" y="92" text-anchor="middle" fill="#cbd5e1" font-size="7.5">PLC_PROTOCOL=opcua (node-opcua)</text>
+    <text x="304" y="105" text-anchor="middle" fill="#4ade80" font-size="7.4">Bind 0.0.0.0:3002 · CORS LAN</text>
+
+    <rect x="226" y="124" width="156" height="72" rx="5" fill="#14532d" stroke="#22c55e"/>
+    <text x="304" y="141" text-anchor="middle" fill="#bbf7d0" font-size="8.2" font-weight="700">REST API + WebSocket /ws</text>
+    <text x="304" y="156" text-anchor="middle" fill="#e2e8f0" font-size="7.4">GET /api/health · /api/snapshot</text>
+    <text x="304" y="169" text-anchor="middle" fill="#e2e8f0" font-size="7.4">GET /api/history (TimescaleDB)</text>
+    <text x="304" y="182" text-anchor="middle" fill="#fde047" font-size="7.4">POST /api/command · /api/hil</text>
+
+    <!-- Layer 3: Database -->
+    <rect x="430" y="18" width="145" height="90" rx="8" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.5"/>
+    <text x="502" y="37" text-anchor="middle" fill="#c7d2fe" font-size="9" font-weight="800">TẦNG 3: HISTORIAN</text>
+    <text x="502" y="54" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="700">PostgreSQL 17 + TimescaleDB</text>
+    <text x="502" y="68" text-anchor="middle" fill="#cbd5e1" font-size="7.4">DB: gjs2501_scada (:5432)</text>
+    <text x="502" y="81" text-anchor="middle" fill="#a5b4fc" font-size="7.2">telemetry_samples (hypertable)</text>
+    <text x="502" y="94" text-anchor="middle" fill="#a5b4fc" font-size="7.2">plc_tag_map · audit_logs · 1m/1h</text>
+
+    <!-- Layer 3b: Automation .bat -->
+    <rect x="430" y="120" width="145" height="88" rx="8" fill="#451a03" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="502" y="139" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="800">1-CLICK .BAT STACK</text>
+    <text x="502" y="155" text-anchor="middle" fill="#ffffff" font-size="7.7" font-weight="700">START_GJS2501_STACK.bat</text>
+    <text x="502" y="169" text-anchor="middle" fill="#fef3c7" font-size="7.2">Tự xin Admin UAC · Mở Firewall</text>
+    <text x="502" y="182" text-anchor="middle" fill="#fef3c7" font-size="7.2">NetToPLCSim (-s=YES -autostart)</text>
+    <text x="502" y="195" text-anchor="middle" fill="#4ade80" font-size="7.2">Kiểm tra /api/health tự động</text>
+
+    <!-- Layer 4: Web SCADA UI -->
+    <rect x="610" y="18" width="140" height="190" rx="8" fill="#0f172a" stroke="#06b6d4" stroke-width="1.6"/>
+    <text x="680" y="37" text-anchor="middle" fill="#67e8f9" font-size="9.2" font-weight="800">TẦNG 4: WEB SCADA</text>
+    <rect x="620" y="48" width="120" height="72" rx="5" fill="#1e293b" stroke="#0891b2"/>
+    <text x="680" y="64" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="700">PC &amp; Mobile LAN (:5174)</text>
+    <text x="680" y="78" text-anchor="middle" fill="#cbd5e1" font-size="7.2">localhost / 192.168.1.10</text>
+    <text x="680" y="91" text-anchor="middle" fill="#4ade80" font-size="7.2">Auto WS → hostname:3002</text>
+    <text x="680" y="105" text-anchor="middle" fill="#fde047" font-size="7.2">Dọc &amp; Xoay ngang (Landscape)</text>
+
+    <rect x="620" y="130" width="120" height="66" rx="5" fill="#164e63" stroke="#22d3ee"/>
+    <text x="680" y="146" text-anchor="middle" fill="#cffafe" font-size="8.1" font-weight="700">Cloud Demo (Vercel)</text>
+    <text x="680" y="160" text-anchor="middle" fill="#ffffff" font-size="7.1">gjs2501-scada.vercel.app</text>
+    <text x="680" y="173" text-anchor="middle" fill="#bae6fd" font-size="7.1">Physics Engine (SIM Mode)</text>
+    <text x="680" y="186" text-anchor="middle" fill="#bae6fd" font-size="7.1">2D · 3D · SOP · 4 Challenges</text>
+
+    <!-- Arrows -->
+    <line x1="178" y1="90" x2="212" y2="90" stroke="#0284c7" stroke-width="2" marker-end="url(#arr)" marker-start="url(#arr)"/>
+    <text x="195" y="82" text-anchor="middle" fill="#0369a1" font-size="7" font-weight="700">S7/OPC</text>
+    <line x1="394" y1="64" x2="428" y2="64" stroke="#16a34a" stroke-width="2" marker-end="url(#arrGreen)" marker-start="url(#arrGreen)"/>
+    <text x="411" y="57" text-anchor="middle" fill="#15803d" font-size="7" font-weight="700">SQL</text>
+    <line x1="394" y1="158" x2="428" y2="158" stroke="#d97706" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <path d="M 394 106 L 592 106 L 592 84 L 608 84" fill="none" stroke="#0284c7" stroke-width="2" marker-end="url(#arr)" marker-start="url(#arr)"/>
+    <text x="593" y="76" text-anchor="middle" fill="#0369a1" font-size="7" font-weight="700">WS/REST</text>
+  </svg>
+</div>
+
+<h2>1.3. Bảng Phần cứng PLC &amp; 3 Vòng Điều khiển PID (Theo BOQ &amp; P&amp;ID)</h2>
+<table>
+  <thead>
+    <tr><th>Slot / Hạng mục</th><th>Thiết bị / Mã đặt hàng (MLFB)</th><th>Địa chỉ / Thông số chính</th><th>Vai trò trong hệ thống GJS2501</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>R0_S1</code> CPU</td><td>SIMATIC S7-1200 CPU 1217C DC/DC/DC<br/><code>6ES7 217-1AG40-0XB0</code> (FW V4.6)</td><td><code>%I0.0..1.5</code>, <code>%Q0.0..1.1</code><br/><code>%IW64..66</code>, <code>%QW64..66</code></td><td>Đơn trạm duy nhất (<code>192.168.10.21</code>), 12MB MC, OPC UA Server + PUT/GET + Non-Optimized DB.</td></tr>
+    <tr><td><code>R0_S2</code> DI/DO</td><td>SM 1223 DI8/DQ8 24VDC<br/><code>6ES7 223-1BH32-0XB0</code></td><td><code>%I8.0..8.3</code>, <code>%Q8.0..8.3</code></td><td>Ngõ <code>REM/RUN/FLT</code> và cuộn đơn <code>STT_STP</code> cho bơm <code>P-601</code> &amp; quạt <code>FA-11002A</code>.</td></tr>
+    <tr><td><code>R0_S3</code> AI8</td><td>SM 1231 AI8 x 13-bit<br/><code>6ES7 231-4HF32-0XB0</code></td><td><code>%IW112..%IW124</code> (4–20 mA)</td><td>6 cảm biến (<code>FIT10601</code>, <code>TT10601</code>, <code>PIT10601</code>, <code>TT10602</code>, <code>DPT10601</code>, <code>PIT11003</code>) + <code>TCV10602_PV</code>.</td></tr>
+    <tr><td><code>R0_S4</code> AQ4</td><td>SM 1232 AQ4 x 14-bit<br/><code>6ES7 232-4HD32-0XB0</code></td><td><code>%QW128</code> (4–20 mA)</td><td>Xuất tín hiệu 0–100% điều khiển van tuyến tính <code>B1F_TCV10602</code>.</td></tr>
+    <tr><td>Vòng PID 1</td><td><code>B1F_P601_PID</code> (<code>PID_Compact</code>)</td><td>PV: <code>DPT-10601</code> · SP: <code>4.5 bar</code></td><td>Ổn định chênh áp cấp–hồi PCW bằng tần số bơm <code>P-601</code> (15–50 Hz).</td></tr>
+    <tr><td>Vòng PID 2</td><td><code>B1F_TCV10602_PID</code> (<code>PID_Compact</code>)</td><td>PV: <code>TT-10602</code> · SP: <code>13.0 °C</code></td><td>Ổn định nhiệt độ nước cấp PCW sau PHE <code>E-601</code> bằng van CHW <code>TCV-10602</code>.</td></tr>
+    <tr><td>Vòng PID 3</td><td><code>B1F_FA11002A_PID</code> (<code>PID_Compact</code>)</td><td>PV: <code>PIT-11003</code> · SP: <code>-800 Pa</code></td><td>Ổn định áp suất âm ống thải GEX trên trần bằng quạt <code>FA-11002A</code>.</td></tr>
+  </tbody>
+</table>
+
+<!-- ==================== CHAPTER 2 ==================== -->
+<h1 class="page-break"><span class="chapter-tag">CHƯƠNG 2</span>Cài đặt Môi trường, Google Antigravity, Plugin &amp; Spec-Kit</h1>
+
+<h2>2.1. Phần mềm Bắt buộc trên Máy Windows 11</h2>
+<table>
+  <thead>
+    <tr><th>Phần mềm</th><th>Phiên bản kiểm chứng</th><th>Mục đích &amp; Lưu ý quan trọng</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>TIA Portal + Openness</strong></td><td>V18 SP1 + ALM V6.2 SP4+</td><td>Tạo &amp; compile dự án PLC tự động. Thêm user Windows vào nhóm <code>Siemens TIA Openness</code> rồi log-off/log-in lại.</td></tr>
+    <tr><td><strong>S7-PLCSIM V18</strong></td><td><code>PLCSIM_V18</code> (bản thường)</td><td>Bắt buộc để mô phỏng <strong>S7-1200</strong> (<code>PLCSIM Advanced V5.0</code> chỉ hỗ trợ S7-1500/ET200SP).</td></tr>
+    <tr><td><strong>NetToPLCSim</strong></td><td><code>v1.2.5.0</code> (S7o)</td><td>Cầu nối chuyển đổi TCP Port <code>102</code> (RFC1006) sang <code>S7ONLINE</code> (<code>PLCSIM.TCPIP.1</code>) của S7-PLCSIM V18.</td></tr>
+    <tr><td><strong>PostgreSQL + TimescaleDB</strong></td><td>PostgreSQL 17 + TimescaleDB 2.32.1</td><td>Cài bản native Windows service <code>postgresql-x64-17</code> (không cần Docker Desktop trên máy RAM hạn chế).</td></tr>
+    <tr><td><strong>Node.js &amp; Git</strong></td><td>Node.js v20+ (khuyên v22/v26) + Git</td><td>Chạy Vite Web SCADA, Gateway <code>nodes7</code>/<code>opcua</code>, và chạy trực tiếp <code>node --test tests/*.test.ts</code>.</td></tr>
+    <tr><td><strong>Google Antigravity</strong></td><td>Antigravity IDE / CLI mới nhất</td><td>Trợ lý lập trình Agentic AI tự đọc BOQ/P&amp;ID, điều khiển TIA Openness, code Web SCADA &amp; kiểm thử tự động.</td></tr>
+  </tbody>
+</table>
+
+<h2>2.2. Thiết lập Google Antigravity, Plugin Vercel &amp; Spec-Kit cho Người Mới</h2>
+<ol>
+  <li><strong>Mở Workspace dự án:</strong> Mở Google Antigravity → <code>File → Open Folder</code> → chọn thư mục dự án (ví dụ <code>GJS2501/</code> vừa copy từ <code>PLC_SCADA_STARTER_KIT/</code>).</li>
+  <li><strong>Cài đặt Plugin Vercel (để AI tự deploy link công khai cho PC &amp; Mobile):</strong>
+    <ul>
+      <li>Trong Antigravity, mở <strong>Plugins Manager / Marketplace</strong> → tìm <code>Vercel</code> → bấm <strong>Install / Enable</strong> → đăng nhập tài khoản Vercel (liên kết sẵn với GitHub).</li>
+      <li>Khi đã kết nối Plugin Vercel, Antigravity có thể tự tạo project, tắt <code>ssoProtection</code> (để điện thoại mở không bị hỏi đăng nhập) và kiểm tra trạng thái <code>READY</code> trực tiếp.</li>
+    </ul>
+  </li>
+  <li><strong>Cài đặt Spec-Kit (Quản lý Đặc tả Chuẩn hóa — Khuyến nghị cho dự án lớn):</strong>
+    <pre><code># Cài công cụ uv (nếu chưa có) rồi cài specify-cli (GitHub Spec-Kit)
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+uv tool install specify-cli --from git+https://github.com/github/spec-kit.git
+
+# Khởi tạo Spec-Kit trong thư mục dự án mới cho Antigravity
+specify init --here --ai antigravity</code></pre>
+    <p>Spec-Kit giúp chuẩn hóa quy trình <em>Đặc tả (Specify) → Lập kế hoạch (Plan) → Chia việc (Tasks) → Thực thi (Implement)</em> để AI không bao giờ code lệch yêu cầu ban đầu.</p>
+  </li>
+  <li><strong>Hiểu 4 Lệnh Slash Command quan trọng nhất trong khung chat Antigravity:</strong>
+    <ul>
+      <li><code>/plan</code> — Yêu cầu AI đọc hồ sơ BOQ/IO/P&amp;ID, lên bản thiết kế chi tiết để bạn duyệt <strong>trước khi viết code</strong>.</li>
+      <li><code>/goal</code> — Chế độ mục tiêu dài hạn: AI tự làm trọn vẹn nhiều bước (tạo TIA, sửa lỗi compile, viết test, build, deploy) và <strong>không dừng lại</strong> cho tới khi mọi tiêu chí đều xác thực ĐẠT.</li>
+      <li><code>/learn</code> — Rút kinh nghiệm từ các lỗi vừa sửa, tạo bản đề xuất để bạn duyệt rồi lưu vĩnh viễn vào <code>.agents/skills/</code> cho mọi dự án tương lai.</li>
+      <li><code>/compact</code> — Tóm tắt gọn ngữ cảnh khi phiên chat đã rất dài để AI giữ độ sắc bén cao nhất.</li>
+    </ul>
+  </li>
+</ol>
+
+<div class="callout callout-info">
+  <span class="callout-title">Bí mật giúp người mới làm nhanh như chuyên gia: <code>.agents/rules/</code> &amp; <code>.agents/skills/</code></span>
+  Mỗi khi mở thư mục dự án, Antigravity sẽ <strong>tự động nạp</strong> luật trong <code>.agents/rules/*.md</code> (quy tắc cứng luôn phải tuân theo) và tra cứu sổ tay kinh nghiệm trong <code>.agents/skills/*/SKILL.md</code>. Vì vậy, khi bạn dùng bộ thư mục mẫu <code>PLC_SCADA_STARTER_KIT</code>, toàn bộ kinh nghiệm từ COHR2401 &amp; GJS2501 đã được cài sẵn vào “bộ nhớ” của AI!
+</div>
+
+<!-- ==================== CHAPTER 3 ==================== -->
+<h1 class="page-break"><span class="chapter-tag">CHƯƠNG 3</span>Sử dụng Thư mục Mẫu <code>PLC_SCADA_STARTER_KIT</code></h1>
+
+<p>
+  Toàn bộ di sản kỹ thuật đã kiểm chứng của COHR2401 &amp; GJS2501 được đóng gói thành một thư mục mẫu độc lập tại <code>GJS2501/docs/PLC_SCADA_STARTER_KIT/</code>. Khi bắt đầu bất kỳ dự án mới nào (ví dụ <code>XYZ2601</code>), người dùng chỉ cần copy nguyên thư mục này:
+</p>
+
+<pre><code>PLC_SCADA_STARTER_KIT/
+├── .agents/
+│   ├── rules/
+│   │   └── plc-scada-standards.md        # Luật bắt buộc (chuẩn WinCC, 1-coil/2-coil, không phá cấu trúc)
+│   └── skills/
+│       └── tia-openness-scada/
+│           └── SKILL.md                  # Sổ tay xử lý lỗi TIA V18, S7-1200/1500, NetToPLCSim, TimescaleDB
+├── docs/
+│   └── INPUT_CHECKLIST.md                # Thả 4 hồ sơ đầu vào của dự án mới vào đây!
+├── templates/
+│   ├── plc/
+│   │   ├── udts/                         # UDT chuẩn COHR2401 (RunTime, Sensor, Control)
+│   │   ├── FB_Equipment/                 # 4 FB LAD/FBD (FB_VFDv01, CVALv01, XVALv01, ANALOGv01)
+│   │   ├── BuildTiaTemplate.cs           # Tool C# Openness V18 (Cert OPC UA, Standard DB, 0 lỗi)
+│   │   └── generate_plc_xmls.template.mjs# Script sinh XML OB/FC/DB chuẩn COHR2401
+│   └── server/
+│       ├── START_STACK.bat               # 1 chạm: PostgreSQL 17 + NetToPLCSim + Gateway + UI
+│       ├── PREP_S7_PLCSIM_NETTOPLCSIM.bat# Kiểm tra môi trường &amp; checklist trước Download PLC
+│       ├── s7_plcsim_helper.ps1          # Helper PS mở Firewall LAN, chạy NetToPLCSim -autostart
+│       ├── gjs2501_s71200.ini            # Cấu hình NetToPLCSim (127.0.0.1:102 → IP PLC R0/S1)
+│       ├── index.mjs                     # Dual-Protocol Gateway (S7 nodes7 + OPC UA + Historian)
+│       ├── gjsS7Map.mjs                  # Bảng DB byte-offset cho CPU S7-1200 Non-Optimized
+│       └── timescale.mjs                 # Driver ghi telemetry_samples &amp; audit_logs TimescaleDB
+├── PROMPT_PLAYBOOK.md                    # Bộ câu Prompt copy-paste từng bước (Bước 0 → Bước 5)
+└── README.md                             # Hướng dẫn khởi động nhanh trong 4 bước</code></pre>
+
+<h2>3.1. Checklist 4 Hồ sơ Đầu vào Cần Đặt vào <code>docs/</code> Trước Khi Bắt Đầu</h2>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">1. File Excel BOQ Thiết bị Điều khiển</div>
+    Cung cấp chính xác mã đặt hàng Siemens (MLFB) của CPU, các module DI/DO/AI/AQ, nguồn, Switch, biến tần, cảm biến và van để AI cấu hình đúng phần cứng TIA Portal V18.
+  </div>
+  <div class="card">
+    <div class="card-title">2. File Excel IO List (Mới nhất)</div>
+    Cung cấp đầy đủ địa chỉ vật lý <code>%I / %Q / %IW / %QW</code>, tên Tag chuẩn, dải đo Analog (ví dụ <code>0..40 m³/h</code>, <code>-2500..0 Pa</code>) và kiểu đấu dây (1-coil <code>STT_STP</code> hay 2-coil <code>Start/Stop</code>).
+  </div>
+  <div class="card">
+    <div class="card-title">3. Bản vẽ P&amp;ID PDF (Bắt buộc!)</div>
+    Để Antigravity <strong>render ảnh độ phân giải cao và đọc trực quan</strong> chính xác từng chiều mũi tên dòng chảy, cổng vào/ra của PHE/Filter/Bơm/Bình giãn nở và cảm biến nào lái van/PID nào.
+  </div>
+  <div class="card">
+    <div class="card-title">4. Mô tả Vị trí Lắp đặt / Layout</div>
+    Mô tả ngắn gọn khu vực đặt thiết bị (ví dụ: <em>PCW trong phòng máy Tầng 1, quạt EXH treo trần dọc tuyến ống thải</em>) để AI dựng đúng mô hình 2D Overview và 3D Digital Twin.
+  </div>
+</div>
+
+<!-- ==================== CHAPTER 4 ==================== -->
+<h1 class="page-break"><span class="chapter-tag">CHƯƠNG 4</span>Nghệ thuật Viết Prompt &amp; Bộ 6 Câu Prompt Thực Chiến</h1>
+
+<h2>4.1. 5 Nguyên tắc Vàng Khi Viết Prompt cho Kỹ sư Tự động hóa</h2>
+<ol>
+  <li><strong>Khóa đặc tả bằng <code>/plan</code> trước khi viết code:</strong> Luôn bắt AI đọc BOQ, IO List và ảnh P&amp;ID, xuất ra bảng tóm tắt <code>SYSTEM_SPEC.md</code> để bạn kiểm tra vai trò từng van và vòng PID trước. Sửa sai trên giấy mất 30 giây, sửa sau khi đã vẽ 2D/3D mất gấp 10 lần.</li>
+  <li><strong>Chỉ rõ “dự án chuẩn tham chiếu”:</strong> Nếu bạn muốn giao diện, ký hiệu van, cấu trúc khối PLC giống một dự án chuẩn (như COHR2401), hãy nói thẳng <em>“kế thừa cấu trúc PLC LAD/FBD, mô hình van 2D/3D, Faceplate, SOP và Challenge của COHR2401”</em> — tránh để AI tự sáng tạo phong cách khác.</li>
+  <li><strong>Dùng <code>/goal</code> kèm tiêu chí nghiệm thu đo đếm được:</strong> Thay vì nói chung chung <em>“làm cho tôi Web SCADA”</em>, hãy yêu cầu cụ thể: <code>HW/SW Compile = 0 Errors</code>, <code>npm test 100% PASS</code>, <code>/api/health connected: true</code>, hỗ trợ cả Mobile xoay ngang, và yêu cầu <em>“phát tiếng ting-ting trên loa PC khi cần tôi thao tác tay”</em>.</li>
+  <li><strong>Chụp ảnh màn hình dán thẳng vào khung chat khi phát hiện lỗi:</strong> Antigravity nhìn ảnh rất chính xác — chỉ cần chụp bảng Compile đỏ của TIA Portal, ảnh lỗi giao diện điện thoại hoặc khoanh tròn nhánh ống P&amp;ID sai, AI sẽ sửa đúng ngay gốc rễ.</li>
+  <li><strong>Cuối mỗi đợt sửa lỗi lớn, luôn gọi <code>/learn</code>:</strong> Biến lỗi vừa gặp thành quy tắc trong <code>SKILL.md</code> để lần sau dự án mới không bao giờ vấp lại.</li>
+</ol>
+
+<h2>4.2. Bộ 6 Câu Prompt Copy-Paste Thực Chiến (Đã Kiểm Chứng trên GJS2501)</h2>
+
+<div class="prompt-card">
+  <div class="prompt-header"><span>BƯỚC 1 — Phân tích BOQ, IO List &amp; Đọc Bản vẽ P&amp;ID PDF</span><span class="prompt-badge">/plan</span></div>
+  <div class="prompt-body">/plan Hãy đọc toàn bộ file trong thư mục docs/ của dự án &lt;TEN_DU_AN&gt;:
+1. Parse chi tiết tất cả các sheet trong file Excel BOQ và IO List (mã PLC, card IO, địa chỉ %I/%Q/%IW/%QW, tag name, dải đo, kiểu đấu dây VFD 1-coil hay 2-coil).
+2. Render ảnh độ phân giải cao các bản vẽ P&amp;ID PDF trong docs/ và kiểm tra trực quan từng đường ống, chiều dòng chảy, cổng vào/ra trên từng thiết bị (PHE, Filter, Bơm, Bình giãn nở, Quạt, Lọc than), vai trò từng van XV/TCV và từng vòng PID (cảm biến nào điều khiển van/biến tần nào).
+3. Tổng hợp thành file docs/&lt;TEN_DU_AN&gt;_SYSTEM_SPEC.md và trình bày bảng kiểm tra lại với tôi trước khi viết code.</div>
+</div>
+
+<div class="prompt-card">
+  <div class="prompt-header"><span>BƯỚC 2 — Tự động Lập trình PLC Siemens TIA Portal V18 (0 lỗi Compile)</span><span class="prompt-badge">/goal</span></div>
+  <div class="prompt-body">/goal Dựa trên docs/&lt;TEN_DU_AN&gt;_SYSTEM_SPEC.md và bộ template chuẩn COHR2401 trong templates/plc/:
+1. Tạo dự án TIA Portal V18 (plc/&lt;TEN_DU_AN&gt;/&lt;TEN_DU_AN&gt;.ap18) giữ đúng duy nhất CPU theo BOQ và đủ 100% IO Tag trong IO List.
+2. Xây dựng đúng cấu trúc Program Blocks chuẩn COHR2401: 1_OB Call (LAD/FBD), 2_Sequence (LAD), FB_Equipment, DB_Global, DB_Equipment, UDTs và các Technology Object PID_Compact tương thích firmware CPU.
+3. Cấu hình OPC UA Server (Standard SIMATIC server interface, Port 4840, Guest Auth, tự tạo Server Certificate qua LocalCertificateManager), bật System/Clock memory, bật Simulation Support, FullAccess và đặt MemoryLayout=Standard (Non-Optimized) cho toàn bộ Global DB &amp; FB để hỗ trợ cả S7-PLCSIM + NetToPLCSim lẫn OPC UA thật.
+4. Compile cả Hardware và Software qua TIA Openness đạt 0 Errors rồi lưu dự án. Phát tiếng bíp trên loa PC khi cần tôi xác nhận trên GUI TIA.</div>
+</div>
+
+<div class="prompt-card">
+  <div class="prompt-header"><span>BƯỚC 3 — Xây dựng Web SCADA 2D + 3D + SOP + Challenges (PC &amp; Mobile Landscape)</span><span class="prompt-badge">/goal</span></div>
+  <div class="prompt-body">/goal Hãy xây dựng ứng dụng Web SCADA hoàn chỉnh cho &lt;TEN_DU_AN&gt; theo đúng chuẩn WinCC 2D/3D của COHR2401 và bản vẽ P&amp;ID đã khóa trong docs/&lt;TEN_DU_AN&gt;_SYSTEM_SPEC.md:
+1. Màn hình 1F Overview và màn hình 2D P&amp;ID cho từng hệ: đúng 100% chiều dòng chảy, cổng vào/ra từng thiết bị, bypass, màu ống WinCC, biểu tượng van 2D có mặt bích + đầu actuator + footer chuẩn COHR2401, Faceplate VFD/CVAL/XVAL/PID/Sensor.
+2. Màn hình 3D &amp; SOP: bố trí đúng vị trí thực tế (trong nhà / trên trần), dùng đúng mô hình van 3D chuẩn COHR2401 (VPMA Linear cho TCV, Brass Ball + Rotary Actuator cho XV), nối ống trực giao 90° kèm hạt dòng chảy động; tích hợp thanh bên 3 tab (Explore / SOP tự chấm / Challenges đếm ngược 4 phút chấm PASS/FAIL).
+3. Tối ưu Responsive cho PC, Mobile dọc và Mobile xoay ngang (dùng useViewportMode, h-[100dvh], thanh điều hướng trái mảnh 68px khi xoay ngang, Faceplate dock cuộn phải, ResizeObserver cho 3D Canvas).
+4. Viết unit test trong tests/simulation.test.ts kiểm tra 2 chiều tất cả bài Challenge (không sửa =&gt; FAIL, sửa đúng quy trình =&gt; PASS), chạy npm test, npm run lint và npm run build đạt 100% xanh.</div>
+</div>
+
+<div class="prompt-card">
+  <div class="prompt-header"><span>BƯỚC 4 — Tạo File .bat, Gateway S7/OPC UA &amp; Kết nối PostgreSQL 17 + TimescaleDB</span><span class="prompt-badge">/goal</span></div>
+  <div class="prompt-body">/goal Hãy xây dựng hạ tầng chạy thật nội bộ cho &lt;TEN_DU_AN&gt;:
+1. Tạo database PostgreSQL 17 + TimescaleDB (&lt;ten_du_an&gt;_scada) với hypertable telemetry_samples, continuous aggregates 1m/1h, plc_tag_map, alarm_events và audit_logs.
+2. Nếu dùng S7-1200 (CPU 1217C): xuất bảng byte-offset từ các DB Non-Optimized, xây dựng Dual-Protocol Gateway (PLC_PROTOCOL=s7 dùng nodes7 nối NetToPLCSim 127.0.0.1:102 R0/S1; hỗ trợ đổi 1 dòng sang opcua cho PLC thật), bind 0.0.0.0:3002 + CORS mở cho LAN, và sửa frontend plcGateway.ts tự nhận mọi IP LAN (192.168.x.x, 10.x.x.x, 172.16-31.x.x) theo window.location.hostname.
+3. Tạo bộ file .bat 1 chạm (PREP_TIA_DOWNLOAD.bat &amp; START_&lt;TEN_DU_AN&gt;_STACK.bat) tự xin quyền Admin UAC, mở Firewall LAN, chạy NetToPLCSim (-s=YES -f=...ini -autostart) lấy Port 102, bật Gateway + UI và kiểm tra /api/health đến khi connected: true.
+4. Viết integration test xác thực ghi/đọc TimescaleDB và test ghi 2 chiều thực tế từ Web SCADA xuống PLC ảo.</div>
+</div>
+
+<div class="prompt-card">
+  <div class="prompt-header"><span>BƯỚC 5 — Đẩy GitHub, Deploy Vercel Công khai (PC &amp; Mobile) &amp; Kiểm tra Live</span><span class="prompt-badge">/goal</span></div>
+  <div class="prompt-body">/goal Hãy đẩy toàn bộ source code sạch (đã .gitignore file tạm/binary lớn) lên GitHub, deploy bản Production lên Vercel với quyền truy cập công khai (ssoProtection: null) để tôi mở thử trên PC và điện thoại (cả dọc lẫn xoay ngang), xác nhận HTTP 200 và phát loa PC báo hoàn thành.</div>
+</div>
+
+<div class="prompt-card">
+  <div class="prompt-header"><span>BƯỚC 6 — Tổng hợp Kinh nghiệm (/learn) &amp; Xuất Tài liệu Nghiệm thu PDF</span><span class="prompt-badge">/learn</span></div>
+  <div class="prompt-body">/learn Hãy tổng hợp toàn bộ các lỗi thực tế đã gặp và cách xử lý đã kiểm chứng trong dự án này vào đề xuất cập nhật skill .agents/skills/tia-openness-scada/SKILL.md và đồng bộ vào bộ PLC_SCADA_STARTER_KIT. Sau khi tôi nghiệm thu, hãy xuất tài liệu hướng dẫn hoàn chỉnh định dạng PDF lưu trong docs/.</div>
+</div>
+
+<!-- ==================== CHAPTER 5 ==================== -->
+<h1 class="page-break"><span class="chapter-tag">CHƯƠNG 5</span>Lập trình PLC Siemens S7-1217C qua TIA V18 Openness</h1>
+
+<h2>5.1. Cấu trúc Khối Chương trình Chuẩn COHR2401 trong <code>GJS2501.ap18</code></h2>
+<p>
+  Thay vì viết rời rạc bằng các đoạn SCL ngắn, <code>GJS2501.ap18</code> được Antigravity xây dựng bằng công cụ C# Openness [<code>BuildGjs2501Tia.cs</code>] kế thừa đúng 100% cấu trúc tiêu chuẩn công nghiệp của dự án COHR2401:
+</p>
+<ul>
+  <li><strong><code>1_OB Call</code> (LAD/FBD):</strong> <code>Main [OB1]</code> (gọi <code>FC_PCW</code> &amp; <code>FC_EXH</code>), <code>PID [OB30]</code> (Cyclic Interrupt gọi 3 khối <code>PID_Compact V2.4</code>), <code>SENSORS [OB31]</code> (gọi 6 khối <code>FB_ANALOGv01</code>), <code>MOTORS [OB32]</code> (gọi 2 khối <code>FB_VFDv01</code> + mạch SR latch cuộn đơn <code>STT_STP</code>), <code>XVAL [OB33]</code> (4 khối <code>FB_XVALv01</code>), <code>CVAL [OB124]</code> (<code>FB_CVALv01</code>), <code>Initilize [OB100]</code>, <code>Miscellaneous [OB123]</code>.</li>
+  <li><strong><code>2_Sequence</code> (LAD):</strong> <code>FC_PCW [FC30]</code> (liên động áp suất <code>PIT-10601</code> điều khiển van xả <code>XV-10601</code> / cấp bù RO <code>XV-10602</code> và bypass <code>XV-10603</code>), <code>FC_EXH [FC31]</code> (khởi động tự động quạt hút <code>FA-11002A</code>).</li>
+  <li><strong><code>FB_Equipment</code>:</strong> 4 Function Block chuẩn COHR2401 — <code>FB_ANALOGv01 [FB10]</code>, <code>FB_CVALv01 [FB8]</code>, <code>FB_VFDv01 [FB18]</code> (sàn tần số 15 Hz, khóa Local khi <code>Local = FALSE</code>), <code>FB_XVALv01 [FB17]</code>.</li>
+</ul>
+
+<h2>5.2. 4 Cài đặt Bắt buộc để S7-1217C Vừa Compile 0 Lỗi Vừa Nối Được NetToPLCSim &amp; OPC UA</h2>
+<ol>
+  <li><strong>Tự tạo OPC UA Server Certificate (xóa lỗi HW Compile trên FW V4.6):</strong> Qua Openness dùng <code>LocalCertificateManager.LocalCertificateStore.GetCertificateTemplate(CertificateUsage.OpcUaServer)</code> → <code>Certificates.Create(tpl)</code> → gán vào thuộc tính <code>OpcUaServerCertificate</code>, bật <code>OpcUaStandardServerInterface = true</code>, <code>OpcUaGuestAuthentication = true</code>, <code>OpcUaSecurityPolicies = 1</code> (None). <em>Tuyệt đối không kéo DB vào Custom Server Interface vì TIA V18 sẽ crash Access Violation.</em></li>
+  <li><strong>Bật Simulation Support trên Project:</strong> <code>project.SetAttribute("IsSimulationDuringBlockCompilationEnabled", true)</code>. Thiếu cờ này khi tải xuống PLCSIM sẽ báo hàng loạt lỗi <em>“cannot be simulated”</em>.</li>
+  <li><strong>Bật <code>FullAccess</code> &amp; Tick <code>PUT/GET</code>:</strong> Đặt <code>PlcAccessLevelProvider.PlcProtectionAccessLevel = FullAccess</code> qua Openness, sau đó vào GUI TIA <em>CPU 1217C → Properties → Protection &amp; Security → Connection mechanisms</em> tick <strong><code>[x] Permit access with PUT/GET communication from remote partner</code></strong> (Siemens khóa mục này chỉ cho tick trên GUI).</li>
+  <li><strong>Tắt Optimized Block Access (<code>MemoryLayout = Standard</code>):</strong> Chuyển toàn bộ 5 Global DB và 4 FB sang <code>Standard</code> rồi xuất XML với <code>ExportOptions.WithDefaults | ExportOptions.WithReadOnly</code> để lấy chính xác bit/byte offset cho <code>nodes7</code>.</li>
+</ol>
+
+<h2>5.3. Bảng Địa chỉ DB Byte-Offset Thực tế của GJS2501 (Đã Xác Thực 43/43 Live)</h2>
+<table>
+  <thead>
+    <tr><th>Nhóm thiết bị</th><th>Data Block (Standard)</th><th>Địa chỉ Đọc (<code>nodes7</code>)</th><th>Địa chỉ Ghi / HIL</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Bơm PCW <code>B1F_P601</code></strong><br/>(<code>FB_VFDv01</code>)</td><td><code>DB101</code></td><td><code>X0.1</code> (REM), <code>X0.2</code> (Mode), <code>INT24</code> (Status), <code>REAL28</code> (Hz), <code>X36.0</code> (Fault)</td><td><code>X0.2</code> (Mode), <code>X0.5</code> (M_Start), <code>X0.6</code> (M_Stop), <code>REAL6</code> (M_SP) · HIL: <code>I8.0</code></td></tr>
+    <tr><td><strong>Quạt EXH <code>B1F_FA11002A</code></strong><br/>(<code>FB_VFDv01</code>)</td><td><code>DB102</code></td><td><code>X0.1</code> (REM), <code>X0.2</code> (Mode), <code>INT24</code> (Status), <code>REAL28</code> (Hz), <code>X36.0</code> (Fault)</td><td><code>X0.2</code> (Mode), <code>X0.5</code> (M_Start), <code>X0.6</code> (M_Stop), <code>REAL6</code> (M_SP) · HIL: <code>I8.3</code></td></tr>
+    <tr><td><strong>Van <code>B1F_TCV10602</code></strong><br/>(<code>FB_CVALv01</code>)</td><td><code>DB103</code></td><td><code>X0.1</code> (Mode), <code>REAL24</code> (PV %), <code>REAL28</code> (SP %), <code>X20.0</code> (Fault)</td><td><code>X0.1</code> (Mode), <code>REAL6</code> (M_SP %)</td></tr>
+    <tr><td><strong>4 Van <code>XV-10601..04</code></strong><br/>(<code>FB_XVALv01</code>)</td><td><code>DB104..DB107</code></td><td><code>X0.1</code> (Mode), <code>INT8</code> (Status), <code>X6.2</code> (Fault)</td><td><code>X0.1</code> (Mode), <code>X0.4</code> (M_Open), <code>X0.5</code> (M_Close)</td></tr>
+    <tr><td><strong>6 Cảm biến Analog</strong><br/>(<code>FB_ANALOGv01</code>)</td><td><code>DB108..DB113</code></td><td><code>REAL32</code> (PV đã scale), <code>X36.4</code> (Faulted)<br/><code>DB108</code> FIT · <code>109</code> TT01 · <code>110</code> PIT01 · <code>111</code> TT02 · <code>112</code> DPT · <code>113</code> PIT11003</td><td>Đọc tự động từ mô phỏng vật lý / <code>%IW112..%IW124</code></td></tr>
+    <tr><td><strong>3 PID Setpoints</strong><br/>(<code>SetPoint.PID[1..3]</code>)</td><td><code>DB4</code></td><td><code>DB4,REAL0</code> (4.5 bar), <code>DB4,REAL4</code> (13.0 °C), <code>DB4,REAL8</code> (-800 Pa)</td><td>Ghi trực tiếp <code>DB4,REAL0 / 4 / 8</code> (đã test live 4.8 ↔ 4.5!)</td></tr>
+  </tbody>
+</table>
+
+<!-- ==================== CHAPTER 6 ==================== -->
+<h1 class="page-break"><span class="chapter-tag">CHƯƠNG 6</span>File <code>.bat</code> Tự Động, NetToPLCSim, Gateway &amp; TimescaleDB</h1>
+
+<h2>6.1. Giải phẫu Hạ tầng Chạy Thật 1 Chạm (<code>START_GJS2501_STACK.bat</code>)</h2>
+<p>
+  Thay vì phải mở thủ công 4–5 cửa sổ mỗi lần chạy thử nghiệm, bộ script trong <code>GJS2501/</code> gom toàn bộ hệ thống vào duy nhất 1 cú nhấp đúp <code>START_GJS2501_STACK.bat</code>:
+</p>
+<ol>
+  <li><strong>Tự nâng quyền Administrator (UAC):</strong> Kiểm tra <code>net session</code>; nếu chưa có quyền Admin, tự gọi lại chính nó với <code>-Verb RunAs</code> để mở Firewall LAN (TCP <code>3002</code>, <code>5174–5175</code>) và cấp quyền cho NetToPLCSim chiếm Port <code>102</code>.</li>
+  <li><strong>Khởi động PostgreSQL 17 + TimescaleDB:</strong> Chạy <code>net start postgresql-x64-17</code> đảm bảo database <code>gjs2501_scada</code> sẵn sàng tại <code>localhost:5432</code>.</li>
+  <li><strong>Tự cấu hình &amp; chạy NetToPLCSim v1.2.5.0:</strong> Script <code>s7_plcsim_helper.ps1</code> chép file cấu hình <code>gjs2501_s71200.ini</code> (ánh xạ <code>127.0.0.1:102 → 192.168.10.21</code>, Rack <code>0</code>, Slot <code>1</code>) vào ngay thư mục <code>bin\</code> của <code>NetToPLCsim.exe</code> và chạy với tham số chuẩn không dấu ngoặc kép:
+    <pre><code>NetToPLCsim.exe -s=YES -f=gjs2501_s71200.ini -autostart</code></pre>
+    Tham số <code>-s=YES</code> kích hoạt quy trình 5 bước <strong>“Get Port 102”</strong> chính hãng của NetToPLCSim: tạm dừng dịch vụ <code>s7oiehsx64</code>, giữ Port 102, rồi khởi động lại <code>s7oiehsx64</code> để TIA Portal vẫn kết nối bình thường mà không chiếm mất Port 102!
+  </li>
+  <li><strong>Khởi chạy Dual-Protocol Gateway (<code>:3002</code>) &amp; Web UI (<code>:5174</code>) trên <code>0.0.0.0</code>:</strong> Kiểm tra port trước khi mở để tránh mở trùng, bind trên <code>0.0.0.0</code> với <code>cors({ origin: true })</code> để cả PC lẫn Mobile trong mạng Wi-Fi LAN (<code>192.168.1.10</code>) đều truy cập mượt mà.</li>
+  <li><strong>Tự xác thực kết nối PLC:</strong> Chạy <code>s7_plcsim_helper.ps1 wait-plc</code> liên tục kiểm tra <code>http://127.0.0.1:3002/api/health</code> tới khi nhận <code>connected: true</code> và in ra độ trễ + phiên bản TimescaleDB.</li>
+</ol>
+
+<div class="callout callout-danger">
+  <span class="callout-title">QUY TẮC KHỞI ĐỘNG VÀNG BẮT BUỘC TRÊN TIA PORTAL V18 + S7-PLCSIM V18</span>
+  <strong>Luôn chạy <code>START_GJS2501_STACK.bat</code> (mở NetToPLCSim lấy <code>Port 102 OK</code>) TRƯỚC — rồi mới mở TIA Portal V18 &amp; bấm Start Simulation (S7-PLCSIM V18) SAU!</strong><br/>
+  Nếu mở S7-PLCSIM V18 trước rồi mới để NetToPLCSim dừng/khởi động lại <code>s7oiehsx64</code>, đường ống <code>S7ONLINE</code> (<code>PLCSIM.TCPIP.1</code>) của phiên S7-PLCSIM đang mở sẽ bị đứt và <code>nodes7</code> sẽ báo lỗi <code>ISO-on-TCP connection DISCONNECTED</code> sau 11ms!
+</div>
+
+<h2>6.2. Cấu trúc Database PostgreSQL 17 + TimescaleDB (<code>gjs2501_scada</code>)</h2>
+<p>File migration <code>server/db/migrations/001_init_timescaledb.sql</code> khởi tạo 4 bảng cốt lõi tối ưu cho SCADA công nghiệp:</p>
+<table>
+  <thead>
+    <tr><th>Bảng / View</th><th>Loại</th><th>Chức năng &amp; Chính sách lưu trữ</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>telemetry_samples</code></td><td>TimescaleDB Hypertable</td><td>Lưu chuỗi thời gian (<code>ts, tag, building, val, quality</code>), nén cột sau 7 ngày, tự dọn sau 90 ngày, gom batch mỗi 1s kèm deadband chống rác.</td></tr>
+    <tr><td><code>telemetry_1m</code> / <code>1h</code></td><td>Continuous Aggregates</td><td>Tự động tính <code>avg / min / max</code> theo 1 phút và 1 giờ phục vụ vẽ đồ thị Trend lịch sử siêu nhanh.</td></tr>
+    <tr><td><code>plc_tag_map</code></td><td>Bảng ánh xạ</td><td>Tự động đồng bộ từ Gateway khi boot (lưu <code>web_tag, web_field, plc_protocol, plc_address, direction</code>).</td></tr>
+    <tr><td><code>audit_logs</code> &amp; <code>alarm_events</code></td><td>Nhật ký vận hành</td><td>Ghi lại mọi lệnh ghi 2 chiều của vận hành viên (<code>username, tag, field, new_value, plc_status</code>) và vòng đời cảnh báo 4 trạng thái WinCC.</td></tr>
+  </tbody>
+</table>
+
+<h2>6.3. Chuyển đổi Sang Tủ PLC Thật (<code>CPU 1217C</code>) Chỉ Bằng 1 Dòng Cấu Hình</h2>
+<p>Khi dự án chuyển từ giai đoạn mô phỏng (S7-PLCSIM V18) sang lắp đặt tại nhà máy thật, bạn không cần sửa bất kỳ dòng code nào — chỉ cần mở file <code>GJS2501/server/.env</code> và đổi <code>PLC_PROTOCOL</code>:</p>
+<pre style="padding: 5px 9px; margin: 3px 0 0 0; line-height: 1.32;"><code># Chế độ 1 (mặc định): S7-PLCSIM V18 + NetToPLCSim   |   Chế độ 2 (tủ PLC thật): đổi sang opcua
+PLC_PROTOCOL=s7                                      # Đổi thành: PLC_PROTOCOL=opcua
+PLC_S7_HOST=127.0.0.1                                # OPC UA thật: PLC_OPCUA_ENDPOINT=opc.tcp://192.168.10.21:4840
+PLC_S7_PORT=102                                      # Rack 0, Slot 1 (CPU 1217C)</code></pre>
+
+<!-- ==================== CHAPTER 7 ==================== -->
+<h1 class="page-break"><span class="chapter-tag">CHƯƠNG 7</span>Quy trình Tự Rà Soát, Tìm Điểm Bổ Sung &amp; Nghiệm Thu</h1>
+
+<p>
+  Một bài học lớn khi tạo dự án GJS2501 là: <strong>không bao giờ nghiệm thu ngay ở bản dựng đầu tiên</strong>. Hãy dùng checklist 5 điểm dưới đây để chủ động phát hiện mọi thiếu sót tinh vi và yêu cầu Antigravity hoàn thiện:
+</p>
+
+<table>
+  <thead>
+    <tr><th>Hạng mục kiểm tra</th><th>Cách tự phát hiện lỗi thực tế</th><th>Tiêu chuẩn ĐẠT (GJS2501 Verified)</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Cấu trúc PLC &amp; Compile TIA</strong></td>
+      <td>Mở cây dự án trong TIA Portal V18, bấm <em>Compile Hardware &amp; Software (rebuild all)</em> và so sánh thư mục khối với dự án chuẩn COHR2401.</td>
+      <td>Đúng cây <code>1_OB Call / 2_Sequence / FB_Equipment / DB_Global / DB_Equipment</code>; đúng mã CPU BOQ; <code>0 HW Errors / 0 SW Errors</code>; có OPC UA Cert &amp; PUT/GET. <span class="badge-pass">PASS</span></td>
+    </tr>
+    <tr>
+      <td><strong>2. Độ chính xác P&amp;ID &amp; Van 2D/3D</strong></td>
+      <td>Đặt bản vẽ P&amp;ID PDF cạnh màn hình 2D &amp; 3D Web SCADA, dò theo từng đường ống từ đầu hút tới đầu đẩy và từng cổng vào/ra trên PHE, Filter, Bơm, Bình giãn nở.</td>
+      <td>100% đúng chiều mũi tên, đúng nhánh bypass <code>XV-10603/04</code>, đúng <code>TT-10602 → TCV-10602</code>; van 3D đúng mẫu <strong>VPMA &amp; Brass Ball</strong>, van 2D có mặt bích + actuator + footer COHR2401. <span class="badge-pass">PASS</span></td>
+    </tr>
+    <tr>
+      <td><strong>3. Tương thích PC &amp; Mobile (Dọc + Ngang)</strong></td>
+      <td>Mở thật trên điện thoại ở cả 2 tư thế: cầm dọc (Portrait) và xoay ngang (Landscape), bấm mở Faceplate và xoay mô hình 3D.</td>
+      <td>Dùng <code>useViewportMode</code> + <code>h-[100dvh]</code>; xoay ngang tự chuyển sang thanh điều hướng trái <code>68px</code>, TopBar 1 dòng gọn, Faceplate dock cuộn phải, 3D tự resize qua <code>ResizeObserver</code>. <span class="badge-pass">PASS</span></td>
+    </tr>
+    <tr>
+      <td><strong>4. SOP &amp; OTS Timed Challenges</strong></td>
+      <td>Chạy kiểm thử tự động 2 chiều trên cả 4 bài Challenge và đi thử từng bước SOP xem hệ thống có tự đánh dấu xanh khi thao tác đúng không.</td>
+      <td><code>node --test tests/simulation.test.ts</code> đạt <strong>6/6 PASS</strong>: mọi Challenge để yên không sửa → <code>FAIL</code>, xử lý đúng quy trình → <code>PASS</code>. <span class="badge-pass">PASS</span></td>
+    </tr>
+    <tr>
+      <td><strong>5. Kết nối Live LAN + PLC + DB</strong></td>
+      <td>Mở <code>http://&lt;IP_LAN&gt;:5174</code> trên máy khác/điện thoại, bật <code>PLC LIVE</code>, đổi SetPoint trên Faceplate rồi truy vấn <code>psql</code> kiểm tra <code>telemetry_samples</code> &amp; <code>audit_logs</code>.</td>
+      <td><code>/api/health</code> báo <code>connected: true</code> (<code>43/43</code> nodes, <code>19ms</code>), WebSocket LAN chạy <code>ws://192.168.1.10:3002/ws</code> không lỗi CORS, <code>gateway.test.mjs</code> <strong>2/2 PASS</strong>. <span class="badge-pass">PASS</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ==================== CHAPTER 8 ==================== -->
+<h1 class="page-break"><span class="chapter-tag">CHƯƠNG 8</span>Cẩm nang 12 Lỗi Kinh Điển Đã Lưu Vào <code>/learn</code></h1>
+
+<p>
+  Toàn bộ 12 lỗi thực chiến dưới đây đều đã xuất hiện trong quá trình xây dựng COHR2401 &amp; GJS2501, đã được giải quyết dứt điểm và lưu vào skill <code>.agents/skills/tia-openness-scada/SKILL.md</code>:
+</p>
+
+<table>
+  <thead>
+    <tr><th style="width:4%;">#</th><th style="width:27%;">Hiện tượng / Mã lỗi</th><th style="width:31%;">Nguyên nhân gốc</th><th style="width:38%;">Cách xử lý chuẩn đã kiểm chứng</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td><strong>ALM lỗi <code>0086:000008</code></strong> trên Windows 11</td><td>Automation License Manager V6.0 SP9 bị crash <code>0xc0000005</code> trong <code>Scpwin64.dll</code> trên Win 11 Build 26xxx.</td><td>Nâng cấp lên <strong>ALM V6.2 SP4+</strong> và khởi động lại Windows để xóa cờ <code>PendingFileRenameOperations</code>.</td></tr>
+    <tr><td>2</td><td><strong>TIA V18 crash</strong> khi kéo DB vào Custom OPC UA Interface</td><td>Lỗi nội tại Access Violation của TIA Portal V18 khi tạo Server Interface thủ công.</td><td>Bật <strong>Standard SIMATIC server interface</strong> trên CPU Properties và truy cập bằng NodeId ký hiệu <code>ns=3;s="DB"."Tag"</code>.</td></tr>
+    <tr><td>3</td><td><strong>Lỗi HW Compile:</strong> <code>No server certificates assigned</code></td><td>CPU S7-1200 FW V4.6 / S7-1500 bắt buộc có chứng chỉ OPC UA ngay cả khi dùng <em>No security</em>.</td><td>Tạo &amp; gán chứng chỉ tự động bằng <code>LocalCertificateManager</code> trong TIA Openness (<code>CertificateUsage.OpcUaServer</code>).</td></tr>
+    <tr><td>4</td><td><strong><code>S7-PLCSIM Advanced V5.0</code></strong> không chạy được CPU 1217C</td><td><code>ECPUType</code> của PLCSIM Advanced V5.0 chỉ có dòng S7-1500 &amp; ET200SP, không hỗ trợ S7-1200.</td><td>Giữ duy nhất 1 trạm <code>CPU 1217C</code>, mô phỏng bằng <strong>S7-PLCSIM V18 thường + NetToPLCSim</strong> qua giao thức S7 (<code>nodes7</code>).</td></tr>
+    <tr><td>5</td><td><strong>Lỗi tải xuống:</strong> <code>Block cannot be simulated</code></td><td>Dự án chưa bật cờ biên dịch hỗ trợ mô phỏng trong Project Properties.</td><td>Đặt <code>project.SetAttribute("IsSimulationDuringBlockCompilationEnabled", true)</code> rồi biên dịch lại toàn bộ khối.</td></tr>
+    <tr><td>6</td><td><strong>NetToPLCSim</strong> báo <code>Port 102</code> bị chiếm bởi <code>s7oiehsx64</code></td><td>Dịch vụ <code>SIMATIC S7DOS Help Service</code> luôn giữ TCP Port 102 khi khởi động Windows.</td><td>Chạy NetToPLCSim bằng quyền <strong>Administrator</strong> với cờ <code>-s=YES</code> để chạy quy trình 5 bước <em>Get Port 102</em>.</td></tr>
+    <tr><td>7</td><td><strong><code>nodes7</code> báo</strong> <code>ISO-on-TCP connection DISCONNECTED</code> (sau 11ms)</td><td>Mở S7-PLCSIM V18 <em>trước</em> khi NetToPLCSim lấy Port 102, hoặc chưa tick <code>PUT/GET</code> trên CPU 1217C.</td><td>Luôn chạy <strong>NetToPLCSim trước → S7-PLCSIM V18 sau</strong>; đảm bảo đã tick <code>Permit access with PUT/GET</code> &amp; tải lại HW.</td></tr>
+    <tr><td>8</td><td><strong>NetToPLCSim</strong> mở ra nhưng bảng trạm trống dù đã truyền <code>-f=</code></td><td><code>NetToPLCsim.exe</code> v1.2.5 bỏ qua <code>argv[0]</code> và lỗi khi đường dẫn <code>-f=</code> có dấu ngoặc kép hoặc đường dẫn tuyệt đối.</td><td>Chép file <code>.ini</code> vào ngay thư mục <code>bin\</code> (<code>WorkingDirectory</code>) và truyền tham số tương đối: <code>-s=YES -f=gjs2501_s71200.ini -autostart</code>.</td></tr>
+    <tr><td>9</td><td><strong>Web mở bằng IP LAN</strong> (<code>192.168.1.10</code>) không thấy Gateway</td><td><code>plcGateway.ts</code> hardcode <code>127.0.0.1:3002</code> và chỉ bật WS khi hostname là <code>localhost</code>.</td><td>Nhận mọi dải IP LAN (<code>192.168/10/172.16-31</code>), sinh URL động <code>${window.location.hostname}:3002</code>, bind Gateway <code>0.0.0.0</code> + CORS + mở Firewall.</td></tr>
+    <tr><td>10</td><td><strong>PowerShell 5.1</strong> báo lỗi cú pháp với <code>&amp;&amp;</code> hoặc mất <code>Documents</code></td><td>PS 5.1 không hỗ trợ <code>&amp;&amp;</code>; OneDrive đổi đường dẫn <code>Documents</code> sang <code>OneDrive\Documents</code>.</td><td>Dùng <code>;</code> kèm kiểm tra <code>$LASTEXITCODE</code>; luôn lấy đường dẫn bằng <code>[Environment]::GetFolderPath('MyDocuments')</code>.</td></tr>
+    <tr><td>11</td><td><strong>Biến SCL tên <code>Dt</code></strong> làm rớt toàn bộ <code>VAR_INPUT</code></td><td><code>Dt</code> trùng từ khóa kiểu dữ liệu <code>DT (DATE_AND_TIME)</code> của Siemens SCL.</td><td>Đổi tên thành <code>SampleTimeSec</code>; tuyệt đối tránh từ khóa bảo lưu của STEP 7.</td></tr>
+    <tr><td>12</td><td><strong>Integration test TimescaleDB</strong> bị treo không thoát</td><td><code>setInterval</code> flush buffer trong <code>TimescaleHistorian</code> giữ Node event loop sống vô hạn.</td><td>Gọi <code>this.flushTimer.unref()</code> và bổ sung hàm <code>close()</code> đóng <code>pg.Pool</code> cuối test.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout callout-ok" style="margin-top: 14px;">
+  <span class="callout-title">Sẵn sàng Cho Dự án Tiếp Theo Của Bạn!</span>
+  Chỉ cần copy thư mục <code>GJS2501/docs/PLC_SCADA_STARTER_KIT/</code>, đổi tên thành mã dự án mới, thả BOQ + IO List + P&amp;ID PDF vào <code>docs/</code>, mở bằng <strong>Google Antigravity</strong> và chạy lần lượt 6 câu Prompt ở Chương 4 — toàn bộ sức mạnh tự động hóa của COHR2401 &amp; GJS2501 sẽ lập tức được tái tạo chuẩn xác trong thời gian ngắn nhất.
+</div>
+
+</body>
+</html>

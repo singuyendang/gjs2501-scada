@@ -1,58 +1,38 @@
-# GJS2501 — Tài liệu Đặc tả Hệ thống PLC & Web SCADA (System Specification)
+# GJS2501 — Tài liệu Đặc tả Hệ thống PLC & Web SCADA (Final Accepted Rev 2.0)
 
 ## 1. Tổng quan Dự án
 - **Chủ đầu tư**: Grand Junction Semiconductor Pte. Ltd (GJS) — Khu Công nghệ cao (SHTP), TP.HCM.
 - **Nhà thầu Điều khiển**: Fuji CAC Joint Stock Company.
-- **Vị trí vật lý**: **Tầng 1 (Floor 1)**:
-  - **Hệ PCW (Process Cooling Water)**: Đặt **trong nhà** (Phòng máy Tầng 1), cấp nước làm mát tuần hoàn tới các phòng sản xuất (Clean Room, Image Room, PCBA Room, Hallway, CMP Room).
-  - **Hệ EXH / GEX (General Exhaust)**: Quạt hút `FA-11002A` và bộ lọc than hoạt tính `F-11002A` bố trí **trên trần nhà dọc tuyến ống thải tòa nhà**, hút từ 4 khu vực sản xuất (CMP, Clean/Machine, Plating, PCBA) ra ngoài trời.
-- **Kiến trúc SCADA**: Loại bỏ HMI vật lý (`MTP1000`), thay bằng **Web SCADA Responsive tối ưu cho cả PC và Mobile** kết hợp mô hình **3D Digital Twin**, hỗ trợ 2 chế độ `SIM` (chạy mô phỏng vật lý trực tiếp trên trình duyệt) và `PLC_LIVE` (kết nối OPC UA tới PLC thực qua Gateway `:3002`).
+- **Chuẩn tham chiếu**: Kế thừa hoàn toàn kiến trúc PLC LAD/FBD, chuẩn thiết bị 2D/3D (WinCC, VPMA, Brass Ball Valve), Faceplate, SOP & OTS Timed Challenges từ dự án mẫu **COHR2401**.
+- **Vị trí vật lý (Tầng 1 — Floor 1)**:
+  - **Hệ PCW (Process Cooling Water)**: Phòng máy **trong nhà Tầng 1**, gồm bơm `P-601`, bộ lọc `FLT-601`, trao đổi nhiệt `E-601 (PHE)`, tách khí `A-601`, bình giãn nở `TK-601 (1000L)`, van điều tiết `TCV-10602` và 4 van ON/OFF `XV-10601..10604`.
+  - **Hệ EXH / GEX (General Exhaust)**: Quạt hút biến tần `FA-11002A` và bộ lọc than hoạt tính `F-11002A` bố trí **trên trần nhà dọc tuyến ống thải tòa nhà**, hút từ 4 khu vực sản xuất (CMP, Clean/Machine, Plating, PCBA) ra ống thải ngoài trời.
+- **Kiến trúc SCADA & Historian**:
+  - **Web SCADA PC + Mobile (Portrait & Landscape)**: React + TypeScript + Three.js + Zustand, hỗ trợ chế độ `SIM` (Physics Engine trên trình duyệt) và `PLC_LIVE` (kết nối thời gian thực qua Gateway `:3002`, tự động theo `window.location.hostname` cho cả `localhost` và LAN `192.168.x.x`).
+  - **Dual-Protocol Gateway (`server/index.mjs`)**: Hỗ trợ `PLC_PROTOCOL=s7` (`nodes7` → `NetToPLCSim :102` → `S7-PLCSIM V18`) khi chạy thử nghiệm PLC ảo và `PLC_PROTOCOL=opcua` (`opc.tcp://192.168.10.21:4840`) khi lắp tủ `CPU 1217C` thật.
+  - **Historian**: PostgreSQL 17 + TimescaleDB `v2.32.1` (`gjs2501_scada`) với hypertable `telemetry_samples`, continuous aggregates `telemetry_1m` / `telemetry_1h`, `plc_tag_map` và `audit_logs`.
 
----
-
-## 2. Cấu hình Phần cứng PLC (Theo BOQ `GJS2501-PR-BOQ-046` & IO List `RA3`)
-
+## 2. Cấu hình Phần cứng PLC (BOQ `GJS2501-PR-BOQ-046` & IO List `RA3`)
 | Slot | Module | Mã đặt hàng (MLFB) | Địa chỉ IO | Ghi chú |
 |---|---|---|---|---|
-| `R0_S1` | SIMATIC S7-1200 CPU 1217C DC/DC/DC | `6ES7 217-1AG40-0XB0` | `%I0.0..1.5`, `%Q0.0..1.1`, `%IW64..66`, `%QW64..66` | 12 MB MC (`6ES7 954-8LE04-0AA0`), OPC UA Server `192.168.10.21:4840` |
-| `R0_S2` | SM 1223 DI8/DQ8 x 24VDC | `6ES7 223-1BH32-0XB0` | `%I8.0..8.7`, `%Q8.0..8.7` | Tín hiệu Remote/Run/Fault/1-Coil Start-Stop |
-| `R0_S3` | SM 1231 AI8 x 13-bit | `6ES7 231-4HF32-0XB0` | `%IW112..%IW126` | 7 kênh cảm biến PCW & GEX (4–20 mA / 0–27648) |
-| `R0_S4` | SM 1232 AQ4 x 14-bit | `6ES7 232-4HD32-0XB0` | `%QW128..%QW134` | Điều khiển van điều tiết `TCV-10602` |
-| Switch | Industrial Ethernet Switch 8-port | Planet / Volktek `ISW-801T` | — | Kết nối LAN nhà máy & Web SCADA Gateway |
-| PSU | Power Supply 24VDC 5A 120W | Weidmuller `PRO TOP1 120W` | — | Nguồn điều khiển tủ PLC |
-| Panel | Wall-mount Enclosure | Rittal `9792023` | — | Tủ điều khiển treo tường phòng máy Tầng 1 |
+| `R0_S1` | SIMATIC S7-1200 CPU 1217C DC/DC/DC | `6ES7 217-1AG40-0XB0` (FW V4.6) | `%I0.0..1.5`, `%Q0.0..1.1`, `%IW64..66`, `%QW64..66` | Đơn trạm duy nhất, `192.168.10.21/24`, OPC UA `:4840`, PUT/GET & Simulation enabled |
+| `R0_S2` | SM 1223 DI8/DQ8 x 24VDC | `6ES7 223-1BH32-0XB0` | `%I8.0..8.7`, `%Q8.0..8.7` | Tín hiệu Remote/Run/Fault/1-Coil Start-Stop (`STT_STP`) |
+| `R0_S3` | SM 1231 AI8 x 13-bit | `6ES7 231-4HF32-0XB0` | `%IW112..%IW124` | 6 cảm biến quá trình + 1 phản hồi vị trí van `TCV-10602` |
+| `R0_S4` | SM 1232 AQ4 x 14-bit | `6ES7 232-4HD32-0XB0` | `%QW128` | Tín hiệu 4–20 mA điều khiển van `TCV-10602` |
 
-> **Lưu ý quan trọng về mô phỏng PLC**: Phần mềm `S7-PLCSIM Advanced V5.0` chỉ hỗ trợ dòng `S7-1500 / ET200SP` (không mô phỏng `S7-1200`). Để dự án TIA V18 tuân thủ 100% BOQ (`CPU 1217C`), project TIA `GJS2501.ap18` sử dụng đúng `CPU 1217C` (tải trực tiếp xuống PLC thực hoặc chạy `S7-PLCSIM V18`), trong khi Web SCADA có sẵn Physics Engine chạy trực tiếp trên trình duyệt cho PC & Mobile.
+## 3. Vai trò Van & 3 Vòng Điều khiển PID (Xác thực theo P&ID `PCW-001` & `GEX-001`)
+- **3 Vòng PID (`PID_Compact V2.4`, SetPoint lưu tại `DB4 "SetPoint".PID[1..3]`):**
+  1. `B1F_P601_PID` (`DB4,REAL0`, SP = **4.5 bar**): đo chênh áp `B1F_DPT10601` (`DB112,REAL32`) → điều tốc biến tần bơm `B1F_P601` (`DB101`, sàn tần số 15–50 Hz).
+  2. `B1F_TCV10602_PID` (`DB4,REAL4`, SP = **13.0 °C**): đo nhiệt độ cấp PCW ra khỏi PHE `B1F_TT10602` (`DB111,REAL32`) → điều tiết van nước lạnh `B1F_TCV10602` (`DB103`) trên nhánh hồi CHW.
+  3. `B1F_FA11002A_PID` (`DB4,REAL8`, SP = **-800 Pa**): đo áp suất tĩnh ống thải `B1F_PIT11003` (`DB113,REAL32`) → điều tốc quạt hút trần `B1F_FA11002A` (`DB102`).
+- **4 Van ON/OFF (`FB_XVALv01`, `DB104..DB107`):**
+  - `B1F_XV10601` (`DB104`): Van xả giảm áp nhánh hút ra hố ga (Existing Manhole) khi `PIT-10601` quá áp.
+  - `B1F_XV10602` (`DB105`): Van cấp bù nước RO từ phòng DI (qua `PRV-10607`, chiều phải → trái) khi `PIT-10601` thấp áp.
+  - `B1F_XV10603` (`DB106`): Van bypass cấp–hồi lưu lượng tối thiểu (`I-10604`).
+  - `B1F_XV10604` (`DB107`): Van bypass song song dự phòng (Manual).
 
----
-
-## 3. Bảng 36 Kênh IO Đang Sử Dụng (14 DI · 10 DO · 9 AI · 3 AO)
-
-### 3.1. Hệ PCW (`GJS2501-P&ID-PCW-001`)
-- **Bơm biến tần `B1F_P601`** (`24 m³/h @ 40 mH2O`, 1-Coil Start/Stop):
-  - `REM`: `%I8.0` · `FLT`: `%I1.0` · `RUN`: `%I1.1` · `STT_STP`: `%Q8.2` · `Freq_SP`: `%QW64` · `Freq_FB`: `%IW64`
-- **Van điều tiết CHW `B1F_TCV10602`**: `CV`: `%QW128` · `PV`: `%IW118`
-- **4 Van ON/OFF**:
-  - `B1F_XV10601` (Bypass quá áp >4.5 bar mở / <3.8 bar đóng): `OCMD %Q0.4`, `CCMD %Q0.5`, `OPN %I0.0`, `CLS %I0.1`
-  - `B1F_XV10602` (Main Header): `OCMD %Q0.6`, `CCMD %Q0.7`, `OPN %I0.2`, `CLS %I0.3`
-  - `B1F_XV10603` (Cấp bù RO vào TK-601 — **Manual Only**): `OCMD %Q1.0`, `CCMD %Q1.1`, `OPN %I0.4`, `CLS %I0.5`
-  - `B1F_XV10604` (Xả cặn ra hố ga — **Manual Only**): `OCMD %Q8.0`, `CCMD %Q8.1`, `OPN %I0.6`, `CLS %I0.7`
-- **5 Cảm biến Analog**:
-  - `B1F_FIT10601_PV` (`%IW112`, `0..40 m³/h`)
-  - `B1F_TT10601_PV` (`%IW114`, `0..60 °C` — Nhiệt độ cấp)
-  - `B1F_PIT10601_PV` (`%IW116`, `0..10 barg` — Áp suất cấp)
-  - `B1F_TT10602_PV` (`%IW120`, `0..60 °C` — Nhiệt độ hồi)
-  - `B1F_DPT10601_PV` (`%IW122`, `0..6 bar` — Chênh áp cấp/hồi)
-
-### 3.2. Hệ EXH / GEX (`GJS2501-P&ID-GEX-001`)
-- **Quạt hút biến tần `B1F_FA11002A`** (`73,116 m³/h @ 1,700 Pa`, 1-Coil Start/Stop):
-  - `REM`: `%I8.3` · `FLT`: `%I8.1` · `RUN`: `%I8.2` · `STT_STP`: `%Q8.3` · `Freq_SP`: `%QW66` · `Freq_FB`: `%IW66`
-- **Cảm biến Áp suất tĩnh ống thải**:
-  - `B1F_PIT11003_PV` (`%IW124`, `-2500..0 Pa`)
-
----
-
-## 4. Kiến trúc Chương trình PLC SCL (`plc/openness/`)
-- `01_FBs.scl`: `FB_ANALOG`, `FB_VFD_1Coil` (hỗ trợ đúng cuộn dây đơn `STT_STP`, khóa Local `In_Remote=FALSE`, giới hạn tần số 15–50 Hz), `FB_CVAL`, `FB_XVAL`, `FB_PID_CTRL` (PI có chống bão hòa tích phân anti-windup).
-- `02_DBs.scl`: `GJS_SetPointDB`, `GJS_ControlDB`, và 16 Instance DB cho toàn bộ thiết bị & vòng PID.
-- `03_Logic.scl`: `FC_Sensors`, `FC_PID_Loop` (3 vòng PID: `DPT-10601 → P-601`, `TT-10601 → TCV-10602`, `PIT-11003 → FA-11002A`), `FC_PCW_Control`, `FC_GEX_Control`, `Main [OB1]`.
+## 4. Cấu trúc Khối Chương trình TIA Portal V18 (`GJS2501.ap18`, 0 HW/SW Errors)
+- **`1_OB Call`**: `Main [OB1]`, `PID [OB30]`, `SENSORS [OB31]`, `MOTORS [OB32]`, `XVAL [OB33]`, `Initilize [OB100]`, `Miscellaneous [OB123]`, `CVAL [OB124]`.
+- **`2_Sequence`**: `FC_PCW [FC30]`, `FC_EXH [FC31]`.
+- **`FB_Equipment`**: `FB_ANALOGv01 [FB10]`, `FB_CVALv01 [FB8]`, `FB_VFDv01 [FB18]`, `FB_XVALv01 [FB17]`.
+- **`DB_Global` & `DB_Equipment` (100% `MemoryLayout = Standard` Non-Optimized)**: `DB1 AnalogDB`, `DB2 ControlDB`, `DB3 MachineDB`, `DB4 SetPoint`, `DB54 Diagnostic`, `DB101..DB113` (13 Instance DB).
