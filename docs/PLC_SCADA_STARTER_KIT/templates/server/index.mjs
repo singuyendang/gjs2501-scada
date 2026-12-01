@@ -23,7 +23,7 @@ const POLL_MS = Number(process.env.PLC_POLL_MS ?? 500);
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://postgres:scada_admin@localhost:5432/gjs2501_scada';
 
 const app = express();
-app.use(cors());
+app.use(cors({ origin: true }));
 app.use(express.json());
 
 const server = http.createServer(app);
@@ -402,6 +402,9 @@ wss.on('connection', (ws) => {
   }
 });
 
+let lastConnectAttemptMs = 0;
+const RECONNECT_BACKOFF_MS = Number(process.env.PLC_RECONNECT_MS ?? 3000);
+
 async function boot() {
   await historian.init();
   health.dbConnected = historian.connected;
@@ -409,21 +412,35 @@ async function boot() {
     const count = await historian.syncTagRegistry(buildTagRegistryEntries());
     console.log(`[GJS2501 TimescaleDB] Synced ${count} ${PLC_PROTOCOL.toUpperCase()} tags into plc_tag_map.`);
   }
-  server.listen(PORT, () => {
+  server.listen(PORT, '0.0.0.0', () => {
     console.log(
-      `[GJS2501 Gateway] Listening on http://127.0.0.1:${PORT} (WS: /ws | Mode: ${PLC_PROTOCOL.toUpperCase()} | Target: ${health.endpoint})`
+      `[GJS2501 Gateway] Listening on http://0.0.0.0:${PORT} (WS: /ws | Mode: ${PLC_PROTOCOL.toUpperCase()} | Target: ${health.endpoint})`
     );
     if (PLC_PROTOCOL === 's7') {
+      lastConnectAttemptMs = Date.now();
       connectS7();
       setInterval(() => {
-        if (!s7Connected) connectS7();
-        else pollS7();
+        if (!s7Connected) {
+          if (Date.now() - lastConnectAttemptMs >= RECONNECT_BACKOFF_MS) {
+            lastConnectAttemptMs = Date.now();
+            connectS7();
+          }
+        } else {
+          pollS7();
+        }
       }, POLL_MS);
     } else {
+      lastConnectAttemptMs = Date.now();
       connectOpcUa();
       setInterval(() => {
-        if (!opcSession) connectOpcUa();
-        else pollOpcUa();
+        if (!opcSession) {
+          if (Date.now() - lastConnectAttemptMs >= RECONNECT_BACKOFF_MS) {
+            lastConnectAttemptMs = Date.now();
+            connectOpcUa();
+          }
+        } else {
+          pollOpcUa();
+        }
       }, POLL_MS);
     }
   });

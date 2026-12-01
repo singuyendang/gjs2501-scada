@@ -13,3 +13,4 @@ plc/GJS2501.backup/
 plc/GJS2501/System/~*
 server/tools/nettoplcsim/*.exe
 server/tools/nettoplcsim/*.dll
+server/tools/nettoplcsim/Nettoplcsim-S7o-*/
